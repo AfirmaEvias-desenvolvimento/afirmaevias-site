@@ -1,0 +1,2 @@
+# Bytes exatos do pacote do contrato do AUTH: o schemas.json é conferido por sha256 contra o manifesto na subida.
+contracts/vendor/** -text
