@@ -45,6 +45,7 @@
             "version_conflict",
             "idempotency_conflict",
             "identity_conflict",
+            "reauth_required",
             "rate_limited",
             "core_unavailable",
             "dependency_contract_mismatch",
@@ -6009,6 +6010,70 @@
         "app_code",
         "auth_user_id",
         "request_id"
+      ]
+    },
+    "AppInviteRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "app_code": {
+          "type": "string",
+          "enum": [
+            "rh",
+            "ponto",
+            "controle",
+            "laboratorio",
+            "institucional",
+            "comercial",
+            "sl",
+            "projetos",
+            "nps",
+            "assinatura",
+            "transcricao",
+            "pdfstudio"
+          ]
+        },
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "actor_access_key": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 8192
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        }
+      },
+      "required": [
+        "app_code",
+        "request_id",
+        "actor_access_key",
+        "email"
+      ]
+    },
+    "AppInviteResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "invited",
+            "granted"
+          ]
+        },
+        "auth_user_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "status",
+        "auth_user_id"
       ]
     },
     "OpenStatusResponse": {
