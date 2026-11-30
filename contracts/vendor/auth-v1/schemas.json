@@ -16,7 +16,8 @@
         "nps",
         "assinatura",
         "transcricao",
-        "pdfstudio"
+        "pdfstudio",
+        "planejamento"
       ]
     },
     "Error": {
@@ -103,7 +104,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "request_id": {
@@ -178,7 +180,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "request_id": {
@@ -221,7 +224,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "request_id": {
@@ -276,7 +280,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "request_id": {
@@ -312,7 +317,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "request_id": {
@@ -380,7 +386,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "policy_version": {
@@ -418,7 +425,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "request_id": {
@@ -455,7 +463,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "mapping_version": {
@@ -630,7 +639,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "request_id": {
@@ -669,7 +679,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "policy_version": {
@@ -1016,7 +1027,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "role_code": {
@@ -1080,7 +1092,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "status": {
@@ -1146,7 +1159,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "status": {
@@ -1304,7 +1318,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "contract_version": {
@@ -5090,7 +5105,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "request_id": {
@@ -5146,7 +5162,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "request_id": {
@@ -5293,7 +5310,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "request_id": {
@@ -5360,7 +5378,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "request_id": {
@@ -5421,7 +5440,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "request_id": {
@@ -5497,7 +5517,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "request_id": {
@@ -5559,7 +5580,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "request_id": {
@@ -5684,7 +5706,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "request_id": {
@@ -5797,7 +5820,8 @@
                   "nps",
                   "assinatura",
                   "transcricao",
-                  "pdfstudio"
+                  "pdfstudio",
+                  "planejamento"
                 ]
               },
               "enabled": {
@@ -5852,7 +5876,8 @@
                       "nps",
                       "assinatura",
                       "transcricao",
-                      "pdfstudio"
+                      "pdfstudio",
+                      "planejamento"
                     ]
                   },
                   {
@@ -5906,7 +5931,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "status": {
@@ -5994,7 +6020,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "auth_user_id": {
@@ -6030,7 +6057,8 @@
             "nps",
             "assinatura",
             "transcricao",
-            "pdfstudio"
+            "pdfstudio",
+            "planejamento"
           ]
         },
         "request_id": {
@@ -6099,7 +6127,8 @@
                 "nps",
                 "assinatura",
                 "transcricao",
-                "pdfstudio"
+                "pdfstudio",
+                "planejamento"
               ]
             },
             "access_version": {
@@ -6144,7 +6173,8 @@
                 "nps",
                 "assinatura",
                 "transcricao",
-                "pdfstudio"
+                "pdfstudio",
+                "planejamento"
               ]
             },
             "access_version": {

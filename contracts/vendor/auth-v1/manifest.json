@@ -11,16 +11,16 @@
       "bytes": 69324
     },
     "contratos.md": {
-      "sha256": "11c9d4763bd7ff14f95a6293d6d229043b33b5d0c6f93dc0bbc36e04101afd19",
-      "bytes": 78827
+      "sha256": "c597a1a98a9f5e1aec6ef384fd2a2e7a78deda3331392391a37833417ec54ab4",
+      "bytes": 81325
     },
     "feeds.openapi.json": {
       "sha256": "79033060d21f997ecec9ee10e1881a8da8bdf9d9ad84889afd79564e6a745748",
       "bytes": 20036
     },
     "fixtures.json": {
-      "sha256": "903afed40d60a59deae72a841bc408558bea2e58ce6059a3ec79c02d3cb9570b",
-      "bytes": 12152
+      "sha256": "611442611ec196cefb719dad104b2466795ddd45cf3c8a0536c951f96fa1a841",
+      "bytes": 12440
     },
     "login-kit-fundo.webp": {
       "sha256": "1bacdebaff14bbe1293b0b9f681b299e8803ef27c056449731f7e483aa6c5a00",
@@ -51,17 +51,17 @@
       "bytes": 31705
     },
     "scenarios.json": {
-      "sha256": "7e824e18f6f87a660ab4ec2b60bebd4ca88ae04d996f324f7f98e3930a613f55",
-      "bytes": 2657
+      "sha256": "af918ed942f443cd0312ab51e41fa594c5122377955997cadedcbbcc36dfec95",
+      "bytes": 2917
     },
     "schemas.json": {
-      "sha256": "cd35ae3d85366716263d2c047b056a622e6307c809527d640aa2dbf2c48e4412",
-      "bytes": 156128
+      "sha256": "94515d46a0f46f860f90a8ce5d67e564c180a050f49f21152698188c87d0468f",
+      "bytes": 156988
     },
     "scopes.json": {
-      "sha256": "7abb2f4f1b745b71f18c90ac7856d6f9f0c6de0599c366e2037a5206284dfe6c",
-      "bytes": 16435
+      "sha256": "530136128d1ef398e586330cad2a65681295e024aaa1ada5b02b0804826a3175",
+      "bytes": 17991
     }
   },
-  "sha256": "daadccd5cf579284b1a529aa2bcb34e858f0fe0be90d838293a9724df4291403"
+  "sha256": "45b8b6abab7df5b8c01addae9002252237a7c06bfa9e3bfdca09bebc061b26e8"
 }
