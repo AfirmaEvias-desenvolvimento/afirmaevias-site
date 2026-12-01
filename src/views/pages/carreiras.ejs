@@ -1,0 +1,113 @@
+<%- include('../partials/topo') %>
+
+<section class="heroi heroi--pagina">
+  <div class="heroi__faixa" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="conteiner">
+    <p class="sobrancelha"><%= carreiras.eyebrow %></p>
+    <h1 class="titulo-display"><%- linhas(carreiras.titulo) %></h1>
+    <p class="heroi__chamada"><%= carreiras.chamada %></p>
+    <div class="heroi__acoes heroi__acoes--compactas">
+      <% if (todasVagas.length > 0) { %><a class="botao botao--claro" href="#vagas">Ver vagas abertas</a><% } %>
+      <a class="botao botao--fantasma" href="#banco-de-talentos">Banco de talentos</a>
+    </div>
+  </div>
+</section>
+
+<section class="secao secao--branca">
+  <div class="conteiner carreiras-sobre">
+    <div>
+      <p class="sobrancelha" data-revelar>Quem somos</p>
+      <h2 class="titulo-secao" data-revelar><%= carreiras.sobreTitulo %></h2>
+      <p class="texto-apoio" data-revelar><%= carreiras.sobre %></p>
+    </div>
+    <ul class="carreiras-pilares" role="list">
+      <% carreiras.pilares.forEach(function (pilar, i) { %>
+        <li class="carreiras-pilar" data-revelar>
+          <span class="carreiras-pilar__numero"><%= String(i + 1).padStart(2, '0') %></span>
+          <h3 class="carreiras-pilar__titulo"><%= pilar.titulo %></h3>
+          <p><%= pilar.texto %></p>
+        </li>
+      <% }); %>
+    </ul>
+  </div>
+</section>
+
+<% if (!disponivel) { %>
+  <section class="secao">
+    <div class="conteiner">
+      <div class="alerta" role="status"><p><%= carreiras.indisponivel %></p></div>
+    </div>
+  </section>
+<% } else if (todasVagas.length > 0) { %>
+  <section class="secao" id="vagas" aria-labelledby="vagas-titulo">
+    <div class="conteiner">
+      <p class="sobrancelha">Vagas abertas</p>
+      <h2 class="titulo-secao" id="vagas-titulo">Escolha a sua vaga</h2>
+
+      <form class="carreiras-filtro" method="get" action="/trabalhe-conosco#vagas" data-filtro-vagas role="search" aria-label="Filtrar vagas">
+        <label class="campo">
+          <span class="campo__rotulo">Área</span>
+          <select name="area">
+            <option value="">Todas as áreas</option>
+            <% opcoes.areas.forEach(function (a) { %><option value="<%= a %>"<%= filtro.area === a ? ' selected' : '' %>><%= a %></option><% }); %>
+          </select>
+        </label>
+        <label class="campo">
+          <span class="campo__rotulo">Local</span>
+          <select name="local">
+            <option value="">Todos os locais</option>
+            <% opcoes.locais.forEach(function (l) { %><option value="<%= l %>"<%= filtro.local === l ? ' selected' : '' %>><%= l %></option><% }); %>
+          </select>
+        </label>
+        <button type="submit" class="botao botao--escuro carreiras-filtro__botao">Filtrar</button>
+      </form>
+
+      <p class="carreiras-contagem" aria-live="polite" data-contagem>
+        <%= vagas.length === 1 ? '1 vaga' : vagas.length + ' vagas' %><%= vagas.length !== todasVagas.length ? ' com esse filtro' : '' %>
+      </p>
+
+      <ul class="vagas-lista" role="list" data-lista-vagas>
+        <% todasVagas.forEach(function (v) { var visivel = vagas.indexOf(v) !== -1; %>
+          <li class="vaga-item" data-area="<%= v.area %>" data-local="<%= localDaVaga(v) %>"<%= visivel ? '' : ' hidden' %>>
+            <a class="vaga-item__link" href="/trabalhe-conosco/vagas/<%= v.codigo %>">
+              <span class="vaga-item__titulo"><%= v.titulo %></span>
+              <span class="vaga-item__meta">
+                <span><%= v.area %></span>
+                <span><svg class="icone" aria-hidden="true"><use href="#i-local"/></svg><%= localDaVaga(v) %></span>
+                <span><%= v.tipoVinculoRotulo %></span>
+                <span><%= v.modalidadeRotulo %></span>
+              </span>
+              <span class="vaga-item__data">Inscrições até <%= dataBR(v.inscricoesAte) %></span>
+              <svg class="icone vaga-item__seta" aria-hidden="true"><use href="#i-seta"/></svg>
+            </a>
+          </li>
+        <% }); %>
+      </ul>
+      <p class="carreiras-vazio" data-vazio<%= vagas.length ? ' hidden' : '' %>>
+        Nenhuma vaga com esse filtro. <a href="/trabalhe-conosco#vagas" data-limpar-filtro>Ver todas as vagas</a> ou cadastre-se no banco de talentos.
+      </p>
+    </div>
+  </section>
+<% } %>
+
+<% if (disponivel) { %>
+  <section class="secao secao--escura" id="banco-de-talentos" aria-labelledby="banco-titulo">
+    <div class="conteiner chamada__grade">
+      <div>
+        <p class="sobrancelha sobrancelha--claro">Banco de talentos</p>
+        <h2 class="titulo-secao titulo-secao--claro" id="banco-titulo"><%= todasVagas.length ? carreiras.bancoTitulo : 'Faça parte do nosso banco de talentos' %></h2>
+        <% if (!todasVagas.length) { %><p class="texto-claro"><%= carreiras.semVagas %></p><% } %>
+        <p class="texto-claro"><%= carreiras.bancoTexto %></p>
+        <p class="texto-claro texto-claro--menor"><%= carreiras.bancoPrazo %> Veja o <a href="<%= avisoUrl %>" target="_blank" rel="noopener">aviso de privacidade para candidatos</a>.</p>
+      </div>
+      <% if (podeCandidatar && areasBanco.length) { %>
+        <%- include('../partials/form-candidatura', { tipo: 'banco', vaga: null }) %>
+      <% } else { %>
+        <div class="alerta alerta--claro" role="status"><p><%= carreiras.indisponivel %></p></div>
+      <% } %>
+    </div>
+  </section>
+<% } %>
+
+<script src="<%= asset('/js/carreiras.js') %>" defer></script>
+<%- include('../partials/rodape') %>

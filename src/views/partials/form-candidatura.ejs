@@ -1,0 +1,94 @@
+<%#
+  Formulário de candidatura do Trabalhe conosco (01/12/2026). Enviado pelo navegador DIRETO ao AEVIAS RH
+  (POST <RH>/api/publico/candidaturas): o site não recebe nem guarda nada. Com JavaScript, carreiras.js envia por fetch e
+  mostra a resposta aqui; sem JavaScript, o RH responde 303 para /trabalhe-conosco/retorno.
+  Locais: tipo ('vaga' | 'banco'), vaga (na página da vaga), areasBanco, rhUrl, avisoUrl, ufs, curriculoMb, carreiras.
+  O campo "site_url" é isca para robô: escondido de quem vê a página e de leitor de tela.
+%>
+<form class="formulario formulario--candidatura" method="post" action="<%= rhUrl %>/api/publico/candidaturas" enctype="multipart/form-data"
+      data-candidatura data-tipo="<%= tipo %>">
+  <div class="alerta formulario__erro" role="alert" tabindex="-1" hidden></div>
+
+  <input type="hidden" name="tipo" value="<%= tipo %>">
+  <% if (tipo === 'vaga') { %>
+    <input type="hidden" name="vaga" value="<%= vaga.codigo %>">
+    <p class="formulario__titulo">Candidatura para <strong><%= vaga.titulo %></strong></p>
+  <% } else { %>
+    <div class="campo-duplo">
+      <label class="campo">
+        <span class="campo__rotulo">Área de interesse</span>
+        <select name="area" id="cand-area" required data-area-banco>
+          <option value="">Escolha a área</option>
+          <% areasBanco.forEach(function (area) { %>
+            <option value="<%= area.id %>" data-cargos="<%= JSON.stringify(area.cargos) %>"><%= area.nome %></option>
+          <% }); %>
+        </select>
+      </label>
+      <label class="campo">
+        <span class="campo__rotulo">Cargo ou função <span class="campo__opcional">(opcional)</span></span>
+        <input type="text" name="cargo" id="cand-cargo" maxlength="80" list="cand-cargos" autocomplete="organization-title" data-cargo-banco>
+        <datalist id="cand-cargos">
+          <% areasBanco.forEach(function (area) { area.cargos.forEach(function (cargo) { %><option value="<%= cargo %>"><% }); }); %>
+        </datalist>
+        <span class="campo__ajuda">Escolha uma das sugestões da área ou escreva.</span>
+      </label>
+    </div>
+  <% } %>
+
+  <label class="campo">
+    <span class="campo__rotulo">Nome completo</span>
+    <input type="text" name="nome" required minlength="3" maxlength="140" autocomplete="name">
+  </label>
+
+  <div class="campo-duplo">
+    <label class="campo">
+      <span class="campo__rotulo">E-mail</span>
+      <input type="email" name="email" required maxlength="200" autocomplete="email" inputmode="email">
+    </label>
+    <label class="campo">
+      <span class="campo__rotulo">Telefone com DDD</span>
+      <input type="tel" name="telefone" required maxlength="20" autocomplete="tel" inputmode="tel" placeholder="(41) 99999-0000">
+    </label>
+  </div>
+
+  <div class="campo-duplo campo-duplo--cidade">
+    <label class="campo">
+      <span class="campo__rotulo">Cidade</span>
+      <input type="text" name="cidade" required minlength="2" maxlength="80" autocomplete="address-level2">
+    </label>
+    <label class="campo">
+      <span class="campo__rotulo">UF</span>
+      <select name="uf" required autocomplete="address-level1">
+        <option value="">UF</option>
+        <% ufs.forEach(function (uf) { %><option value="<%= uf %>"><%= uf %></option><% }); %>
+      </select>
+    </label>
+  </div>
+
+  <label class="campo">
+    <span class="campo__rotulo">LinkedIn <span class="campo__opcional">(opcional)</span></span>
+    <input type="text" name="linkedin" maxlength="200" inputmode="url" placeholder="https://www.linkedin.com/in/seu-perfil" autocomplete="url">
+  </label>
+
+  <label class="campo campo--arquivo">
+    <span class="campo__rotulo">Currículo em PDF</span>
+    <input type="file" name="curriculo" required accept=".pdf,application/pdf" data-limite-mb="<%= curriculoMb %>" data-alvo="#cand-arquivo">
+    <span class="campo__ajuda" id="cand-arquivo">Só PDF, até <%= curriculoMb %> MB.</span>
+  </label>
+
+  <div class="campo-isca" aria-hidden="true">
+    <label>Seu site <input type="text" name="site_url" tabindex="-1" autocomplete="off"></label>
+  </div>
+
+  <label class="aceite">
+    <input type="checkbox" name="aceite" value="sim" required>
+    <span>Li o <a href="<%= avisoUrl %>" target="_blank" rel="noopener">aviso de privacidade para candidatos</a> e concordo com o uso dos meus dados
+      <%= tipo === 'vaga' ? 'neste processo seletivo' : 'no banco de talentos da Afirma Evias' %>.</span>
+  </label>
+
+  <p class="campo__ajuda"><%= carreiras.menor %></p>
+
+  <button type="submit" class="botao botao--verde botao--largo" data-enviar>
+    <%= tipo === 'vaga' ? 'Enviar candidatura' : 'Cadastrar no banco de talentos' %>
+  </button>
+</form>

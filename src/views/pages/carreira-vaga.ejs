@@ -1,0 +1,91 @@
+<%- include('../partials/topo') %>
+
+<section class="heroi heroi--pagina">
+  <div class="heroi__faixa" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="conteiner">
+    <nav class="carreiras-trilha" aria-label="Você está em">
+      <a href="/trabalhe-conosco">Trabalhe conosco</a> <span aria-hidden="true">/</span> <a href="/trabalhe-conosco#vagas">Vagas</a>
+    </nav>
+    <p class="sobrancelha">Vaga nº <%= vaga.codigo %> · <%= vaga.area %></p>
+    <h1 class="titulo-display titulo-display--medio"><%= vaga.titulo %></h1>
+    <ul class="vaga-chips" role="list">
+      <li><svg class="icone" aria-hidden="true"><use href="#i-local"/></svg><%= localDaVaga(vaga) %></li>
+      <li><%= vaga.tipoVinculoRotulo %></li>
+      <li><%= vaga.modalidadeRotulo %></li>
+      <li>Inscrições até <%= dataBR(vaga.inscricoesAte) %></li>
+    </ul>
+    <div class="heroi__acoes heroi__acoes--compactas">
+      <a class="botao botao--claro" href="#candidatura">Candidatar-se</a>
+      <a class="botao botao--fantasma" href="/trabalhe-conosco#vagas">Ver outras vagas</a>
+    </div>
+  </div>
+</section>
+
+<section class="secao secao--branca">
+  <div class="conteiner vaga-pagina">
+    <article class="vaga-texto">
+      <h2 class="vaga-texto__titulo">Sobre a vaga</h2>
+      <% blocos(vaga.descricao).forEach(function (b) { %>
+        <% if (b.tipo === 'p') { %><p><%= b.texto %></p><% } else { %><ul><% b.itens.forEach(function (i) { %><li><%= i %></li><% }); %></ul><% } %>
+      <% }); %>
+
+      <% if (vaga.responsabilidades) { %>
+        <h2 class="vaga-texto__titulo">Responsabilidades</h2>
+        <% blocos(vaga.responsabilidades).forEach(function (b) { %>
+          <% if (b.tipo === 'p') { %><p><%= b.texto %></p><% } else { %><ul><% b.itens.forEach(function (i) { %><li><%= i %></li><% }); %></ul><% } %>
+        <% }); %>
+      <% } %>
+
+      <h2 class="vaga-texto__titulo">Requisitos</h2>
+      <% blocos(vaga.requisitos).forEach(function (b) { %>
+        <% if (b.tipo === 'p') { %><p><%= b.texto %></p><% } else { %><ul><% b.itens.forEach(function (i) { %><li><%= i %></li><% }); %></ul><% } %>
+      <% }); %>
+
+      <% if (vaga.diferenciais) { %>
+        <h2 class="vaga-texto__titulo">Diferenciais</h2>
+        <% blocos(vaga.diferenciais).forEach(function (b) { %>
+          <% if (b.tipo === 'p') { %><p><%= b.texto %></p><% } else { %><ul><% b.itens.forEach(function (i) { %><li><%= i %></li><% }); %></ul><% } %>
+        <% }); %>
+      <% } %>
+
+      <h2 class="vaga-texto__titulo">Etapas do processo</h2>
+      <ol class="vaga-etapas">
+        <% carreiras.etapas.forEach(function (e) { %>
+          <li><strong><%= e.titulo %></strong><span><%= e.texto %></span></li>
+        <% }); %>
+      </ol>
+    </article>
+
+    <aside class="vaga-resumo" aria-label="Resumo da vaga">
+      <dl>
+        <div><dt>Área</dt><dd><%= vaga.area %></dd></div>
+        <div><dt>Local</dt><dd><%= localDaVaga(vaga) %></dd></div>
+        <div><dt>Vínculo</dt><dd><%= vaga.tipoVinculoRotulo %></dd></div>
+        <div><dt>Modalidade</dt><dd><%= vaga.modalidadeRotulo %></dd></div>
+        <div><dt>Publicada em</dt><dd><%= dataBR(vaga.publicadaEm) %></dd></div>
+        <div><dt>Inscrições até</dt><dd><%= dataBR(vaga.inscricoesAte) %></dd></div>
+      </dl>
+      <a class="botao botao--verde botao--largo" href="#candidatura">Candidatar-se</a>
+    </aside>
+  </div>
+</section>
+
+<section class="secao secao--escura" id="candidatura" aria-labelledby="candidatura-titulo">
+  <div class="conteiner chamada__grade">
+    <div>
+      <p class="sobrancelha sobrancelha--claro">Candidatura</p>
+      <h2 class="titulo-secao titulo-secao--claro" id="candidatura-titulo">Envie sua candidatura</h2>
+      <p class="texto-claro">Leva poucos minutos: seus dados de contato e o currículo em PDF. A candidatura vai direto para o RH da Afirma Evias.</p>
+      <p class="texto-claro texto-claro--menor">Não é bem isso? <a href="/trabalhe-conosco#banco-de-talentos">Cadastre-se no banco de talentos</a>.</p>
+    </div>
+    <% if (podeCandidatar) { %>
+      <%- include('../partials/form-candidatura', { tipo: 'vaga' }) %>
+    <% } else { %>
+      <div class="alerta alerta--claro" role="status"><p><%= carreiras.indisponivel %></p></div>
+    <% } %>
+  </div>
+</section>
+
+<script type="application/ld+json"><%- vagaLd %></script>
+<script src="<%= asset('/js/carreiras.js') %>" defer></script>
+<%- include('../partials/rodape') %>

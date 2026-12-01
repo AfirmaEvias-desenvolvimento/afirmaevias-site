@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import * as conteudo from '../content.js';
 import { config } from '../config.js';
 
-export async function rotasSite(app: FastifyInstance) {
+export async function rotasSite(app: FastifyInstance, opcoes: { vagasNoAr?: () => Promise<string[]> } = {}) {
   app.get('/', async (_req, reply) =>
     reply.view('pages/home', {
       titulo: 'Afirma Evias | Engenharia viária',
@@ -70,19 +70,6 @@ export async function rotasSite(app: FastifyInstance) {
       integridade: conteudo.integridade,
       enviado: null,
       protocolo: null,
-      erros: [],
-      valores: {}
-    })
-  );
-
-  app.get('/trabalhe-com-a-gente', async (_req, reply) =>
-    reply.view('pages/vagas', {
-      titulo: 'Trabalhe com a gente | Afirma Evias',
-      descricao:
-        'Vagas em engenharia de projetos, supervisão de obras, laboratório, topografia e BIM. Envie seu currículo para a Afirma Evias — guardamos por 12 meses e avaliamos cada envio.',
-      rotaAtual: '/trabalhe-com-a-gente',
-      vagas: conteudo.vagas,
-      enviado: false,
       erros: [],
       valores: {}
     })
@@ -162,6 +149,8 @@ export async function rotasSite(app: FastifyInstance) {
   });
 
   app.get('/sitemap.xml', async (_req, reply) => {
+    // vagas no ar do Trabalhe conosco (lidas do RH, com cache); sem o RH, só as páginas fixas
+    const vagas = opcoes.vagasNoAr ? await opcoes.vagasNoAr().catch(() => [] as string[]) : [];
     const rotas = [
       '/',
       '/afirma-evias',
@@ -169,12 +158,13 @@ export async function rotasSite(app: FastifyInstance) {
       '/aplicativo',
       '/acreditacao-e-certificacao',
       '/programa-de-integridade',
-      '/trabalhe-com-a-gente',
+      '/trabalhe-conosco',
       '/contato',
       '/politica-de-privacidade',
       '/termos-de-uso',
       '/portal-do-titular',
-      '/acessibilidade'
+      '/acessibilidade',
+      ...vagas
     ];
     const base = config.siteUrl.replace(/\/$/, '');
     reply.type('application/xml');

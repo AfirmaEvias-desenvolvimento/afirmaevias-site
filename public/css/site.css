@@ -608,6 +608,16 @@ p, li { text-wrap: pretty; }
   .navegacao__cta { padding-inline: 0.9rem; margin-left: 0.25rem; }
   .cabecalho__acoes { margin-left: 0.5rem; }
 }
+/* Trabalhe conosco (01/12/2026): o menu ganhou o oitavo item e passava da tela entre 1100 e ~1400 px (o botão de
+   tema ficava cortado). Nessa faixa os espaços e as letras encolhem mais um pouco. */
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .navegacao { gap: 0.55rem; }
+  .navegacao__link { font-size: 0.77rem; }
+}
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .navegacao { gap: 0.95rem; }
+  .navegacao__link { font-size: 0.82rem; }
+}
 
 /* --------------------------------------------------------------- o herói */
 
@@ -2633,6 +2643,142 @@ main:has(.chamada__contatos) + .rodape .rodape__bloco--contato { display: none; 
 :root.trocando-tema::view-transition-old(root),
 :root.trocando-tema::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 :root.trocando-tema::view-transition-new(root) { z-index: 1; }
+
+/* ------------------------------------------------- trabalhe conosco (01/12/2026)
+   Página de carreiras: vagas que o RH publica no site, página da vaga e banco
+   de talentos. Mesma paleta e tokens do resto do site; nada de cor nova. */
+
+.heroi__acoes--compactas { margin-top: 1.75rem; }
+.campo__opcional { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--texto-suave); }
+
+/* isca para robô: fora da tela (não display:none, que robô simples ignora) */
+.campo-isca { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+.carreiras-sobre { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: start; }
+@media (min-width: 900px) { .carreiras-sobre { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2.5rem, 5vw, 5rem); } }
+.carreiras-pilares { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.carreiras-pilar {
+  position: relative;
+  padding: 1.35rem 1.4rem 1.35rem 1.6rem;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-1);
+}
+.carreiras-pilar::before {
+  content: ''; position: absolute; left: 0; top: 1.25rem; bottom: 1.25rem;
+  width: 3px; border-radius: 0 3px 3px 0; background: var(--verde-claro);
+}
+.carreiras-pilar__numero { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; color: var(--acento); }
+.carreiras-pilar__titulo { font-size: 1.05rem; font-weight: 600; line-height: 1.3; margin: 0.35rem 0 0.4rem; }
+.carreiras-pilar p { margin: 0; font-size: 0.94rem; color: var(--texto-suave); }
+
+/* filtro: área e local; o botão só aparece sem JavaScript */
+.carreiras-filtro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin: 1.75rem 0 1rem; align-items: end; }
+@media (min-width: 600px) { .carreiras-filtro { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; } }
+.carreiras-filtro .campo select { background-color: var(--superficie); border-color: var(--borda); }
+.carreiras-filtro.is-dinamico .carreiras-filtro__botao { display: none; }
+@media (min-width: 600px) { .carreiras-filtro.is-dinamico { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 44rem; } }
+.carreiras-contagem { margin: 0 0 1rem; font-size: 0.88rem; color: var(--texto-suave); }
+.carreiras-vazio { margin: 1rem 0 0; color: var(--texto-suave); }
+.carreiras-vazio[hidden] { display: none; }
+
+.vagas-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.vaga-item[hidden] { display: none; }
+.vaga-item__link {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'titulo seta' 'meta seta' 'data seta';
+  gap: 0.35rem 1rem;
+  align-items: center;
+  padding: 1.15rem 1.25rem 1.15rem 1.5rem;
+  color: var(--texto);
+  text-decoration: none;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-1);
+  transition: border-color var(--transicao), transform 450ms var(--ease-saida), box-shadow var(--transicao);
+}
+.vaga-item__link::before {
+  content: ''; position: absolute; left: 0; top: 1rem; bottom: 1rem;
+  width: 3px; border-radius: 0 3px 3px 0; background: var(--verde);
+}
+.vaga-item__link:hover { border-color: var(--verde-claro); transform: translateY(-2px); box-shadow: var(--sombra-2); }
+.vaga-item__link:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+.vaga-item__titulo { grid-area: titulo; font-weight: 600; font-size: 1.06rem; line-height: 1.3; }
+.vaga-item__meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; font-size: 0.86rem; color: var(--texto-suave); }
+.vaga-item__meta span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.vaga-item__meta .icone { width: 0.95rem; height: 0.95rem; color: var(--acento); }
+.vaga-item__data { grid-area: data; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.04em; color: var(--acento); }
+.vaga-item__seta { grid-area: seta; width: 1.25rem; height: 1.25rem; color: var(--acento); transition: transform var(--transicao); }
+.vaga-item__link:hover .vaga-item__seta { transform: translateX(4px); }
+@media (min-width: 900px) {
+  .vaga-item__link { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'titulo data seta' 'meta data seta'; padding: 1.35rem 1.75rem 1.35rem 2rem; }
+}
+
+/* formulário do banco de talentos e da candidatura, sobre a seção escura */
+.formulario__titulo { margin: 0; font-size: 0.98rem; color: var(--texto-suave); }
+.formulario__titulo strong { color: var(--texto); }
+.formulario__erro[hidden] { display: none; }
+.campo-duplo--cidade { grid-template-columns: minmax(0, 1fr) 7rem; }
+@media (min-width: 600px) { .campo-duplo--cidade { grid-template-columns: minmax(0, 1fr) 7.5rem; } }
+.campo [aria-invalid='true'] { border-color: var(--erro); }
+.alerta--claro { background: var(--claro-08); color: var(--off-white); border-left-color: var(--verde-claro); }
+.painel-sucesso--erro { border-left-color: var(--erro); }
+.painel-sucesso--erro .painel-sucesso__etiqueta { color: var(--erro); }
+.painel-sucesso--erro .painel-sucesso__etiqueta::before { display: none; }
+.painel-sucesso .botao { margin-top: 1rem; }
+/* painel branco dentro da seção escura: a etiqueta volta ao verde da marca (verde-claro sobre branco fica sem contraste) */
+.secao--escura .painel-sucesso--claro .painel-sucesso__etiqueta { color: var(--acento); }
+
+/* página da vaga */
+.carreiras-trilha { margin-bottom: 1.25rem; font-size: 0.85rem; color: var(--claro-70); }
+.carreiras-trilha a { color: var(--claro-70); text-decoration: none; border-bottom: 1px solid var(--claro-18); }
+.carreiras-trilha a:hover { color: var(--off-white); border-color: var(--verde-claro); }
+.vaga-chips { list-style: none; margin: 1.25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.vaga-chips li {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.85rem;
+  color: var(--off-white);
+  background: var(--claro-08);
+  border: 1px solid var(--claro-18);
+  border-radius: var(--raio-botao);
+}
+.vaga-chips .icone { width: 0.95rem; height: 0.95rem; color: var(--verde-claro); }
+
+.vaga-pagina { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: start; }
+@media (min-width: 900px) { .vaga-pagina { grid-template-columns: minmax(0, 1fr) 20rem; gap: clamp(2.5rem, 5vw, 5rem); } }
+.vaga-texto { max-width: 72ch; }
+.vaga-texto p, .vaga-texto li { color: var(--texto-forte); line-height: 1.7; }
+.vaga-texto ul { padding-left: 1.2rem; margin: 0 0 1rem; }
+.vaga-texto li::marker { color: var(--acento); }
+.vaga-texto__titulo { font-size: 1.15rem; font-weight: 600; margin: 2rem 0 0.75rem; }
+.vaga-texto__titulo:first-child { margin-top: 0; }
+.vaga-etapas { list-style: none; counter-reset: etapa; margin: 0; padding: 0; display: grid; gap: 0.85rem; }
+.vaga-etapas li { counter-increment: etapa; position: relative; padding-left: 2.75rem; display: grid; gap: 0.15rem; }
+.vaga-etapas li::before {
+  content: counter(etapa);
+  position: absolute; left: 0; top: 0.1rem;
+  display: grid; place-items: center;
+  width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  font-size: 0.85rem; font-weight: 600;
+  background: var(--verde-claro-30); color: var(--acento);
+}
+.vaga-etapas span { font-size: 0.92rem; color: var(--texto-suave); }
+.vaga-resumo {
+  padding: 1.5rem;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-grande);
+  box-shadow: var(--sombra-1);
+}
+@media (min-width: 900px) { .vaga-resumo { position: sticky; top: calc(var(--altura-cabecalho) + 1.5rem); } }
+.vaga-resumo dl { margin: 0 0 1.25rem; display: grid; gap: 0.85rem; }
+.vaga-resumo dt { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--texto-suave); }
+.vaga-resumo dd { margin: 0.15rem 0 0; font-weight: 500; }
 
 /* -------------------------------------------------------- menos movimento */
 

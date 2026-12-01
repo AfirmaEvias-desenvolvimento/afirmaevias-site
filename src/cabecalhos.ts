@@ -11,8 +11,13 @@ function imagemParaEmail(url: string, tipo: unknown) {
   return url.startsWith(PREFIXO_EMAIL) && typeof tipo === 'string' && tipo.startsWith('image/');
 }
 
-/** Cabeçalhos de segurança de todas as respostas do site. */
-export function cabecalhosDeSeguranca(app: FastifyInstance, producao: boolean) {
+/** Páginas do Trabalhe conosco: o formulário de candidatura é enviado pelo navegador direto ao AEVIAS RH. */
+const ehCarreiras = (url: string) => url === '/trabalhe-conosco' || url.startsWith('/trabalhe-conosco/') || url.startsWith('/trabalhe-conosco?') || url.startsWith('/trabalhe-conosco#');
+
+/** Cabeçalhos de segurança de todas as respostas do site. `origemRh` (https://host do RH) entra em connect-src e form-action
+ * SÓ nas páginas do Trabalhe conosco, onde o formulário envia a candidatura ao RH; o resto do site continua só com 'self'. */
+export function cabecalhosDeSeguranca(app: FastifyInstance, producao: boolean, opcoes: { origemRh?: string } = {}) {
+  const rh = /^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(opcoes.origemRh ?? '') ? opcoes.origemRh! : '';
   app.addHook('onSend', async (req, reply, payload) => {
     reply.header('X-Content-Type-Options', 'nosniff');
     reply.header('X-Frame-Options', 'SAMEORIGIN');
@@ -33,9 +38,10 @@ export function cabecalhosDeSeguranca(app: FastifyInstance, producao: boolean) {
     // 'self' puro: sem 'unsafe-inline' o navegador recusa qualquer estilo que um
     // XSS tentasse injetar. Uma rota abre excecao para o player de video e recebe
     // politica propria, em vez de afrouxar o cabecalho de todas as paginas.
+    const paraRh = rh && ehCarreiras(req.url) ? ` ${rh}` : '';
     const base =
       "default-src 'self'; style-src 'self'; " +
-      "font-src 'self'; connect-src 'self'; form-action 'self'; " +
+      `font-src 'self'; connect-src 'self'${paraRh}; form-action 'self'${paraRh}; ` +
       "frame-ancestors 'self'; base-uri 'self'; object-src 'none'";
     const comVideo = req.url.startsWith('/bruno_magalhaes');
     reply.header(

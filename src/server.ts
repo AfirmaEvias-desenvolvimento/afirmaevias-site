@@ -23,6 +23,8 @@ import { confiancaProxy, hostEscuta, rotasSaude } from './railway.js';
 import { rotaWallpaper } from './wallpaper.js';
 import { rotasSite } from './routes/site.js';
 import { rotasFormularios } from './routes/forms.js';
+import { rotasCarreiras, urlsDeVagas } from './routes/carreiras.js';
+import { criarClienteCarreiras } from './carreiras.js';
 import { rotasAdmin } from './routes/admin.js';
 import { naoEncontrado } from './nao-encontrado.js';
 import { registrarEstaticos } from './estaticos.js';
@@ -90,8 +92,9 @@ await app.register(view, {
   }
 });
 
-// nosniff, X-Frame-Options, COOP/CORP, CSP e HSTS (src/cabecalhos.ts); só as imagens de /email/ saem com CORP cross-origin
-cabecalhosDeSeguranca(app, producao);
+// nosniff, X-Frame-Options, COOP/CORP, CSP e HSTS (src/cabecalhos.ts); só as imagens de /email/ saem com CORP cross-origin.
+// As páginas do Trabalhe conosco liberam o RH em connect-src e form-action (a candidatura vai do navegador direto ao RH).
+cabecalhosDeSeguranca(app, producao, { origemRh: config.rhPublicoUrl });
 
 // /health/live (processo de pé, healthcheck da Railway) e /health (confere o banco, como sempre)
 rotasSaude(app, () => pool.query('SELECT 1'));
@@ -99,7 +102,13 @@ rotasSaude(app, () => pool.query('SELECT 1'));
 // Painel Infra: GET /api/wallpaper/usuarios, só números, Bearer WALLPAPER_STATS_TOKEN, sem rate limit e sem log de acesso
 rotaWallpaper(app, { banco: pool });
 
-await app.register(rotasSite);
+// Trabalhe conosco (01/12/2026): vagas e áreas lidas do AEVIAS RH, com cache de 60 s; sem RH_PUBLICO_URL fica indisponível
+const clienteCarreiras = criarClienteCarreiras({
+  url: config.rhPublicoUrl,
+  aoFalhar: (motivo) => app.log.warn({ evento: 'carreiras_rh_indisponivel', motivo })
+});
+await app.register(rotasSite, { vagasNoAr: () => urlsDeVagas(clienteCarreiras) });
+await app.register(rotasCarreiras, { cliente: clienteCarreiras, rhUrl: config.rhPublicoUrl, siteUrl: config.siteUrl });
 await app.register(rotasFormularios);
 await app.register(rotasAdmin, { prefix: '/admin' });
 

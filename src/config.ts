@@ -28,6 +28,20 @@ if (!process.env.SESSION_SECRET && ambiente === 'production') {
   );
 }
 
+/** Origem (esquema + host) do RH público; '' quando desligado ou inválido. */
+export function origemRh(valor: string | undefined, emProducao: boolean) {
+  const bruto = valor === undefined ? (emProducao ? 'https://rh.afirmaevias.com.br' : '') : valor.trim();
+  if (!bruto) return '';
+  try {
+    const url = new URL(bruto);
+    const local = !emProducao && url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname);
+    if ((url.protocol !== 'https:' && !local) || url.username || url.password) return '';
+    return url.origin;
+  } catch {
+    return '';
+  }
+}
+
 export const config = {
   ambiente,
   porta: Number(process.env.PORT ?? 3000),
@@ -42,6 +56,13 @@ export const config = {
     process.env.PORTAL_CLIENTE_URL === undefined
       ? 'https://aevias-comercial-production.up.railway.app/'
       : urlHttps(process.env.PORTAL_CLIENTE_URL),
+  // Trabalhe conosco (01/12/2026): endereço público do AEVIAS RH, de onde o site lê as vagas publicadas e as áreas do banco
+  // de talentos (GET /api/publico/carreiras, do servidor do site) e para onde o NAVEGADOR do candidato envia a candidatura
+  // (POST /api/publico/candidaturas, com CORS no RH só para os endereços do site). Também é a origem do aviso de privacidade
+  // dos candidatos (/privacidade/candidatos). RH_PUBLICO_URL manda; ausente, produção usa o domínio próprio do RH e o
+  // desenvolvimento fica sem (a página mostra que as vagas estão indisponíveis). Variável definida e vazia desliga. Só https,
+  // exceto http://localhost fora de produção (RH local).
+  rhPublicoUrl: origemRh(process.env.RH_PUBLICO_URL, ambiente === 'production'),
   admin: {
     email: process.env.ADMIN_EMAIL ?? '',
     senha: process.env.ADMIN_PASSWORD ?? '',
@@ -49,7 +70,7 @@ export const config = {
   },
   // Versão do aviso de privacidade aceito (AAAA-MM-DD, = data de content.ts privacidade.atualizadoEm). Vai como
   // privacy_version no lead do Comercial e na prova de consentimento de cookies.
-  versaoPolitica: '2026-11-27',
+  versaoPolitica: '2026-12-01',
   uploadMaximoBytes: 5 * 1024 * 1024
 };
 

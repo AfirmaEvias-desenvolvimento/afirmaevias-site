@@ -1,0 +1,29 @@
+<%- include('../partials/topo') %>
+
+<section class="heroi heroi--pagina">
+  <div class="heroi__faixa" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="conteiner">
+    <p class="sobrancelha">Trabalhe conosco</p>
+    <h1 class="titulo-display titulo-display--medio"><%= retorno.titulo %></h1>
+  </div>
+</section>
+
+<section class="secao">
+  <div class="conteiner">
+    <div class="painel-sucesso painel-sucesso--claro<%= retorno.ok ? '' : ' painel-sucesso--erro' %>" role="<%= retorno.ok ? 'status' : 'alert' %>">
+      <p class="painel-sucesso__etiqueta"><%= retorno.ok ? 'Recebido' : 'Não enviado' %></p>
+      <p><%= retorno.texto %></p>
+      <div class="heroi__acoes heroi__acoes--compactas">
+        <% if (retorno.ok) { %>
+          <a class="botao botao--escuro" href="/trabalhe-conosco">Voltar para o Trabalhe conosco</a>
+        <% } else if (codigo === 'vaga-encerrada') { %>
+          <a class="botao botao--escuro" href="/trabalhe-conosco#banco-de-talentos">Cadastrar no banco de talentos</a>
+        <% } else { %>
+          <a class="botao botao--escuro" href="<%= vaga ? '/trabalhe-conosco/vagas/' + vaga + '#candidatura' : '/trabalhe-conosco#banco-de-talentos' %>">Voltar ao formulário</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/rodape') %>

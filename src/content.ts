@@ -41,6 +41,7 @@ export const navegacao = [
   { rotulo: 'Aplicativo', href: '/aplicativo' },
   { rotulo: 'Acreditação', href: '/acreditacao-e-certificacao' },
   { rotulo: 'Integridade', href: '/programa-de-integridade' },
+  { rotulo: 'Trabalhe conosco', href: '/trabalhe-conosco' },
   { rotulo: 'Contato', href: '/contato' }
 ];
 
@@ -513,8 +514,10 @@ export const integridade = {
   ]
 };
 
+// Áreas que o site mostrava antes do Trabalhe conosco (01/12/2026). Hoje a lista que o candidato escolhe vem do RH
+// (carreira_areas); esta continua só como a configuração publicada no feed 'institucional' (integracao-produtor.ts).
 export const vagas = {
-  eyebrow: 'Trabalhe com a gente',
+  eyebrow: 'Trabalhe conosco',
   titulo: 'Engenharia se faz<br>com gente boa.',
   chamada:
     'Se você quer trabalhar com obra de verdade, laboratório de ponta e tecnologia própria, manda seu currículo. A gente lê todos.',
@@ -530,15 +533,59 @@ export const vagas = {
   ]
 };
 
+// Trabalhe conosco (pedido do dono de 01/12/2026). As vagas e as áreas do banco de talentos vêm do AEVIAS RH
+// (src/carreiras.ts); aqui ficam só os textos fixos da página.
+export const carreiras = {
+  eyebrow: 'Trabalhe conosco',
+  titulo: 'Engenharia se faz<br>com gente boa.',
+  chamada:
+    'Obra de verdade, laboratório e tecnologia própria. Veja as vagas abertas ou deixe seu cadastro no banco de talentos.',
+  sobreTitulo: 'Trabalhar na Afirma Evias',
+  sobre:
+    'Somos uma empresa de engenharia viária com mais de 20 anos de estrada: estudos, projetos, supervisão e controle tecnológico de obras rodoviárias e urbanas. Quem entra no time trabalha em obra de verdade, com laboratório e tecnologia própria.',
+  pilares: [
+    {
+      titulo: 'Obra de verdade',
+      texto: 'Supervisão, projetos e controle tecnológico em rodovias e vias urbanas, do canteiro ao escritório.'
+    },
+    {
+      titulo: 'Laboratório e tecnologia',
+      texto: 'Laboratórios fixos e móveis e um aplicativo próprio que registra o ensaio no campo e leva o resultado ao escritório.'
+    },
+    {
+      titulo: 'Tradição e espaço para crescer',
+      texto: 'A experiência da Afirma Engenharia (2002) e da E-vias (2016) numa empresa só, com lugar para quem quer crescer na engenharia.'
+    }
+  ],
+  etapas: [
+    { titulo: 'Candidatura', texto: 'Você envia seus dados e o currículo em PDF por aqui.' },
+    { titulo: 'Triagem', texto: 'O RH lê cada candidatura e separa os perfis que combinam com a vaga.' },
+    { titulo: 'Entrevistas', texto: 'Uma conversa com o RH e, depois, com a área técnica.' },
+    { titulo: 'Proposta e admissão', texto: 'Quem for aprovado recebe a proposta e segue para a admissão.' }
+  ],
+  bancoTitulo: 'Não achou a sua vaga?',
+  bancoTexto:
+    'Cadastre-se no banco de talentos: escolha a área e o cargo que combinam com você. Quando abrir uma vaga na sua área, o RH consulta o banco.',
+  bancoPrazo:
+    'Seus dados ficam guardados por até 12 meses sem movimentação e você pode pedir a exclusão a qualquer momento.',
+  semVagas: 'No momento não há vagas abertas. Deixe seu cadastro no banco de talentos.',
+  indisponivel: 'Não conseguimos carregar as vagas agora. Tente de novo em alguns minutos.',
+  menor:
+    'Menor de 18 anos? As vagas de estágio aceitam candidatos a partir de 16 anos. Nesse caso, envie a candidatura com a ciência do seu responsável legal: o RH vai pedir a autorização por escrito antes de seguir, como prevê o art. 14 da LGPD.'
+};
+
 // -------------------------------------------------------------------- LGPD
 // TEXTO PROPOSTO, REVISAR COM O JURÍDICO (versão 1.2, 06/11/2026): acrescenta o compartilhamento do contato/orçamento com o
 // sistema comercial da própria Afirma Evias (conexão 1 do hipersistema). Versão 1.3 (27/11/2026): só corrige a grafia da
 // marca para "Afirma Evias", sem hífen (decisão do dono); nenhuma regra de tratamento mudou. A data abaixo e config.versaoPolitica
 // (AAAA-MM-DD) andam juntas: o teste comercial-privacidade.test.ts cobra a correspondência, porque é config.versaoPolitica
 // que vai como privacy_version no lead entregue ao Comercial e como versão do consentimento de cookies.
+// Versão 1.4 (01/12/2026, Trabalhe conosco, pedido do dono): a candidatura e o currículo deixam de ser gravados neste site e
+// vão do navegador direto ao sistema de RH da própria Afirma Evias (AEVIAS RH), com o aviso de privacidade próprio dos
+// candidatos; os currículos já recebidos aqui seguem até o descarte de 12 meses.
 export const privacidade = {
-  atualizadoEm: '27 de novembro de 2026',
-  versao: '1.3',
+  atualizadoEm: '1 de dezembro de 2026',
+  versao: '1.4',
   secoes: [
     {
       titulo: 'Quem somos e a quem esta política se aplica',
@@ -551,7 +598,7 @@ export const privacidade = {
       titulo: 'Quais dados coletamos',
       lista: [
         'Dados de contato e de pedido de orçamento que você digita nos formulários: nome, sobrenome, e-mail, telefone, empresa, CNPJ (opcional), assunto e o conteúdo da mensagem.',
-        'Currículo enviado na página Trabalhe com a gente, incluindo os dados que você optar por incluir no arquivo.',
+        'Candidatura feita na página Trabalhe conosco (para uma vaga ou para o banco de talentos): nome, e-mail, telefone, cidade e UF, área ou cargo de interesse, link do LinkedIn (opcional) e o currículo em PDF, com os dados que você optar por incluir no arquivo. Esses dados não ficam neste site: o formulário os envia direto ao sistema de RH da Afirma Evias, como explicado abaixo.',
         'Dados de requisição de titular: nome, e-mail e, opcionalmente, CPF — que pedimos apenas para localizar seus registros e confirmar que a requisição é sua.',
         'Relatos de integridade, que podem ser enviados de forma totalmente anônima.',
         'Dados técnicos de navegação: endereço IP, agente de usuário, páginas visitadas e data e hora do acesso.',
@@ -587,10 +634,19 @@ export const privacidade = {
       ]
     },
     {
+      titulo: 'Sua candidatura e o sistema de RH da Afirma Evias',
+      paragrafos: [
+        'Na página Trabalhe conosco, as vagas abertas são publicadas pela equipe de Recursos Humanos no AEVIAS RH, o sistema de gestão de pessoas da própria Afirma Evias, e o formulário de candidatura envia os seus dados e o currículo direto do seu navegador para esse sistema. O site não grava a candidatura. A Afirma Evias continua sendo a controladora: não se trata de envio a outra empresa.',
+        'O tratamento da candidatura segue o aviso de privacidade para candidatos, publicado pelo próprio sistema de RH e indicado no formulário: o que é coletado, a finalidade (a vaga escolhida ou o banco de talentos), a base legal, o prazo de guarda (até 12 meses sem movimentação) e como pedir acesso, correção, oposição ou eliminação. Você pode exercer esses direitos também pelo Portal do titular deste site.',
+        'Para proteger o formulário contra envios automáticos, o sistema de RH conta quantos envios saem de um mesmo endereço IP e de um mesmo e-mail, só na memória do servidor e por até 24 horas, sem gravar o IP junto da candidatura.',
+        'Currículos enviados antes de 1º de dezembro de 2026 pela antiga página Trabalhe com a gente continuam guardados neste site até completar 12 meses, quando são eliminados automaticamente, ou antes, se você pedir.'
+      ]
+    },
+    {
       titulo: 'Por que tratamos seus dados e com qual base legal',
       lista: [
         'Responder contatos comerciais e enviar propostas, o que inclui registrar o pedido no sistema comercial da Afirma Evias — execução de procedimentos preliminares a contrato (art. 7º, V).',
-        'Avaliar candidaturas em processos seletivos — execução de procedimentos preliminares a contrato (art. 7º, V).',
+        'Avaliar candidaturas a uma vaga — execução de procedimentos preliminares a contrato, a pedido do candidato (art. 7º, V). Manter o cadastro no banco de talentos para outras vagas — legítimo interesse (art. 7º, IX), com direito de oposição a qualquer momento.',
         'Atender requisições de titulares e comprovar conformidade — cumprimento de obrigação legal (art. 7º, II).',
         'Apurar relatos de integridade — legítimo interesse na manutenção do programa de compliance (art. 7º, IX).',
         'Manter o site seguro e funcional e prevenir fraudes — legítimo interesse (art. 7º, IX).',
@@ -600,7 +656,7 @@ export const privacidade = {
     {
       titulo: 'Com quem compartilhamos',
       paragrafos: [
-        'Não vendemos dados pessoais. Dentro da própria Afirma Evias, o contato e o pedido de orçamento seguem para o sistema comercial da empresa, como explicado acima. Fora dela, compartilhamos apenas o necessário com: provedores de infraestrutura e hospedagem que operam sob contrato de tratamento (hoje, a Railway, que hospeda o site e o banco de dados, e a Resend, que entrega os avisos por e-mail à nossa equipe — esses avisos informam que chegou uma mensagem, mas não trazem o conteúdo dela); a empresa independente que opera nosso canal de denúncias; e autoridades públicas, quando houver requisição legal.',
+        'Não vendemos dados pessoais. Dentro da própria Afirma Evias, o contato e o pedido de orçamento seguem para o sistema comercial da empresa, e a candidatura, para o sistema de RH, como explicado acima. Fora dela, compartilhamos apenas o necessário com: provedores de infraestrutura e hospedagem que operam sob contrato de tratamento (hoje, a Railway, que hospeda o site e o banco de dados, e a Resend, que entrega os avisos por e-mail à nossa equipe — esses avisos informam que chegou uma mensagem, mas não trazem o conteúdo dela); a empresa independente que opera nosso canal de denúncias; e autoridades públicas, quando houver requisição legal.',
         'Nossos servidores de aplicação e banco de dados podem estar localizados fora do Brasil. Nessas hipóteses, a transferência internacional observa o art. 33 da LGPD e é acompanhada de cláusulas contratuais de proteção.'
       ]
     },
@@ -608,7 +664,7 @@ export const privacidade = {
       titulo: 'Por quanto tempo guardamos',
       lista: [
         'Contatos comerciais: 24 meses contados do recebimento do formulário, também na cópia mantida no sistema comercial da Afirma Evias (se o pedido virar proposta ou contrato, valem ainda os prazos próprios do contrato e das obrigações legais).',
-        'Currículos: 12 meses, salvo se você pedir a exclusão antes.',
+        'Candidaturas pelo Trabalhe conosco: no sistema de RH, até 12 meses sem movimentação, conforme o aviso de privacidade para candidatos. Currículos recebidos por este site antes de 1º de dezembro de 2026: 12 meses, salvo se você pedir a exclusão antes.',
         'Requisições de titular e registros de consentimento: 5 anos, para prova de conformidade.',
         'Relatos de integridade: pelo prazo da apuração e mais 5 anos.',
         'Logs de acesso: 6 meses, conforme o Marco Civil da Internet.',

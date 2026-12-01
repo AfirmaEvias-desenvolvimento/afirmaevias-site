@@ -1,0 +1,18 @@
+<%- include('../partials/topo') %>
+
+<section class="heroi heroi--pagina">
+  <div class="heroi__faixa" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="conteiner">
+    <p class="sobrancelha">Trabalhe conosco</p>
+    <h1 class="titulo-display titulo-display--medio">Esta vaga não está<br>mais aberta.</h1>
+    <p class="heroi__chamada">
+      <%= disponivel ? 'Ela pode ter sido encerrada ou preenchida. Veja as vagas abertas ou deixe seu cadastro no banco de talentos.' : carreiras.indisponivel %>
+    </p>
+    <div class="heroi__acoes heroi__acoes--compactas">
+      <a class="botao botao--claro" href="/trabalhe-conosco#vagas">Ver vagas abertas</a>
+      <a class="botao botao--fantasma" href="/trabalhe-conosco#banco-de-talentos">Banco de talentos</a>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/rodape') %>

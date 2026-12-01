@@ -60,7 +60,9 @@ const site = {
 };
 
 // </script> dentro do JSON fecharia a tag antes da hora
-const escapar = (json: string) => json.replace(/</g, '\u003c');
+// No código vão duas barras antes do u003c: com uma só, o JavaScript já lia o próprio "<" e nada era escapado.
+// Passou a importar em 01/12/2026, quando o título da página da vaga começou a vir do RH (Trabalhe conosco).
+const escapar = (json: string) => json.replace(/</g, '\\u003c');
 
 // Nome curto de cada rota para a trilha. O menu cobre as principais; as
 // juridicas nao estao la e entram aqui, senao o Google monta a trilha sozinho

@@ -91,7 +91,8 @@ test('IP e user-agent são anonimizados aos 6 meses, não apagados', () => {
 test('a política declara a trilha de auditoria e os prazos que a rotina aplica', () => {
   const texto = JSON.stringify(privacidade);
   assert.match(texto, /Trilha de auditoria do painel administrativo[^"]*12 meses/);
-  assert.match(texto, /Currículos: 12 meses/);
+  // desde a 1.4 (01/12/2026) o currículo novo vai ao RH; a rotina deste site só descarta os recebidos antes
+  assert.match(texto, /Currículos recebidos por este site antes de 1º de dezembro de 2026: 12 meses/);
   assert.match(texto, /Contatos comerciais: 24 meses/);
 });
 
