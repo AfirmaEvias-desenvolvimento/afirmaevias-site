@@ -11,8 +11,8 @@
       "bytes": 69324
     },
     "contratos.md": {
-      "sha256": "c597a1a98a9f5e1aec6ef384fd2a2e7a78deda3331392391a37833417ec54ab4",
-      "bytes": 81325
+      "sha256": "253d40b211f42442e7a8a44bf1df4a8764a201ee19dbfb3df08343ffeedd37d5",
+      "bytes": 82859
     },
     "feeds.openapi.json": {
       "sha256": "79033060d21f997ecec9ee10e1881a8da8bdf9d9ad84889afd79564e6a745748",
@@ -63,5 +63,5 @@
       "bytes": 17991
     }
   },
-  "sha256": "45b8b6abab7df5b8c01addae9002252237a7c06bfa9e3bfdca09bebc061b26e8"
+  "sha256": "a2de112a73ad443356695c7842a3a605e9840b6952d36ca7847167ff10e7a19f"
 }
