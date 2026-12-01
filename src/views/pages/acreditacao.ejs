@@ -26,9 +26,21 @@
 
 <section class="secao secao--clara">
   <div class="conteiner grade-figura grade-figura--invertida">
-    <figure class="figura" data-revelar="recorte">
-      <img src="/img/campo-ensaio.webp" width="555" height="469" loading="lazy" decoding="async"
-           alt="Técnico registra no celular a leitura de uma amostra de asfalto apoiada na balança, durante ensaio em campo.">
+    <%# Colagem com telas reais do app (acreditacao.metodoColagem em content.ts): a primeira tela atrás, a segunda na
+        frente e um aviso do app recortado da tela de notificações. Sem a classe figura de propósito: as regras de
+        .figura img (cantos, sombra, recorte 16:10 no celular) deformariam os prints dentro da moldura. %>
+    <figure class="colagem" data-revelar="recorte">
+      <div class="colagem__palco">
+        <% acreditacao.metodoColagem.telas.forEach(function (tela, i) { %>
+          <div class="colagem__celular colagem__celular--<%= i === 0 ? 'atras' : 'frente' %>">
+            <%- include('../partials/celular', { tela: tela }) %>
+          </div>
+        <% }); %>
+        <div class="colagem__aviso">
+          <img src="/img/app/<%= acreditacao.metodoColagem.aviso.arquivo %>" width="640" height="1462" loading="lazy" decoding="async"
+               alt="<%= acreditacao.metodoColagem.aviso.alt %>">
+        </div>
+      </div>
       <figcaption>Registro do ensaio na origem: o dado nasce digital e rastreável.</figcaption>
     </figure>
     <div>

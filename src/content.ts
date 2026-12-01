@@ -432,11 +432,29 @@ export const telasVitrine = aplicativo.telas
   .filter((tela) => tela.vitrine)
   .sort((a, b) => (a.vitrine ?? 0) - (b.vitrine ?? 0));
 
+/** Uma das telas acima, pelo arquivo; arquivo que não existe derruba a subida em vez de sair imagem quebrada. */
+function telaDoApp(arquivo: string) {
+  const tela = aplicativo.telas.find((t) => t.arquivo === arquivo);
+  if (!tela) throw new Error(`tela do app inexistente: ${arquivo}`);
+  return tela;
+}
+
 export const acreditacao = {
   eyebrow: 'Acreditação e certificação',
   titulo: 'Compromisso<br>com a excelência.',
   chamada:
     'Nossas certificações e acreditações comprovam a conformidade com os mais altos padrões técnicos e regulatórios, garantindo segurança, eficiência e confiabilidade em cada projeto.',
+  // Seção "Método" (01/12/2026, pedido da Aryenne aprovado pelo dono): no lugar da foto da mão segurando o celular, uma
+  // colagem com telas reais do app, as mesmas da página do aplicativo (dados de demonstração). A primeira tela fica atrás,
+  // a segunda na frente. O aviso é recortado por CSS da tela de notificações do laboratório (cabeçalho e primeiro aviso:
+  // x 90–611, y 203–419 do print de 640x1462); mudar o print exige refazer o recorte em .colagem__aviso no site.css.
+  metodoColagem: {
+    telas: [telaDoApp('controle-ensaios-realizados.webp'), telaDoApp('laboratorio-granulometria.webp')],
+    aviso: {
+      arquivo: 'laboratorio-notificacoes.webp',
+      alt: 'Aviso do aplicativo do laboratório: não conformidade na verificação diária da balança BAL-02, que ficou acima do limite, registrada em 19/10/2026 às 11:42.'
+    }
+  },
   iso9001: {
     titulo: 'ISO 9001',
     texto:

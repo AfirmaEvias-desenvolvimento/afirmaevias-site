@@ -1563,12 +1563,92 @@ p, li { text-wrap: pretty; }
   border-radius: var(--raio-grande);
   box-shadow: var(--sombra-2);
 }
-.figura figcaption {
+.figura figcaption,
+.colagem figcaption {
   margin-top: 0.85rem;
   font-size: 0.82rem; color: var(--texto-suave);
   max-width: 52ch;
 }
 .secao--escura .figura figcaption { color: var(--claro-70); }
+
+/* ---------------------------------------------- colagem de telas do app */
+
+/* Acreditação, seção "Método" (01/12/2026): no lugar da foto da mão segurando
+   o celular, duas telas reais do app na moldura .celular, levemente
+   sobrepostas, e um aviso do app recortado da tela de notificações. É só
+   HTML/CSS em volta dos prints que o site já tem, então fica nítido em
+   qualquer tela. O palco é o azul da marca nos dois temas, como o disco de
+   celulares da home. As medidas saem da largura do palco (cqw): a composição
+   escala inteira do celular ao desktop, sem sair do palco. */
+.colagem { margin: 0; }
+/* Os dois celulares são posicionados a partir do centro do palco, com 12% da
+   largura de um sobre o outro; o aviso fica --aviso-recuo à esquerda do
+   celular de trás. Os tetos em px seguram a nitidez dos prints (640 px de
+   largura) em tela 2x quando o palco fica largo, no tablet. */
+.colagem__palco {
+  --celular-largura: min(46cqw, 260px);
+  --aviso-largura: min(62cqw, 300px);
+  --aviso-recuo: 3cqw;
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 5 / 4;
+  border-radius: var(--raio-grande);
+  background:
+    radial-gradient(58% 52% at 50% 40%, rgba(191, 207, 153, 0.3), transparent 72%),
+    linear-gradient(160deg, #0b3352 0%, var(--azul) 55%, #00182a 100%);
+  box-shadow: var(--sombra-2), inset 0 0 0 1px var(--claro-08);
+}
+.colagem__celular { position: absolute; }
+.colagem__celular--atras { left: calc(50% - var(--celular-largura) * 0.94); top: 9%; rotate: -7deg; z-index: 1; }
+.colagem__celular--frente { left: calc(50% - var(--celular-largura) * 0.06); top: 15%; rotate: 5deg; z-index: 2; }
+
+/* Recorte do print laboratorio-notificacoes.webp (640x1462): cabeçalho
+   "Notificações" e o primeiro aviso, x 90–611 e y 203–419 (522x217 px).
+   left = -90/522, top = -203/217 (da altura do recorte), width = 640/522. */
+.colagem__aviso {
+  position: absolute; z-index: 3;
+  left: max(3cqw, calc(50% - var(--celular-largura) * 0.94 - var(--aviso-recuo)));
+  bottom: 6%;
+  width: var(--aviso-largura);
+  aspect-ratio: 522 / 217;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--branco);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.55),
+    0 18px 36px -14px rgba(0, 10, 20, 0.75);
+}
+.colagem__aviso img {
+  position: absolute;
+  left: -17.2414%;
+  top: -93.5484%;
+  width: 122.6054%;
+  max-width: none;
+  height: auto;
+}
+
+/* tablet: palco em largura total, mais baixo, para não ocupar a tela inteira */
+@media (min-width: 600px) and (max-width: 899px) {
+  .colagem__palco { aspect-ratio: 3 / 2; }
+}
+@media (min-width: 900px) {
+  /* mesma proporção da foto que ficava aqui: a coluna não muda de altura */
+  .colagem__palco {
+    aspect-ratio: 555 / 469;
+    --celular-largura: min(38cqw, 260px);
+    --aviso-largura: min(44cqw, 300px);
+    --aviso-recuo: 9cqw;
+  }
+  .colagem__celular--atras { top: 8%; }
+  .colagem__aviso { bottom: 8%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .colagem__celular > .celular { animation: flutuar 7s ease-in-out infinite; }
+  .colagem__celular--frente > .celular { animation-delay: -3.5s; animation-duration: 8s; }
+}
 
 /* ---------------------------------------------------------- linha do tempo */
 
