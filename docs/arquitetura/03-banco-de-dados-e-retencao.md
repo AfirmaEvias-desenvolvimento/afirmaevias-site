@@ -28,7 +28,7 @@ já criadas.
 | `contatos` | Identificação, mensagem, origem, aceite, status, observação e dados técnicos | Sem vínculo com contas externas |
 | `leads_comercial` | Estado de entrega do contato ao Comercial (chave, tentativas, `lead_id` devolvido) | Só com a integração ligada; sem cópia dos dados do contato; cascata com `contatos` (ver `docs/hipersistema/conexao-1-comercial.md`) |
 | `eliminacoes_comercial` | `lead_id`, datas, origem, status e UUIDs de operadores | Pendência de eliminar no Comercial o lead de contato já apagado; sem dado pessoal; criada por gatilho em `contatos` |
-| `candidaturas` | Identificação, área, mensagem, aceite, status e arquivo | Currículo em `arquivo_dados BYTEA` |
+| `candidaturas` | Identificação, área, mensagem, aceite, status e arquivo | Currículo em `arquivo_dados BYTEA`. **Sem linha nova desde 01/12/2026** (Trabalhe conosco: a candidatura vai direto ao RH); fica com os envios antigos até o descarte de 12 meses |
 | `relatos_integridade` | Protocolo, categoria, texto, anonimato, identificação opcional e resposta | Não possui colunas de IP ou navegador |
 | `solicitacoes_lgpd` | Protocolo, tipo, identificação, documento opcional, detalhes, resposta e prazo | Guarda o IP do envio |
 | `consentimentos_cookies` | ID do visitante, categorias, versão da política, hash de IP e navegador | Uma linha por registro de escolha |

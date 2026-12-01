@@ -144,6 +144,7 @@ node dist/migrate.js --runtime
 | `RESEND_API_KEY` | chave só de envio do Resend (segredo; gravada pelo coordenador). Ver "E-mail pelo Resend" abaixo | não |
 | `EMAIL_FROM` | `SAE <sae@afirmaevias.com.br>` (único remetente; sem padrão no código). Sem esta ou sem `RESEND_API_KEY`, os avisos ficam na fila do banco e tudo segue no `/admin` | não |
 | `EMAIL_CONTATO`, `EMAIL_RH`, `EMAIL_COMPLIANCE`, `EMAIL_ENCARREGADO` | opcionais: destinos dos avisos (padrão `comercial@` e, para LGPD, `privacidade@afirmaevias.com.br`) | não |
+| `RH_PUBLICO_URL` | **nova** (Trabalhe conosco, 01/12/2026): endereço público do AEVIAS RH, `https://rh.afirmaevias.com.br` (padrão em produção quando a variável não existe) ou `https://sae-rh.up.railway.app`. O servidor do site lê as vagas dali, e o navegador do candidato envia a candidatura para lá. Definida e vazia: o Trabalhe conosco mostra "vagas indisponíveis" e esconde o formulário. Ver "Trabalhe conosco" abaixo | não |
 | `WALLPAPER_STATS_TOKEN` | Painel Infra: o mesmo valor de todos os sistemas (gravado pelo coordenador); ver "Painel Infra" abaixo | não |
 
 O `site` **pode subir antes da Fase 4**: sem os arquivos `COMERCIAL_MTLS_*`, a conexão 1 fica desligada (um aviso
@@ -304,3 +305,21 @@ node dist/admin-inicial.js --email <e-mail da pessoa> --nome "<nome>" --designac
 - Fase 0: `2058ae7`
 - IP do cliente atrás da borda (`TRUST_PROXY_HOPS`, padrão 2): ver o `git log` de `src/railway.ts`.
 - E-mail pelo Resend (SDK, `EMAIL_FROM`): ver o `git log` de `src/email.ts`.
+
+## Trabalhe conosco (01/12/2026)
+
+Pedido do dono: "Trabalhe conosco" no menu do topo, com as vagas que o RH publica, a página da vaga, a candidatura e o banco
+de talentos. Detalhes em `docs/arquitetura/05-terceiros-e-sistemas-relacionados.md` ("AEVIAS RH: Trabalhe conosco").
+
+- **Sem migração no site.** A tabela `candidaturas` deixa de receber linha nova (o currículo vai direto ao RH) e segue com o
+  descarte de 12 meses. Política de privacidade **1.4** (`config.versaoPolitica = 2026-12-01`): quem já escolheu os cookies vê o
+  banner de novo, e o lead do Comercial passa a levar `privacy_version` `2026-12-01`.
+- **Ordem:** o **RH primeiro** (migração 085 + `RH_SITE_ORIGENS` com os endereços deste site, `RAILWAY-PRONTO.md` do RH,
+  seção 10). Depois o `institucional` com `RH_PUBLICO_URL`. Se o site subir antes, o Trabalhe conosco mostra "Não conseguimos
+  carregar as vagas agora" e esconde o formulário; o resto do site não muda.
+- **Endereços do site que o RH precisa liberar** (`RH_SITE_ORIGENS` no `rh`): `https://www.afirmaevias.com.br`,
+  `https://afirmaevias.com.br`, `https://institucional.afirmaevias.com.br`, `https://sae-institucional.up.railway.app`. Endereço
+  fora da lista: a página abre, mas a candidatura dá 403.
+- **Conferência:** `/trabalhe-conosco` mostra o banco de talentos com as 8 áreas; publicada uma vaga no RH, ela aparece em até
+  60 s (cache), com a página `/trabalhe-conosco/vagas/<n>`; a candidatura de teste (dados fictícios) aparece no RH em
+  Trabalhe conosco > Candidaturas do site; a CSP de `/trabalhe-conosco` tem a origem do RH em `connect-src` e `form-action`.

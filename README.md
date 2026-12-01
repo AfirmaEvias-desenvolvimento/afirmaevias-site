@@ -26,7 +26,7 @@ redes sociais e a relação do site com Ponto, Controle, Laboratório e `aevias-
 | `/aplicativo` | Aplicativo Afirma Evias |
 | `/acreditacao-e-certificacao` | ISO 9001, política da qualidade, missão/visão/valores, comunicado 17025 |
 | `/programa-de-integridade` | Compliance, canal externo e canal de relato direto |
-| `/trabalhe-com-a-gente` | Envio de currículo |
+| `/trabalhe-conosco` | **Trabalhe conosco** (01/12/2026): vagas publicadas pelo RH, página de cada vaga (`/trabalhe-conosco/vagas/:n`), candidatura e banco de talentos enviados direto ao AEVIAS RH. O antigo `/trabalhe-com-a-gente` redireciona |
 | `/contato` | Formulário e endereços |
 | `/politica-de-privacidade` | **novo** — política LGPD completa |
 | `/termos-de-uso` | **novo** |
@@ -105,8 +105,8 @@ Configuração de ambiente:
 
 Decisão de arquitetura em aberto:
 
-- **Currículos são gravados como `bytea` no Postgres.** Funciona, mas o banco cresce com
-  cada anexo e o backup fica pesado. Vale mover para storage externo antes do volume subir.
+- ~~Currículos gravados como `bytea` no Postgres~~: desde 01/12/2026 (Trabalhe conosco) o currículo vai direto ao AEVIAS RH
+  (R2 `sae-rh`); a tabela `candidaturas` fica só com os envios antigos até o descarte de 12 meses.
 
 ## Avisos por e-mail
 

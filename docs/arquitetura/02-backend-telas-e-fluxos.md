@@ -13,7 +13,10 @@
 | `GET /aplicativo` | Apresentação dos aplicativos, com imagens locais |
 | `GET /acreditacao-e-certificacao` | Certificação e conteúdo institucional |
 | `GET /programa-de-integridade` | Programa, link externo e formulário direto |
-| `GET /trabalhe-com-a-gente` | Formulário de candidatura |
+| `GET /trabalhe-conosco` | Trabalhe conosco (01/12/2026): texto curto, vagas que o RH publicou (filtro por área e local, por GET e na hora com JavaScript) e o banco de talentos. Sem vaga, só o banco. Vagas e áreas lidas do AEVIAS RH (`src/carreiras.ts`, cache de 60 s) |
+| `GET /trabalhe-conosco/vagas/:vaga` | Página da vaga (`12` ou `12-titulo`), com seções, etapas, "Candidatar-se", formulário e JSON-LD `JobPosting`. Vaga fora do ar: 404 com links para as vagas e o banco |
+| `GET /trabalhe-conosco/retorno` | Volta do formulário enviado sem JavaScript (o RH responde 303 para cá com `r=ok-vaga`, `ok-banco`, `dados`, `curriculo`, `limite`, `vaga-encerrada` ou `erro`); não indexável |
+| `GET /trabalhe-com-a-gente` | Endereço antigo: 301 para `/trabalhe-conosco` |
 | `GET /contato` | Formulário, endereços e canais de atendimento |
 | `GET /politica-de-privacidade` | Política e informações de cookies |
 | `GET /termos-de-uso` | Termos publicados |
@@ -25,13 +28,13 @@
 | `GET /health` | Executa `SELECT 1` e responde `{ ok: true }` |
 | `GET /email/logo-afirma-evias.png` | Logotipo horizontal (440 px, fundo transparente) que os e-mails do AUTH e do Comercial mostram. Estático de `public/email/`, sem sessão, `image/png`, cache de 365 dias em produção e CORP `cross-origin` (`src/cabecalhos.ts`). Não remover nem renomear: e-mails já enviados apontam para ele |
 | `POST /contato` | Grava contato comercial |
-| `POST /trabalhe-com-a-gente` | Grava candidatura e currículo |
+| `POST /trabalhe-com-a-gente` | Desde 01/12/2026 não grava mais nada: 303 para `/trabalhe-conosco#banco-de-talentos`. A candidatura vai do navegador **direto ao RH** (`POST <RH_PUBLICO_URL>/api/publico/candidaturas`), e o site não recebe nem guarda o currículo |
 | `POST /programa-de-integridade` | Grava relato direto e gera protocolo `INT` |
 | `POST /portal-do-titular` | Grava solicitação e gera protocolo `LGPD` |
 | `POST /api/consentimento` | Registra a escolha de cookies; retorna JSON |
 | `GET /api/wallpaper/usuarios` | Painel Infra: só números das contas do `/admin` (total ativo, ativas em 24 h, série por hora). Exige `Authorization: Bearer <WALLPAPER_STATS_TOKEN>`; sem a variável (ou com menos de 32 caracteres) responde sempre 401. Cache de 60 s, sem log de acesso e fora do limite por IP (`src/wallpaper.ts`) |
 
-O sitemap contém 12 páginas institucionais; não inclui a página extra, o painel
+O sitemap contém 12 páginas institucionais (com `/trabalhe-conosco` no lugar de `/trabalhe-com-a-gente`) e as vagas no ar; não inclui a página extra, o painel
 nem consultas de protocolo. `robots.txt` desautoriza `/admin`, mas não substitui
 a autenticação. Rotas inexistentes e erros recebem páginas próprias.
 

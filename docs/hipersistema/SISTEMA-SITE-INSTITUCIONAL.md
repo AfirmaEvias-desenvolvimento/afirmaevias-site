@@ -19,7 +19,10 @@ O que o código implementa:
 
 - **Páginas públicas** (12 rotas indexáveis, mais `/bruno_magalhaes`, não indexável, com vídeo do YouTube).
 - **Formulário de contato** (`POST /contato`): vira registro em `contatos` e, com a integração ligada, lead no Comercial.
-- **Candidatura / envio de currículo** (`POST /trabalhe-com-a-gente`): PDF, DOC ou DOCX até 5 MB, gravado em `bytea`.
+- **Candidatura / envio de currículo**: desde 01/12/2026 (Trabalhe conosco) o formulário vai do navegador direto ao AEVIAS RH
+  (`POST <RH_PUBLICO_URL>/api/publico/candidaturas`, PDF até 5 MB), e as vagas são lidas do RH (`GET /api/publico/carreiras`). O
+  antigo `POST /trabalhe-com-a-gente` (PDF, DOC ou DOCX em `bytea`) só redireciona; a tabela `candidaturas` fica com os envios
+  antigos até o descarte de 12 meses.
 - **Canal de relato de integridade** (`POST /programa-de-integridade`): anônimo por padrão, devolve protocolo `INT-...`.
 - **Portal do titular LGPD** (`POST /portal-do-titular`): requisições do art. 18, protocolo `LGPD-...`, prazo de 15 dias.
 - **Consulta pública de protocolo** (`GET /protocolo/:codigo`).

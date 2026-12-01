@@ -59,7 +59,7 @@ sessão. Em desenvolvimento o assunto recebe o prefixo `[teste]`.
 | Formulário | Informação enviada no aviso | Destinatário configurável |
 |---|---|---|
 | Contato | Aviso genérico e link da lista | `EMAIL_CONTATO` |
-| Candidatura | Aviso genérico e link da lista; sem currículo anexo | `EMAIL_RH` |
+| Candidatura | Aviso genérico e link da lista; sem currículo anexo. Sem disparo novo desde 01/12/2026 (a candidatura vai ao RH, que avisa no sino dele) | `EMAIL_RH` |
 | Integridade | Aviso genérico e link da lista | `EMAIL_COMPLIANCE` |
 | Titular | Aviso genérico e link da lista | `EMAIL_ENCARREGADO` |
 
@@ -124,3 +124,16 @@ os campos transmitidos, autenticação, timeout, efeito de falha, configuração
 tratamento das cópias. Conferir CSP, testes de terceiros e política publicada.
 Contratos, retenção dos provedores, regiões e responsáveis devem ser confirmados
 pela equipe que administra as contas, sem inserir segredos na documentação.
+
+## AEVIAS RH: Trabalhe conosco (01/12/2026)
+
+O RH é a fonte das vagas da página Trabalhe conosco. Não usa mTLS nem o contrato do AUTH:
+
+| Quem chama | O quê | Como | Dado |
+|---|---|---|---|
+| Servidor do site | `GET <RH_PUBLICO_URL>/api/publico/carreiras` | HTTPS, rota pública do RH, cache de 60 s no site (a última leitura boa vale por até 30 min com o RH fora do ar) | Texto público das vagas (sem salário, gestor ou dado interno), áreas do banco de talentos e versão do aviso dos candidatos. Não é dado pessoal |
+| Navegador do candidato | `POST <RH_PUBLICO_URL>/api/publico/candidaturas` | `fetch` com CORS (o RH só libera os endereços do site, sem cookie); sem JavaScript, o formulário posta lá e o RH responde 303 para `/trabalhe-conosco/retorno` | Nome, e-mail, telefone, cidade/UF, área/cargo, LinkedIn opcional, currículo PDF e o aceite do aviso. **Não passa pelo servidor do site** |
+| Navegador | `<RH_PUBLICO_URL>/privacidade/candidatos` | link | Aviso de privacidade dos candidatos (do RH) |
+
+A CSP das páginas `/trabalhe-conosco*` acrescenta só a origem do RH em `connect-src` e `form-action`; o resto do site continua
+só com `'self'`. O feed `institucional` (candidaturas antigas, ids opacos) não mudou.
