@@ -233,11 +233,9 @@ export const servicos = [
     itens: [
       'Sondagem a trado',
       'Sondagem a percussão',
-      'Sondagens rotativas e mistas',
       'Poços de inspeção',
       'Prospecção de jazidas',
-      'Ensaio de densidade in situ',
-      'Ensaio de CBR in situ'
+      'Ensaio de densidade in situ'
     ]
   },
   {
@@ -251,7 +249,7 @@ export const servicos = [
         itens: [
           'Solos e agregados: caracterização e dosagens de camadas granulares',
           'Ligantes asfálticos: investigação de emulsões e ligantes',
-          'Misturas asfálticas: densidade, reciclagem e misturas MRAF',
+          'Misturas asfálticas: Projetos de CAUQ e MRAF, Dosagem Marshall e Superpave',
           'Concreto: ensaios de resistência e dosagens',
           'Ensaios especiais: desempenho em misturas asfálticas e estabilizadas'
         ]
@@ -260,12 +258,10 @@ export const servicos = [
         titulo: 'Ensaios especiais',
         itens: [
           'Extração e recuperação de ligante pelo evaporador rotativo — Abson',
-          'HWTD — Simulador de tráfego Hamburgo',
+          'Simulador de Tráfego Hamburgo',
           'Módulo de resiliência de solos e misturas asfálticas',
           'Flow Number e Vida de Fadiga',
-          'Atendimento ao método de dimensionamento MeDiNa',
-          'Projetos de dosagem de camadas de base, sub-base granular',
-          'Solo-cimento e Brita Graduada Tratada com Cimento (BGTC)'
+          'Projetos de dosagem de camadas de base, sub-base granular'
         ]
       }
     ]
@@ -278,6 +274,7 @@ export const servicos = [
     itens: [
       'Condições de superfície por fotogrametria georreferenciada de alta resolução',
       'Irregularidade longitudinal e ATR por perfilômetro a laser',
+      'FWD — Falling Weight Deflectometer',
       'Condições de aderência e segurança (pêndulo britânico e mancha de areia)'
     ]
   },
@@ -481,7 +478,7 @@ export const acreditacao = {
 };
 
 export const notaMarcas =
-  'Revit, Civil 3D, Navisworks e InfraWorks são marcas da Autodesk, Inc. MeDiNa é método do DNIT/IPR. As demais marcas citadas pertencem aos respectivos titulares. A menção é descritiva e não indica parceria, patrocínio ou representação.';
+  'Revit, Civil 3D, Navisworks e InfraWorks são marcas da Autodesk, Inc. As demais marcas citadas pertencem aos respectivos titulares. A menção é descritiva e não indica parceria, patrocínio ou representação.';
 
 export const integridade = {
   eyebrow: 'Programa de integridade',
