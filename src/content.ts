@@ -491,7 +491,7 @@ export const acreditacao = {
       'Mantemos integralmente o Sistema de Gestão da Qualidade, o rigor técnico e a competência da equipe, garantindo a confiabilidade dos resultados entregues.'
     ],
     fecho:
-      'Esta é uma etapa normativa prevista e necessária para assegurar a integridade do processo de acreditação. Assim que a avaliação das novas instalações for concluída e a suspensão levantada, faremos um novo comunicado.'
+      'Esta é uma etapa normativa prevista e necessária para assegurar a integridade do processo de acreditação. Manteremos todos informados: assim que a avaliação das novas instalações for concluída e a suspensão for encerrada, faremos um novo comunicado com a confirmação da retomada.'
   }
 };
 
