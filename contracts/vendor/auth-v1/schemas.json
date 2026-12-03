@@ -5114,9 +5114,19 @@
           "format": "uuid"
         },
         "email": {
-          "type": "string",
-          "format": "email",
-          "maxLength": 254
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "email",
+              "maxLength": 254
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_+-]+(\\.[A-Za-z0-9_+-]+)*$"
+            }
+          ]
         },
         "password": {
           "type": "string",
@@ -5526,9 +5536,19 @@
           "format": "uuid"
         },
         "email": {
-          "type": "string",
-          "format": "email",
-          "maxLength": 254
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "email",
+              "maxLength": 254
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_+-]+(\\.[A-Za-z0-9_+-]+)*$"
+            }
+          ]
         },
         "client_ip": {
           "anyOf": [
@@ -5589,9 +5609,19 @@
           "format": "uuid"
         },
         "email": {
-          "type": "string",
-          "format": "email",
-          "maxLength": 254
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "email",
+              "maxLength": 254
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_+-]+(\\.[A-Za-z0-9_+-]+)*$"
+            }
+          ]
         },
         "code": {
           "type": "string",

@@ -11,8 +11,8 @@
       "bytes": 69324
     },
     "contratos.md": {
-      "sha256": "253d40b211f42442e7a8a44bf1df4a8764a201ee19dbfb3df08343ffeedd37d5",
-      "bytes": 82859
+      "sha256": "4f7dc0ba6c1ae57908adb420c7164b3ba42797e21420726da7664cf2e61c89bc",
+      "bytes": 85916
     },
     "feeds.openapi.json": {
       "sha256": "79033060d21f997ecec9ee10e1881a8da8bdf9d9ad84889afd79564e6a745748",
@@ -39,29 +39,29 @@
       "bytes": 5742
     },
     "login-kit.html": {
-      "sha256": "315719f9af07a1621302c026c320d782c014073302705421b263b8925201b0ff",
-      "bytes": 16117
+      "sha256": "bf474206528da389a1396bb65d5dba9f5bc9c2ae80488c4d10adf78c7ab6d534",
+      "bytes": 16345
     },
     "login-kit.json": {
-      "sha256": "f7bad71a8ea667ba0e0d18e482abe0ccc713828917651a1495fdd475c670eb9d",
-      "bytes": 4203
+      "sha256": "17685ec6afc903a61321b90332e87259a0e8705d3c436ad81b80345d97027129",
+      "bytes": 4718
     },
     "rh.openapi.json": {
       "sha256": "6f90cf6eb84277f2caeb9448c5a6b6709b80ea5d3bf7e9ed052503fbebbb0e99",
       "bytes": 31705
     },
     "scenarios.json": {
-      "sha256": "af918ed942f443cd0312ab51e41fa594c5122377955997cadedcbbcc36dfec95",
-      "bytes": 2917
+      "sha256": "95f517a2e1a6517bf6ffc2b60a65d45a19a2c800636530d2dfee35ba3b7f5fb2",
+      "bytes": 3155
     },
     "schemas.json": {
-      "sha256": "94515d46a0f46f860f90a8ce5d67e564c180a050f49f21152698188c87d0468f",
-      "bytes": 156988
+      "sha256": "01a0afa001d7f23218c8b468b7d8a8af4e939a025a537c5e8bf11146f6cc0e1d",
+      "bytes": 157771
     },
     "scopes.json": {
       "sha256": "530136128d1ef398e586330cad2a65681295e024aaa1ada5b02b0804826a3175",
       "bytes": 17991
     }
   },
-  "sha256": "a2de112a73ad443356695c7842a3a605e9840b6952d36ca7847167ff10e7a19f"
+  "sha256": "1ea188ddf2b9521f954a5b6a768d390b1489fc3ebc68b145f2c8d60707130155"
 }
