@@ -15,6 +15,7 @@ import type { Pool } from 'pg';
 import { CONTRACT_HASH, CONTRACT_VERSION, ErroFeed, resposta, valido } from './integracao-contrato.js';
 import { criarProdutor, publicarConfiguracao } from './integracao-produtor.js';
 import { transporteMtls, type Transporte } from './comercial.js';
+import { TLS_INTERNO } from './tls-pqc.js';
 
 export const APP_CODE = 'institucional';
 export const COLETOR = 'rh-collector';
@@ -136,7 +137,7 @@ export function lerConfigIntegracao(env: NodeJS.ProcessEnv = process.env, aviso:
         ca,
         requestCert: true,
         rejectUnauthorized: true,
-        minVersion: 'TLSv1.2' as const
+        ...TLS_INTERNO // só TLS 1.3, troca de chaves híbrida pós-quântica primeiro (tls-pqc.ts)
       },
       auth: { url: authUrl, ca, cert: arquivo('INTEGRACAO_CLIENT_CERT', 'COMERCIAL_MTLS_CERT'), key: arquivo('INTEGRACAO_CLIENT_KEY', 'COMERCIAL_MTLS_KEY') },
       chaveCursor: env.INTEGRACAO_CURSOR_KEY?.trim() || null

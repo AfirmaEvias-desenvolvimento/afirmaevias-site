@@ -9,6 +9,7 @@
 // aviso aceito) e nada de IP/navegador. Nenhum dado pessoal vai para log: só código, status HTTP e id da fila.
 import https from 'node:https';
 import { readFileSync } from 'node:fs';
+import { TLS_INTERNO } from './tls-pqc.js';
 
 export const LEAD_PATH = '/api/integracao/v1/comercial/leads';
 export const IDEMPOTENCY_KEY = /^[A-Za-z0-9_.:-]{1,128}$/;
@@ -139,6 +140,7 @@ export function transporteMtls(cfg: ConfigComercial, timeoutMs = 10_000): Transp
           ca: cfg.ca,
           cert: cfg.cert,
           key: cfg.key,
+          ...TLS_INTERNO, // mTLS interno: só TLS 1.3, troca de chaves híbrida pós-quântica primeiro (tls-pqc.ts)
           rejectUnauthorized: true,
           method: metodo,
           agent: false,

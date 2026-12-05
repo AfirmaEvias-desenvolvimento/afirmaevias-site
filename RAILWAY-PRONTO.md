@@ -63,7 +63,7 @@ Bloco 2, Custom Start Command do `site-migrate`:
 sh -c 'umask 077 && mkdir -p /tmp/arq && for v in $(env | grep -o "^[A-Z0-9_]*_CONTEUDO=" | tr -d =); do printenv "$v" > "/tmp/arq/$v"; done && exec node dist/migrate.js --runtime'
 ```
 
-Imagem: `node:22-bookworm-slim` (a linha do `engines` e do CI), `USER node` (UID 1000), `WORKDIR /app`. Tem `sh`, `grep`,
+Imagem: `node:26-bookworm-slim` (a linha do `engines` e do CI; desde 05/12/2026, com o TLS pós-quântico do OpenSSL 3.5: ver `docs/CRIPTOGRAFIA-PQC.md`), `USER node` (UID 1000), `WORKDIR /app`. Tem `sh`, `grep`,
 `tr`, `printenv` e `env` (conferidos no próprio build), e `/tmp` é gravável pelo `node`. Não precisa de `RAILWAY_RUN_UID`.
 
 Saúde:

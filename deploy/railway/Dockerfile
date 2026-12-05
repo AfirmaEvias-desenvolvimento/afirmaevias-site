@@ -5,7 +5,7 @@
 #   1º admin:      node dist/admin-inicial.js ...   (railway ssh --service site; só com designação do dono)
 # Fica fora da raiz de propósito: o railway.json da raiz (Nixpacks) é do projeto Railway antigo do site e não muda.
 # Base Debian slim: tem sh, grep, tr e printenv (embrulho dos *_CONTEUDO) e /tmp gravável pelo usuário node.
-FROM node:22-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -14,12 +14,12 @@ COPY src src
 # tsc + postbuild (copia src/views para dist/views); os testes compilados não vão para a imagem
 RUN npm run build && find dist -name '*.test.js' -delete && find dist -name '*.test.js.map' -delete
 
-FROM node:22-bookworm-slim AS deps
+FROM node:26-bookworm-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
 
-FROM node:22-bookworm-slim
+FROM node:26-bookworm-slim
 ENV NODE_ENV=production
 WORKDIR /app
 # O embrulho de start da Railway (variáveis *_CONTEUDO -> /tmp/arq) usa sh, grep, tr, printenv e env.

@@ -6,7 +6,7 @@
 
 ## Execução local no PowerShell
 
-Pré-requisitos: Node >= 22, npm e PostgreSQL acessível com permissão para aplicar
+Pré-requisitos: Node >= 26, npm e PostgreSQL acessível com permissão para aplicar
 o schema e criar a extensão `pgcrypto`. O repositório não fornece PostgreSQL
 embarcado nem um ambiente Docker do site.
 

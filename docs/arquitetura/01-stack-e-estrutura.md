@@ -7,7 +7,7 @@
 
 | Camada | Tecnologia | Papel |
 |---|---|---|
-| Runtime | Node.js >= 22 | Servidor e `fetch` nativo |
+| Runtime | Node.js >= 26 | Servidor e `fetch` nativo |
 | Linguagem | TypeScript ^5.7.3, `strict: true` | Código do servidor, módulos ESM/NodeNext |
 | HTTP | Fastify ^5.2.1 | Rotas, plugins, logs e tratamento de erros |
 | Templates | EJS ^3.1.10 e `@fastify/view` | HTML renderizado no servidor |

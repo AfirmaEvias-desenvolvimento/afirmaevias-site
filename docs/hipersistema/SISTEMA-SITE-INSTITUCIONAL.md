@@ -38,7 +38,7 @@ AUTH (login único) para o `/admin`**: o painel tem usuários e sessões própri
 
 | Item | Valor (fonte) |
 |---|---|
-| Runtime | Node >= 22, ESM, TypeScript (`package.json`) |
+| Runtime | Node >= 26, ESM, TypeScript (`package.json`) |
 | Servidor | Fastify 5 + `@fastify/{cookie,formbody,multipart,compress,static,view,rate-limit}` |
 | Views | EJS, renderizado no servidor; sem build de frontend (`public/` servido como estático) |
 | Banco | PostgreSQL via `pg` (pool de 8), extensão `pgcrypto` |
@@ -238,7 +238,7 @@ Detalhes completos em [feed-rh-institucional.md](feed-rh-institucional.md). Resu
 - **Sem dados pessoais**: nada de nome, e-mail, telefone, mensagem, IP, user-agent, currículo ou observação; `person_id` e
   `actor_auth_user_id` são sempre `null`. `area_code` só sai se o texto bater com uma das 8 áreas publicadas.
 - Mapa de status: `novo` -> `received`; `em análise`/`entrevista` -> `screening`; `descartado`/`banco de talentos` -> `closed`.
-- **Listener mTLS** próprio (`13809`, `127.0.0.1` por padrão), TLS 1.2+, certificado de cliente obrigatório. Só a identidade
+- **Listener mTLS** próprio (`13809`, `127.0.0.1` por padrão), só TLS 1.3 com troca de chaves híbrida pós-quântica `X25519MLKEM768` primeiro (`src/tls-pqc.ts`, desde 05/12/2026), certificado de cliente obrigatório. Só a identidade
   `rh-collector` (SAN `urn:aevias:service:rh-collector`) passa; a cada requisição o site consulta o AUTH
   (`POST /v1/service-authorize-peer`, como `institucional-api`, com o SHA-256 do certificado) e nega em qualquer dúvida,
   sem cache positivo. Capacidades: `capabilities.read` para `/internal/capabilities` e `feed.read` para `changes`,

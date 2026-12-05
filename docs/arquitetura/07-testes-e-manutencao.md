@@ -30,7 +30,7 @@ executam exclusões em um PostgreSQL real.
 
 ## Integração contínua
 
-A CI roda em push para `main` e em pull requests destinados a `main`, com Node 22
+A CI roda em push para `main` e em pull requests destinados a `main`, com Node 26
 e `npm ci`. Executa os testes, o build, a compilação dos templates EJS e a checagem
 de sintaxe dos scripts em `public/js/`.
 

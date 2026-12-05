@@ -1,6 +1,6 @@
 # Site Afirma Evias
 
-Site institucional refeito do zero. Node 22 + Fastify 5 + TypeScript + EJS + PostgreSQL.
+Site institucional refeito do zero. Node 26 + Fastify 5 + TypeScript + EJS + PostgreSQL.
 Sem WordPress, sem build de frontend, sem CMS: o conteúdo mora em `src/content.ts`.
 
 ## Documentação do sistema
