@@ -109,9 +109,8 @@ export function cabecalhoAnexo(nome: string) {
 }
 
 /**
- * Aceita só endereço https. Serve ao link da área do cliente, cujo destino
- * vem de variável de ambiente: um valor com http, javascript: ou texto solto
- * nunca vira href. Devolve o endereço normalizado, ou '' para "sem link".
+ * Aceita só endereço https (para destino de link vindo de variável de ambiente):
+ * um valor com http, javascript: ou texto solto nunca vira href. Devolve o endereço normalizado, ou '' para "sem link".
  */
 export function urlHttps(valor: unknown) {
   if (typeof valor !== 'string' || valor.trim() === '') return '';

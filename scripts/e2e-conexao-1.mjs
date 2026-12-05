@@ -153,7 +153,7 @@ try {
   const fp = await autoriza('institucional-api', 'comercial.lead.create', sha('ponto'));
   ok('AUTH nega institucional-api com a impressão digital do certificado de outro sistema', fp.status !== 200, `HTTP ${fp.status}`);
 
-  titulo('B. Padrão do site: desligado, link "Área do cliente"');
+  titulo('B. Padrão do site: desligado, sem link "Área do cliente"');
   const dbSite = await bancoDescartavel('site_e2e1');
   const cx = new pg.Client({ connectionString: dbSite.url });
   cx.on('error', () => {});
@@ -169,7 +169,7 @@ try {
   await ate('site desligado no ar', siteVivo(portaSite2), { limite: 30_000 });
   const home = await (await fetch(`http://127.0.0.1:${portaSite2}/`)).text();
   const botoes = [...home.matchAll(/<a[^>]*href="([^"]+)"[^>]*>\s*Área do cliente\s*<\/a>/g)].map((m) => m[1]);
-  ok('botão "Área do cliente" aparece (topo e rodapé) apontando para o portal configurado', botoes.length >= 2 && botoes.every((h) => h === 'https://localhost:3600/portal'), botoes.join(' | '));
+  ok('botão "Área do cliente" não aparece (retirado em 05/12/2026, a pedido do dono), mesmo com PORTAL_CLIENTE_URL definida', botoes.length === 0, botoes.join(' | '));
   const envOff = await enviarForm(portaSite2, form({ email: `off-${EMAIL}` }));
   ok('sem COMERCIAL_API_URL o formulário funciona sozinho (200, mensagem enviada)', envOff.status === 200 && /Mensagem enviada/.test(envOff.html), `HTTP ${envOff.status}`);
   const off = await sq(`select (select count(*)::int from contatos where email = $1) c, (select count(*)::int from leads_comercial) f`, [`off-${EMAIL}`]);

@@ -226,11 +226,12 @@ test('destino fora do ar: o transporte devolve null (pendente) e não lança', a
   assert.equal(r.http, null);
 });
 
-// ------------------------------------------------ botão "Área do cliente"
-test('o botão "Área do cliente" está no topo e no rodapé, ligado à URL configurável do portal', () => {
+// ------------------------------------------------ botão "Área do cliente" (retirado)
+// Retirado do topo e do rodapé em 05/12/2026, a pedido do dono ("retira do institucional o botão área do cliente").
+test('o botão "Área do cliente" não aparece no topo nem no rodapé', () => {
   for (const arq of ['topo', 'rodape']) {
     const texto = fs.readFileSync(path.join(process.cwd(), 'src', 'views', 'partials', `${arq}.ejs`), 'utf8');
-    assert.match(texto, /if \(portalClienteUrl\)[^%]*%>[^]*href="<%= portalClienteUrl %>"[^]*Área do cliente/, arq);
+    assert.doesNotMatch(texto, /Área do cliente|portalClienteUrl/, arq);
   }
 });
 

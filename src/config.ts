@@ -1,5 +1,4 @@
 import crypto from 'node:crypto';
-import { urlHttps } from './utils.js';
 
 const requerido = (chave: string, padrao?: string) => {
   const valor = process.env[chave] ?? padrao;
@@ -48,14 +47,6 @@ export const config = {
   databaseUrl: requerido('DATABASE_URL'),
   sessionSecret: segredoSessao,
   siteUrl: process.env.SITE_URL ?? 'https://www.afirmaevias.com.br',
-  // Área do cliente: portal do sistema Comercial, onde o cliente se cadastra e
-  // faz o pedido. O site só linka; não embute nem compartilha sessão. O
-  // endereço vai mudar, então a variável PORTAL_CLIENTE_URL manda: trocar no
-  // Railway basta. Variável definida e vazia desliga o link. Só aceita https.
-  portalClienteUrl:
-    process.env.PORTAL_CLIENTE_URL === undefined
-      ? 'https://aevias-comercial-production.up.railway.app/'
-      : urlHttps(process.env.PORTAL_CLIENTE_URL),
   // Trabalhe conosco (01/12/2026): endereço público do AEVIAS RH, de onde o site lê as vagas publicadas e as áreas do banco
   // de talentos (GET /api/publico/carreiras, do servidor do site) e para onde o NAVEGADOR do candidato envia a candidatura
   // (POST /api/publico/candidaturas, com CORS no RH só para os endereços do site). Também é a origem do aviso de privacidade

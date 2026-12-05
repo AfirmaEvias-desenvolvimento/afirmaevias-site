@@ -21,7 +21,7 @@ O listener do Comercial precisa servir **certificado de servidor** (não o `api.
 
 ## Botão "Área do cliente"
 
-Já no topo e no rodapé (`PORTAL_CLIENTE_URL`, https; vazio desliga).
+Retirado do topo e do rodapé em 05/12/2026, a pedido do dono ("retira do institucional o botão área do cliente"). A variável `PORTAL_CLIENTE_URL` deixou de ser lida.
 
 ## Prova
 

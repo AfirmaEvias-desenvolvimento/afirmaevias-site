@@ -31,7 +31,7 @@ O que o código implementa:
 - **Integrações de saída**: leads ao Comercial (mTLS) e feed de candidaturas ao RH (listener mTLS próprio).
 
 Fora de escopo (confirmado pelo código): o site não autentica visitantes, não tem área logada para candidatos ou clientes
-(o botão "Área do cliente" só linka o portal do Comercial, `PORTAL_CLIENTE_URL`), não usa analytics nem CDN, e **não usa o
+(o botão "Área do cliente", que só linkava o portal do Comercial, foi (retirado em 05/12/2026 a pedido do dono)), não usa analytics nem CDN, e **não usa o
 AUTH (login único) para o `/admin`**: o painel tem usuários e sessões próprias (seção 5).
 
 ## 2. Stack e estrutura
@@ -102,7 +102,7 @@ código é preciso `npm run build` antes de reiniciar o site-app** (o ecossistem
 
 **`site.env`**: fica em `aevias-auth/.local-v1/ecossistema/site.env` (fora do repositório do site; permissão 0600). É
 criado automaticamente na primeira subida por `prepararSite()` com `NODE_ENV`, `PORT`, `HOST`, `DB_SENHA`, `DATABASE_URL`,
-`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `SITE_URL`, `PORTAL_CLIENTE_URL`. Conferido por nome de chave (sem ler
+`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `SITE_URL`, `PORTAL_CLIENTE_URL` (esta não é mais lida desde 05/12/2026). Conferido por nome de chave (sem ler
 valores), o arquivo atual também contém o bloco "Conexões locais do ecossistema": `COMERCIAL_API_URL`,
 `COMERCIAL_MTLS_CA/CERT/KEY` e `INTEGRACAO_PORT/HOST/TLS_CERT/TLS_KEY/MTLS_CA/AUTH_URL`. Esse bloco não é gerado por
 `prepararSite()`; quem o escreveu não foi verificado (existe uma cópia `site.env.antes-integracoes-...` de 12/11).
@@ -113,7 +113,7 @@ Desenvolvimento sem ecossistema (do `README.md`/`docs/arquitetura/06`): `Copy-It
 padrão 3000). Não há `dotenv`: o `.env` só vale se carregado por `--env-file`.
 
 Variáveis (de `src/config.ts`, `.env.example`, `integracao-servidor.ts`): obrigatória `DATABASE_URL`; opcionais `PORT`,
-`HOST`, `NODE_ENV`, `SESSION_SECRET`, `SITE_URL`, `PORTAL_CLIENTE_URL` (https; vazio desliga o link), `ADMIN_*`, `RESEND_API_KEY`
+`HOST`, `NODE_ENV`, `SESSION_SECRET`, `SITE_URL`, `PORTAL_CLIENTE_URL` (não é mais lida: botão retirado em 05/12/2026), `ADMIN_*`, `RESEND_API_KEY`
 e `EMAIL_FROM` (e-mail; sem uma das duas, desligado), os destinos `EMAIL_CONTATO`/`EMAIL_RH`/`EMAIL_COMPLIANCE`/`EMAIL_ENCARREGADO`,
 `COMERCIAL_*` (conexão 1), `INTEGRACAO_*` e `RELEASE_ID` (feed). Sem `SESSION_SECRET` em produção o segredo é
 sorteado a cada boot e o painel desloga a cada reinício.

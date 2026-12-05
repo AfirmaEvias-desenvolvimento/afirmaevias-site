@@ -136,7 +136,7 @@ node dist/migrate.js --runtime
 | `DATABASE_URL` | `postgresql://site_app:${{pg-site.SITE_APP_PASSWORD}}@${{pg-site.PGHOST}}:${{pg-site.PGPORT}}/afirmaevias` | não |
 | `SESSION_SECRET` | segredo novo, 64 hex (sem ela o painel desloga a cada deploy) | não |
 | `SITE_URL` | `https://${{RAILWAY_PUBLIC_DOMAIN}}` (canonical, sitemap, robots e link dos avisos; ver pendência 3) | não |
-| `PORTAL_CLIENTE_URL` | `https://comercial-production-95d6c4ec.up.railway.app/` (botão "Área do cliente" no Comercial deste projeto; ver pendência 4) | não |
+| `PORTAL_CLIENTE_URL` | não é mais lida: o botão "Área do cliente" foi (retirado em 05/12/2026 a pedido do dono); pode ser apagada | não |
 | `COMERCIAL_API_URL` | `https://comercial.railway.internal:9555` (conexão 1: contato vira lead no Comercial) | não |
 | `COMERCIAL_MTLS_CA` | `/tmp/arq/COMERCIAL_MTLS_CA_CONTEUDO` (CA nova da Railway) | caminho; `COMERCIAL_MTLS_CA_CONTEUDO` (Fase 4) |
 | `COMERCIAL_MTLS_CERT` | `/tmp/arq/COMERCIAL_MTLS_CERT_CONTEUDO` (cliente `URI:urn:aevias:service:institucional-api`) | caminho; `COMERCIAL_MTLS_CERT_CONTEUDO` (Fase 4) |
@@ -224,7 +224,7 @@ O migrate do site lê `DATABASE_URL` (não `MIGRATION_DATABASE_URL`): no `site-m
 | Site → AUTH | `auth.railway.internal:9446`, `POST /v1/service-authorize-peer` | HTTPS mTLS, cliente `institucional-api` | `INTEGRACAO_AUTH_URL` | só com o feed ligado |
 | RH (`rh-collector`) → Site | `site.railway.internal:9557` (`/internal/capabilities`, `/api/integracao/v1/changes`, `snapshots`, `reconciliation`) | HTTPS mTLS; só a identidade `rh-collector` passa, e o AUTH confirma `feed.read`/`capabilities.read` no app `institucional` | `INTEGRACAO_*` | desligado (o RH não tem a fonte) |
 | Site → Resend | `api.resend.com` (SDK oficial, `src/email.ts`) | HTTPS (API key só de envio) | `RESEND_API_KEY`, `EMAIL_FROM`; destinos `EMAIL_CONTATO`/`EMAIL_RH`/`EMAIL_COMPLIANCE`/`EMAIL_ENCARREGADO` | desligado sem a chave ou sem `EMAIL_FROM` |
-| Site → Comercial (link) | domínio público do `comercial` | só link no navegador | `PORTAL_CLIENTE_URL` | ligado |
+| Site → Comercial (link) | — | — | — | retirado em 05/12/2026 a pedido do dono |
 
 E-mail só pela API do Resend. Não há NPS, S&L, Projetos, Laboratório nem Controle. O Site não chama o RH (o RH é que puxa o feed). Login do
 `/admin` é próprio (não passa pelo AUTH).
@@ -281,8 +281,7 @@ node dist/admin-inicial.js --email <e-mail da pessoa> --nome "<nome>" --designac
    formulários gravam dados de quem os usar. Com `SITE_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}` o canonical e o sitemap
    apontam para o domínio da Railway (risco de conteúdo duplicado em buscadores). Alternativa: `SITE_URL` com o domínio
    oficial (canonical para o site oficial; os links do aviso por e-mail iriam para lá). Decidir antes de divulgar.
-4. **`PORTAL_CLIENTE_URL`:** sem a variável o botão "Área do cliente" aponta para o Comercial de PRODUÇÃO antigo
-   (`aevias-comercial-production.up.railway.app`). A tabela usa o `comercial` deste projeto; confirmar.
+4. **`PORTAL_CLIENTE_URL`:** resolvida: o botão "Área do cliente" foi (retirado em 05/12/2026 a pedido do dono) e a variável não é mais lida.
 5. **Feed do RH:** ligar ou não a fonte `institucional` no RH da Railway (hoje fora).
 6. **Avisos por e-mail:** `RESEND_API_KEY` e `EMAIL_FROM` no `site`/`institucional` (domínio `afirmaevias.com.br`
    verificado no Resend em 26/11/2026); confirmar que as caixas de destino existem e são as certas.
