@@ -2953,6 +2953,11 @@ body.menu-aberto .cookies { visibility: hidden; }
 .painel-sucesso__etiqueta,
 .cartao-dpo__rotulo,
 .vaga-resumo dt { font-size: 0.8125rem; }
+/* com 13 px, "ENGENHARIA VIÁRIA DESDE 2002" quebrava em duas linhas abaixo de
+   390 px; o espaçamento cede um pouco nessa faixa */
+@media (max-width: 389px) {
+  .sobrancelha { letter-spacing: 0.15em; }
+}
 /* rótulo de campo é instrução: sobe para 13 px e aperta o espaçamento */
 .campo__rotulo { font-size: 0.8125rem; letter-spacing: 0.06em; }
 
