@@ -15,19 +15,19 @@
       <p class="texto-grande texto-apoio"><%= acessibilidade.intro %></p>
 
       <section class="documento__secao">
-        <h2 class="documento__titulo"><span class="documento__numero">01</span><%= acessibilidade.verificado.titulo %></h2>
+        <h2 class="documento__titulo"><span class="documento__numero" aria-hidden="true">01</span><%= acessibilidade.verificado.titulo %></h2>
         <ul class="lista-marcada">
           <% acessibilidade.verificado.lista.forEach(function (item) { %><li><%= item %></li><% }); %>
         </ul>
       </section>
 
       <section class="documento__secao">
-        <h2 class="documento__titulo"><span class="documento__numero">02</span><%= acessibilidade.limites.titulo %></h2>
+        <h2 class="documento__titulo"><span class="documento__numero" aria-hidden="true">02</span><%= acessibilidade.limites.titulo %></h2>
         <% acessibilidade.limites.paragrafos.forEach(function (p) { %><p><%= p %></p><% }); %>
       </section>
 
       <section class="documento__secao">
-        <h2 class="documento__titulo"><span class="documento__numero">03</span><%= acessibilidade.contato.titulo %></h2>
+        <h2 class="documento__titulo"><span class="documento__numero" aria-hidden="true">03</span><%= acessibilidade.contato.titulo %></h2>
         <p><%= acessibilidade.contato.texto %></p>
         <p>
           <a href="mailto:<%= empresa.email %>"><%= empresa.email %></a>

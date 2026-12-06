@@ -1533,7 +1533,8 @@ p, li { text-wrap: pretty; }
   padding: 1.75rem 1.5rem;
   border-radius: var(--raio-grande);
 }
-.bloco-link p { color: var(--texto-suave); }
+/* :not(.sobrancelha): sem ele esta regra vencia a cor da sobrancelha e "01 · Prevenção" saía cinza */
+.bloco-link p:not(.sobrancelha) { color: var(--texto-suave); }
 .bloco-link > :last-child { margin-bottom: 0; }
 .bloco-link .botao { margin-top: auto; }
 .bloco-link .botao:not(:first-child) { margin-top: 1rem; }
@@ -2247,13 +2248,19 @@ body.cabecalho-escondido .indice { top: 0; }
 .chamada .chamada__contatos a:hover { transform: translateY(-3px); }
 .contato__rotulo { display: none; }
 .chamada .contato__rotulo { display: block; }
-.chamada .contato__valor { display: none; }
+/* no celular o número sai só da vista: continua no nome do link para o
+   leitor de tela ("Ligar (41) 3123-8550"). Com display:none o atalho ficava
+   anunciado só como "link". */
+.chamada .contato__valor {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
 @media (min-width: 600px) {
   .chamada .chamada__contatos { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; max-width: 26rem; }
   .chamada .chamada__contatos a { flex-direction: row; justify-content: flex-start; gap: 0.9rem; padding: 0.7rem 1rem 0.7rem 0.7rem; font-size: 0.98rem; text-align: left; }
   .chamada .chamada__contatos a:hover { transform: translateX(4px); }
   .chamada .contato__rotulo { display: none; }
-  .chamada .contato__valor { display: inline; }
+  .chamada .contato__valor { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
 }
 
 .chamada__contatos--escuro a {
@@ -2452,6 +2459,8 @@ body.cabecalho-escondido .indice { top: 0; }
   background: rgba(191, 207, 153, 0.12);
   color: var(--claro-70); font-size: 0.85rem;
 }
+/* "Veja o comunicado completo ao final desta página" leva até o comunicado */
+.alerta-nota a { color: var(--verde-claro); text-underline-offset: 3px; }
 .nota-marcas { margin: 0; font-size: 0.8rem; line-height: 1.6; color: var(--texto-fraco); max-width: 80ch; }
 
 /* ---------------------------------------------------------------- rodapé */
@@ -2617,6 +2626,8 @@ main:has(.chamada__contatos) + .rodape .rodape__bloco--contato { display: none; 
   padding: 0.5rem;
 }
 .cookies[hidden] { display: none !important; }
+/* menu do celular aberto: o banner não fica por cima do painel (e está inerte, site.js) */
+body.menu-aberto .cookies { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   .cookies { animation: subir 520ms var(--ease-saida); }
 }

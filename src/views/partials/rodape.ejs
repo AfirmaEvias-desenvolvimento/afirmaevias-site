@@ -33,9 +33,9 @@
       <ul class="rodape__lista rodape__lista--enderecos">
         <% empresa.enderecos.forEach(function (endereco) { %>
           <li>
-            <a href="<%= endereco.mapsUrl %>" target="_blank" rel="noopener" aria-label="Abrir localização de <%= endereco.cidade %> no Google Maps">
+            <a href="<%= endereco.mapsUrl %>" target="_blank" rel="noopener">
               <span class="rodape__cidade"><%= endereco.cidade %>/<%= endereco.uf %></span>
-              <%= endereco.linha1 %><br><%= endereco.linha2 %>
+              <%= endereco.linha1 %><br><%= endereco.linha2 %><span class="sr"> (abre no Google Maps)</span>
             </a>
           </li>
         <% }); %>

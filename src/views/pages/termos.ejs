@@ -14,7 +14,7 @@
     <div class="documento__corpo">
       <% termos.secoes.forEach(function (secao, i) { %>
         <section class="documento__secao">
-          <h2 class="documento__titulo"><span class="documento__numero"><%= String(i + 1).padStart(2, '0') %></span><%= secao.titulo %></h2>
+          <h2 class="documento__titulo"><span class="documento__numero" aria-hidden="true"><%= String(i + 1).padStart(2, '0') %></span><%= secao.titulo %></h2>
           <% secao.paragrafos.forEach(function (paragrafo) { %><p><%= paragrafo %></p><% }); %>
         </section>
       <% }); %>

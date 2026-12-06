@@ -41,6 +41,16 @@ recurso('menu', () => {
   const cabecalho = document.getElementById('cabecalho');
   if (!botao || !navegacao) return;
   const rotulo = botao.querySelector('.sr');
+  // Com o menu aberto, o resto da página fica inerte: o Tab e o leitor de
+  // tela não caem no conteúdo escondido atrás do painel. Só o cabeçalho
+  // (marca, links, tema e o próprio botão) continua ao alcance.
+  const fora = [
+    document.querySelector('.pular'),
+    document.getElementById('conteudo'),
+    document.querySelector('.rodape'),
+    document.querySelector('.flutuantes'),
+    document.getElementById('cookies')
+  ].filter(Boolean);
 
   const alternar = (abrir) => {
     botao.setAttribute('aria-expanded', String(abrir));
@@ -48,7 +58,11 @@ recurso('menu', () => {
     corpo.classList.toggle('menu-aberto', abrir);
     corpo.style.overflow = abrir ? 'hidden' : '';
     if (rotulo) rotulo.textContent = abrir ? 'Fechar menu' : 'Abrir menu';
-    if (abrir) cabecalho?.classList.remove('is-oculto');
+    fora.forEach((elemento) => { elemento.inert = abrir; });
+    if (abrir) {
+      cabecalho?.classList.remove('is-oculto');
+      navegacao.querySelector('a')?.focus({ preventScroll: true });
+    }
   };
 
   botao.addEventListener('click', () => alternar(botao.getAttribute('aria-expanded') !== 'true'));
