@@ -5,7 +5,7 @@
 <ul class="app-numeros" role="list">
   <% aplicativo.numeros.forEach(function (n) { %>
     <li class="app-numeros__item" data-revelar>
-      <span class="app-numeros__valor">+<span class="sr"><%= n.valor %></span><span aria-hidden="true" data-contar="<%= n.valor.replace(/\./g, '') %>"><%= n.valor %></span></span>
+      <span class="app-numeros__valor">+<span class="sr"><%= n.valor %></span><span aria-hidden="true"><%= n.valor %></span></span>
       <span class="app-numeros__rotulo"><%= n.rotulo %></span>
     </li>
   <% }); %>
