@@ -207,13 +207,22 @@ recurso('flutuante', () => {
 
 // ------------------------------------------------ revelar ao entrar na tela
 
-// Blocos que entram juntos na tela (uma linha de cartões no desktop) chegam
-// em cascata; um bloco que entra sozinho chega sem espera.
+// Só a cabeça de cada seção chega ao rolar (sobrancelha, título e a frase
+// logo abaixo dele), e só do tablet deitado para cima: são exatamente os
+// seletores que o site.css esconde sob (min-width: 900px). Cartões, listas,
+// fotos e números ficam sempre à vista. No celular, com menos movimento ou
+// sem observador, a cabeça já nasce visível; se a janela crescer depois,
+// nada fica escondido esperando um observador que não foi criado.
+const CABECAS = [
+  ':is(.sobrancelha, .titulo-secao, .titulo-display)[data-revelar]',
+  ':is(.titulo-secao, .titulo-display)[data-revelar] + p[data-revelar]',
+].join(', ');
+
 recurso('revelar', () => {
-  const alvos = document.querySelectorAll('[data-revelar]');
+  const alvos = document.querySelectorAll(CABECAS);
   if (alvos.length === 0) return;
 
-  if (reduzirMovimento || !temObservador) {
+  if (reduzirMovimento || !temObservador || !window.matchMedia('(min-width: 900px)').matches) {
     alvos.forEach((alvo) => alvo.classList.add('is-visivel'));
     return;
   }
@@ -237,7 +246,7 @@ recurso('revelar', () => {
         .map((entrada) => entrada.target)
         .sort(emOrdem)
         .forEach((alvo, i) => {
-          alvo.style.setProperty('--atraso', `${Math.min(i, 6) * 90}ms`);
+          alvo.style.setProperty('--atraso', `${Math.min(i, 3) * 90}ms`);
           alvo.classList.add('is-visivel');
           observador.unobserve(alvo);
         });
@@ -248,76 +257,12 @@ recurso('revelar', () => {
   alvos.forEach((alvo) => observador.observe(alvo));
 });
 
-// ----------------------------------------------------- números que contam
+// Números (indicadores e números do app) não contam mais de zero até o
+// valor: um número intermediário na tela é um dado errado. O valor final
+// vem pronto no HTML.
 
-// O número final já vem no HTML (e numa cópia só para leitor de tela). Aqui
-// ele volta a zero e sobe até o valor quando aparece.
-recurso('contadores', () => {
-  const numeros = document.querySelectorAll('[data-contar]');
-  if (numeros.length === 0 || reduzirMovimento || !temObservador) return;
-
-  const formato = new Intl.NumberFormat('pt-BR');
-  const contar = (elemento) => {
-    const alvo = Number(elemento.dataset.contar);
-    if (!Number.isFinite(alvo)) return;
-    const duracao = 1800;
-    const inicio = performance.now();
-    const passo = (agora) => {
-      const t = Math.min(1, (agora - inicio) / duracao);
-      // sai rápido e freia no fim, como um odômetro chegando no número
-      const suave = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
-      elemento.textContent = formato.format(Math.round(alvo * suave));
-      if (t < 1) requestAnimationFrame(passo);
-    };
-    requestAnimationFrame(passo);
-  };
-
-  const observador = new IntersectionObserver(
-    (entradas) => {
-      entradas.forEach((entrada) => {
-        if (!entrada.isIntersecting) return;
-        observador.unobserve(entrada.target);
-        contar(entrada.target);
-      });
-    },
-    { rootMargin: '0px 0px -8% 0px' }
-  );
-
-  numeros.forEach((numero) => {
-    numero.textContent = '0';
-    observador.observe(numero);
-  });
-});
-
-// --------------------------------------------------------------- paralaxe
-
-recurso('paralaxe', () => {
-  if (reduzirMovimento) return;
-
-  // foto do herói: desce mais devagar que a página
-  const herois = [...document.querySelectorAll('.heroi--imagem')];
-  // demais imagens: deslocamento proporcional à distância do centro da tela,
-  // só a partir do tablet, onde há espaço para o efeito ser percebido
-  const largo = window.matchMedia('(min-width: 900px)');
-  const elementos = [...document.querySelectorAll('[data-paralaxe]')];
-
-  aoRolar.push((y) => {
-    herois.forEach((heroi) => {
-      if (y > heroi.offsetTop + heroi.offsetHeight) return;
-      heroi.style.setProperty('--paralaxe', `${(y * 0.32).toFixed(1)}px`);
-    });
-
-    if (!largo.matches) return;
-    const meio = window.innerHeight / 2;
-    elementos.forEach((elemento) => {
-      const caixa = elemento.getBoundingClientRect();
-      if (caixa.bottom < -100 || caixa.top > window.innerHeight + 100) return;
-      const fator = Number(elemento.dataset.paralaxe) || 0.06;
-      const distancia = caixa.top + caixa.height / 2 - meio;
-      elemento.style.setProperty('--paralaxe', `${(distancia * -fator).toFixed(1)}px`);
-    });
-  });
-});
+// A foto do herói e as da galeria também não andam mais com a rolagem
+// (paralaxe): fora a linha do tempo, nada se move ao rolar.
 
 // --------------------------------------------------------- linha do tempo
 
@@ -417,7 +362,9 @@ recurso('indices', () => {
 // As telas ficam numa roda (partials/vitrine.ejs). Girar é só trocar o
 // data-passo de cada vaga: o CSS leva o celular pelo arco. O relógio é a
 // animação da barra da marca ativa: quando ela enche, a roda gira. Pausar no
-// hover, no botão ou fora da tela pausa a barra, e com ela o giro.
+// hover, no botão ou fora da tela pausa a barra, e com ela o giro. No
+// celular as barras ficam escondidas (site.css): sem barra não há relógio, e
+// a roda começa parada e só gira pelas setas.
 recurso('vitrine', () => {
   document.querySelectorAll('[data-vitrine]').forEach((vitrine) => {
     const vagas = [...vitrine.querySelectorAll('.vitrine__vaga')];
@@ -582,23 +529,6 @@ recurso('pausar', () => {
       if (texto) texto.textContent = pausado ? 'Retomar animação' : 'Pausar animação';
     });
   });
-});
-
-// ---------------------------------------- luz que segue o cursor nos cartões
-
-recurso('luz-cartoes', () => {
-  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  document.addEventListener(
-    'pointermove',
-    (evento) => {
-      const cartao = evento.target instanceof Element && evento.target.closest('.cartao, .recurso, .valor, .bloco-link');
-      if (!cartao) return;
-      const caixa = cartao.getBoundingClientRect();
-      cartao.style.setProperty('--mx', `${evento.clientX - caixa.left}px`);
-      cartao.style.setProperty('--my', `${evento.clientY - caixa.top}px`);
-    },
-    { passive: true }
-  );
 });
 
 // --------------------------------------------------------------- formulários

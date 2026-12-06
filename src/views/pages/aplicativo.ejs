@@ -18,9 +18,8 @@
     </div>
     <%# no celular os quatro recursos viram carrossel de arrastar %>
     <div class="grade-recursos" data-galeria>
-      <% aplicativo.recursos.forEach(function (recurso, i) { %>
+      <% aplicativo.recursos.forEach(function (recurso) { %>
         <article class="recurso" data-revelar>
-          <span class="recurso__numero" aria-hidden="true"><%= String(i + 1).padStart(2, '0') %></span>
           <h3 class="recurso__titulo"><%= recurso.titulo %></h3>
           <p class="recurso__texto"><%= recurso.texto %></p>
         </article>

@@ -34,7 +34,7 @@
     <div class="grade-indicadores grade-indicadores--clara">
       <% indicadores.forEach(function (indicador) { %>
         <div class="indicador" data-revelar>
-          <p class="indicador__valor">+<span class="sr"><%= indicador.valor %></span><span aria-hidden="true" data-contar="<%= indicador.valor.replace(/\./g, '') %>"><%= indicador.valor %></span><span class="indicador__unidade"><%= indicador.unidade %></span></p>
+          <p class="indicador__valor">+<span class="sr"><%= indicador.valor %></span><span aria-hidden="true"><%= indicador.valor %></span><span class="indicador__unidade"><%= indicador.unidade %></span></p>
           <p class="indicador__rotulo"><%= indicador.rotulo %></p>
         </div>
       <% }); %>

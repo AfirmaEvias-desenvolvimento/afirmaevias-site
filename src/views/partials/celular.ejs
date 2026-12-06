@@ -1,8 +1,7 @@
 <%# Moldura de celular em volta de um print do app. Recebe tela (um item de
-    aplicativo.telas) e, opcionalmente, paralaxe (fator do site.js). A hora,
-    a ilha e os icones sao desenhados aqui por cima da faixa que o print ja
-    traz no topo, na cor do cabecalho do app. %>
-<div class="celular"<% if (typeof paralaxe !== 'undefined' && paralaxe) { %> data-paralaxe="<%= paralaxe %>"<% } %>>
+    aplicativo.telas). A hora, a ilha e os icones sao desenhados aqui por
+    cima da faixa que o print ja traz no topo, na cor do cabecalho do app. %>
+<div class="celular">
   <div class="celular__tela">
     <img src="/img/app/<%= tela.arquivo %>" width="640" height="1462" loading="lazy" decoding="async" alt="<%= tela.alt %>">
     <div class="celular__status celular__status--<%= tela.barra %>" aria-hidden="true">
