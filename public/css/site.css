@@ -101,6 +101,9 @@
   --texto-fraco: rgba(0, 35, 59, 0.68);
   --borda: var(--azul-12);
   --borda-forte: var(--azul-30);
+  /* divisor opaco (= azul a 12% sobre branco): o cartão de números sobe por
+     cima do herói e um divisor translúcido deixava ver o azul no vão */
+  --divisor: #e0e5e7;
   --acento: var(--verde);
   --marca-texto: var(--verde-claro);
   --vidro: rgba(242, 241, 239, 0.92);
@@ -133,6 +136,7 @@
     --texto-fraco: rgba(242, 241, 239, 0.56);
     --borda: rgba(242, 241, 239, 0.12);
     --borda-forte: rgba(242, 241, 239, 0.32);
+    --divisor: #2d3e50;
     --g-barra: var(--verde-claro);
     --g-pingo: var(--off-white);
     --acento: var(--verde-claro);
@@ -165,6 +169,7 @@
   --texto-fraco: rgba(242, 241, 239, 0.56);
   --borda: rgba(242, 241, 239, 0.12);
   --borda-forte: rgba(242, 241, 239, 0.32);
+  --divisor: #2d3e50;
   --g-barra: var(--verde-claro);
   --g-pingo: var(--off-white);
   --acento: var(--verde-claro);
@@ -906,24 +911,31 @@ p, li { text-wrap: pretty; }
 
 .indicador {
   position: relative;
+  /* o número é dimensionado pela largura da própria célula (cqi), para
+     "+100.000 km" e "+700 contratos" caberem numa linha de 320 a 1440 px:
+     "+100.000" mede 3,85em e "contratos" 4,96em da unidade */
+  container-type: inline-size;
   background: var(--superficie);
   padding: 1.5rem 1.1rem 1.6rem;
 }
 .secao--escura .indicador { background: var(--azul); }
+/* numerais em Poppins 300 e espaçamento apertado (ar de instrumento de
+   medida); a unidade é símbolo do SI, "km" minúsculo, ao lado do número */
 .indicador__valor {
-  font-weight: 500;
-  font-size: clamp(1.6rem, 1.1rem + 2.3vw, 3rem);
+  font-weight: 300;
+  font-size: clamp(1.3rem, 0.9rem + 1.9vw, 2.6rem);
+  font-size: clamp(1.15rem, (100cqi - 1.75rem) / 3.95, 3.4rem);
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.6rem;
 }
 .indicador__unidade {
-  display: block;
-  margin-top: 0.45rem;
-  font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase;
-  color: var(--acento); font-weight: 600;
+  display: inline;
+  margin-left: 0.3rem;
+  font-size: max(0.75rem, 0.3em); letter-spacing: 0.01em;
+  color: var(--acento); font-weight: 500;
 }
 .secao--escura .indicador__unidade { color: var(--verde-claro); }
 .indicador__rotulo { margin: 0; font-size: 0.88rem; line-height: 1.45; color: var(--texto-suave); }
@@ -937,19 +949,25 @@ p, li { text-wrap: pretty; }
   transform-origin: left;
 }
 
+/* abaixo de 360 px a célula fica estreita demais para "+700 contratos" */
+@media (max-width: 359px) {
+  .indicador { padding-inline: 0.85rem; }
+  .indicador::after { left: 0.85rem; }
+}
+
 /* na home a faixa de números sobe por cima do herói, como um cartão */
 .indicadores { position: relative; z-index: 2; padding-block: 0; }
 .indicadores .grade-indicadores {
   margin-top: -3rem;
   box-shadow: var(--sombra-2);
-  border-color: transparent;
+  background: var(--divisor);
+  border: 0;
 }
 
 @media (min-width: 900px) {
   .grade-indicadores { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .indicador { padding: 2.25rem 2rem 2.4rem; }
   .indicador::after { left: 2rem; }
-  .indicador__unidade { display: inline; margin: 0 0 0 0.5rem; font-size: 0.3em; }
   .indicadores .grade-indicadores { margin-top: -4.5rem; }
 }
 
@@ -1067,8 +1085,8 @@ p, li { text-wrap: pretty; }
 .app-numeros { list-style: none; margin: 1.5rem 0; padding: 0; display: flex; gap: 2rem; }
 .app-numeros__item { display: grid; gap: 0.2rem; padding-left: 1rem; border-left: 3px solid var(--verde-claro); }
 .app-numeros__valor {
-  font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.4rem); font-weight: 500; line-height: 1;
-  letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--off-white);
+  font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.6rem); font-weight: 300; line-height: 1;
+  letter-spacing: -0.045em; font-variant-numeric: tabular-nums; color: var(--off-white);
 }
 .app-numeros__rotulo { font-size: 0.82rem; line-height: 1.4; color: var(--claro-70); max-width: 16ch; }
 
@@ -1736,11 +1754,11 @@ p, li { text-wrap: pretty; }
   transform: scale(1.15);
 }
 .marco__ano {
-  font-weight: 500;
-  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
+  font-weight: 300;
+  font-size: clamp(2.1rem, 1.5rem + 2.7vw, 3.7rem);
   line-height: 1;
   color: var(--acento);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
 }
 .marco__titulo { font-weight: 600; font-size: 1.15rem; line-height: 1.35; margin: 0 0 0.6rem; }
 .marco__texto { margin: 0; color: var(--texto-suave); max-width: 62ch; }
