@@ -1766,7 +1766,10 @@ p, li { text-wrap: pretty; }
   transition: top 450ms var(--ease-saida);
 }
 body.cabecalho-escondido .indice { top: 0; }
-.indice__interno { display: flex; align-items: center; gap: 1.25rem; padding-block: 0.7rem; }
+/* âncora e foco do teclado param abaixo do cabeçalho mais a fita (64 px):
+   com só o cabeçalho na conta, o título da área caía inteiro embaixo dela */
+html:has(.indice) { scroll-padding-top: calc(var(--altura-cabecalho) + 5rem); }
+.indice__interno { display: flex; align-items: center; gap: 1.25rem; padding-block: 0.5rem; }
 .indice__rotulo {
   display: none;
   font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em;
@@ -1779,15 +1782,21 @@ body.cabecalho-escondido .indice { top: 0; }
   overflow-x: auto;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
+}
+/* esmaece a borda direita só enquanto há pílula escondida lá (tem-mais vem
+   do site.js); no fim da fita a última pílula aparece inteira */
+.indice__lista.tem-mais {
   -webkit-mask-image: linear-gradient(to right, #000 85%, transparent 100%);
   mask-image: linear-gradient(to right, #000 85%, transparent 100%);
 }
 .indice__lista::-webkit-scrollbar { display: none; }
 .indice__lista li { flex: none; scroll-snap-align: start; }
+/* rótulo curto (servico.curto) e 44 px de altura: alvo de toque inteiro */
 .indice__lista a {
-  display: inline-block;
-  padding: 0.45rem 0.95rem;
-  font-size: 0.8rem; font-weight: 500;
+  display: inline-flex; align-items: center;
+  min-height: 2.75rem;
+  padding: 0.45rem 1.05rem;
+  font-size: 0.875rem; font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
   color: var(--texto-forte);
@@ -1797,6 +1806,8 @@ body.cabecalho-escondido .indice { top: 0; }
   transition: background-color var(--transicao), color var(--transicao), border-color var(--transicao);
 }
 .indice__lista a:hover { border-color: var(--borda-forte); }
+/* a fita rola na horizontal e corta o que passa da borda: o contorno de foco vai para dentro da pílula */
+.indice__lista a:focus-visible { outline-offset: -4px; }
 .indice__lista a.is-ativo { background: var(--texto); color: var(--fundo); border-color: var(--texto); }
 @media (min-width: 900px) {
   .indice__rotulo { display: block; }
@@ -2595,7 +2606,28 @@ main:has(.chamada__contatos) + .rodape .rodape__bloco--contato { display: none; 
 }
 .flutuante .icone { width: 1.4rem; height: 1.4rem; }
 .flutuante:hover { transform: translateY(-3px) scale(1.05); }
-.flutuante--whatsapp { background: var(--verde); }
+.flutuante--whatsapp {
+  background: var(--verde);
+  transition: transform 450ms var(--ease-saida), opacity var(--transicao), visibility var(--transicao), background-color var(--transicao);
+}
+/* /contato já abre com o WhatsApp entre os canais diretos */
+body[data-rota='/contato'] .flutuante--whatsapp { display: none; }
+/* recolhido (site.js) enquanto a chamada de contato, um formulário ou o
+   rodapé estão na tela: o mesmo canal já aparece ali e o botão cobria campos */
+.flutuantes.is-recolhido .flutuante--whatsapp {
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(12px) scale(0.9);
+}
+@media (max-width: 599px) {
+  /* banner de cookies aberto (cookies.js): o botão ficava sobre o CTA do
+     herói. Rolando para baixo, sai junto com o cabeçalho para não cobrir o
+     texto e volta quando a pessoa sobe a tela. */
+  body.cookies-aberto .flutuante--whatsapp,
+  body.cabecalho-escondido .flutuante--whatsapp {
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateY(calc(100% + 1.5rem));
+  }
+}
 .flutuante--whatsapp:hover { background: #46592f; }
 /* onda que pulsa em volta do botão de conversa */
 .flutuante--whatsapp::before {
@@ -2662,11 +2694,12 @@ body.menu-aberto .cookies { visibility: hidden; }
 .cookies__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; }
 .cookies__acoes[hidden] { display: none !important; }
 .cookies__acoes--principal { width: 100%; justify-content: space-between; }
-.cookies__acoes .botao { min-height: 2.4rem; font-size: 0.66rem; padding: 0.5rem 1rem; }
+.cookies__acoes .botao { min-height: 2.75rem; font-size: 0.8125rem; letter-spacing: 0.08em; padding: 0.5rem 1.1rem; }
 .cookies__acoes .botao::after { display: none; }
 .cookies__acoes .botao--fantasma { color: var(--claro-70); border-color: var(--claro-45); }
 
 .cookies__link {
+  min-height: 2.75rem;
   background: none; border: 0; padding: 0.35rem 0; cursor: pointer;
   color: var(--claro-70); font-family: 'Poppins', sans-serif; font-size: 0.76rem;
   text-decoration: underline; text-underline-offset: 3px;
@@ -2689,7 +2722,16 @@ body.menu-aberto .cookies { visibility: hidden; }
   .cookies__caixa { padding: 0.9rem 1.25rem; gap: 0.6rem 1.25rem; }
   .cookies__texto { flex: 1 1 22rem; font-size: 0.85rem; }
   .cookies__acoes--principal { width: auto; }
-  .cookies__acoes .botao { font-size: 0.68rem; padding: 0.55rem 1.1rem; }
+  .cookies__acoes .botao { padding: 0.55rem 1.2rem; }
+}
+/* Celular, só o aviso e o "Entendi": texto e botão lado a lado, sem a linha
+   própria do botão; o banner fica mais baixo e o CTA principal do herói
+   aparece inteiro acima dele. O texto e as categorias não mudam (decisão
+   jurídica). */
+@media (max-width: 599px) {
+  .cookies__caixa--simples { flex-wrap: nowrap; gap: 0.85rem; }
+  .cookies__caixa--simples .cookies__texto { flex: 1 1 auto; }
+  .cookies__caixa--simples .cookies__acoes--principal { width: auto; flex: none; }
 }
 
 /* ------------------------------------------------- revelar ao rolar a tela */
@@ -2880,6 +2922,57 @@ body.menu-aberto .cookies { visibility: hidden; }
 .vaga-resumo dl { margin: 0 0 1.25rem; display: grid; gap: 0.85rem; }
 .vaga-resumo dt { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--texto-suave); }
 .vaga-resumo dd { margin: 0.15rem 0 0; font-weight: 500; }
+
+/* -------------------------------------------- piso de legibilidade (06/12)
+   Texto funcional (botão, rótulo, etiqueta) não fica abaixo de 13 px: em
+   caixa alta e espaçado, 11-12 px era o texto mais difícil de ler do site.
+   Só tamanho e espaçamento; o desenho de cada peça segue na regra original. */
+.botao { font-size: 0.8125rem; letter-spacing: 0.08em; }
+.sobrancelha,
+.rodape__titulo,
+.galeria__rotulo,
+.aviso__etiqueta,
+.documento__indice-rotulo,
+.tabela th,
+.servico__numero,
+.grupo__titulo,
+.nota-marcas,
+.indice__rotulo,
+.painel-sucesso__etiqueta,
+.cartao-dpo__rotulo,
+.vaga-resumo dt { font-size: 0.8125rem; }
+/* rótulo de campo é instrução: sobe para 13 px e aperta o espaçamento */
+.campo__rotulo { font-size: 0.8125rem; letter-spacing: 0.06em; }
+
+/* ------------------------------------------------- alvos de toque (06/12)
+   Fora do texto corrido, link e botão têm ao menos 44 px de altura no toque.
+   O WCAG 2.5.8 pede 24; 44 é o que o dedo acerta com o celular numa mão. */
+/* a logo segue do tamanho dela; só a área de toque cresce */
+.marca { display: flex; align-items: center; min-height: 2.75rem; }
+.navegacao__extra a { min-height: 2.75rem; }
+.rodape__lista a { min-height: 2.75rem; }
+/* com 44 px por link a folga entre eles sai (os endereços, em bloco, ficam como estão) */
+.rodape__lista:not(.rodape__lista--enderecos) li { margin-bottom: 0; }
+.rodape__legal { row-gap: 0; }
+.cartao-dpo p:has(> a) { margin: 0; }
+.cartao-dpo a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.rodape__legal a, .rodape__link-botao { display: inline-flex; align-items: center; min-height: 2.75rem; }
+/* sumário dos documentos: no celular é uma lista no topo da página, um link
+   sobre o outro; no desktop vira coluna fixa e volta a ser compacto para
+   caber inteira na altura da tela */
+.documento__indice li { margin-bottom: 0; }
+.documento__indice a { display: block; padding-block: 0.75rem; }
+@media (min-width: 900px) {
+  .documento__indice a { padding-block: 0.25rem; }
+}
+/* rótulo de botão numa linha só: dentro dos cartões, no celular, o botão
+   ocupa a largura do cartão e deixa o traço de lado ("Ler o código na
+   íntegra (PDF)" quebrava em duas linhas). Se ainda quebrar, quebra por igual. */
+.botao { text-wrap: balance; }
+@media (max-width: 599px) {
+  .bloco-link .botao { align-self: stretch; padding-inline: 1.1rem; }
+  .bloco-link .botao::after { display: none; }
+}
 
 /* -------------------------------------------------------- menos movimento */
 

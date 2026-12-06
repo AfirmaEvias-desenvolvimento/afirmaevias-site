@@ -14,7 +14,7 @@
     <span class="indice__rotulo">Áreas de atuação</span>
     <ul class="indice__lista">
       <% servicos.forEach(function (servico) { %>
-        <li><a href="#<%= servico.id %>"><%= servico.titulo %></a></li>
+        <li><a href="#<%= servico.id %>"><%= servico.curto || servico.titulo %></a></li>
       <% }); %>
     </ul>
   </div>

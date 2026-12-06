@@ -187,6 +187,24 @@ recurso('cabecalho', () => {
   });
 });
 
+// O botão flutuante do WhatsApp recolhe enquanto a chamada de contato, um
+// formulário ou o rodapé estão na tela: o mesmo canal já aparece ali e o
+// botão cobria campos e texto. Volta assim que esses blocos saem da tela.
+// Em /contato ele nem aparece (site.css).
+recurso('flutuante', () => {
+  const caixa = document.querySelector('.flutuantes');
+  if (!caixa || !temObservador) return;
+  const vistos = new Set();
+  const observador = new IntersectionObserver((entradas) => {
+    entradas.forEach((entrada) => {
+      if (entrada.isIntersecting) vistos.add(entrada.target);
+      else vistos.delete(entrada.target);
+    });
+    caixa.classList.toggle('is-recolhido', vistos.size > 0);
+  });
+  document.querySelectorAll('.chamada, .formulario, .rodape').forEach((bloco) => observador.observe(bloco));
+});
+
 // ------------------------------------------------ revelar ao entrar na tela
 
 // Blocos que entram juntos na tela (uma linha de cartões no desktop) chegam
@@ -344,15 +362,44 @@ recurso('indices', () => {
     const secao = document.getElementById(id);
     if (secao) porId.set(secao, link);
   });
+  const primeira = porId.keys().next().value;
+  const comportamento = reduzirMovimento ? 'auto' : 'smooth';
+  let ativo = null;
 
+  // link null = nenhuma seção na tela (acima da primeira)
   const ativar = (link) => {
-    links.forEach((outro) => outro.classList.toggle('is-ativo', outro === link));
-    if (fita && fita.contains(link)) {
+    if (link === ativo) return;
+    ativo = link;
+    links.forEach((outro) => {
+      outro.classList.toggle('is-ativo', outro === link);
+      if (outro === link) outro.setAttribute('aria-current', 'true');
+      else outro.removeAttribute('aria-current');
+    });
+    if (!fita) return;
+    if (link && fita.contains(link)) {
       const deslocamento =
         link.getBoundingClientRect().left - fita.getBoundingClientRect().left - (fita.clientWidth - link.offsetWidth) / 2;
-      fita.scrollBy({ left: deslocamento, behavior: reduzirMovimento ? 'auto' : 'smooth' });
+      fita.scrollBy({ left: deslocamento, behavior: comportamento });
+    } else if (!link && fita.scrollLeft > 0) {
+      fita.scrollTo({ left: 0, behavior: comportamento });
     }
   };
+
+  // a fita só esmaece a borda direita quando ainda há pílula escondida lá
+  if (fita) {
+    const marcarMais = () => fita.classList.toggle('tem-mais', fita.scrollLeft + fita.clientWidth < fita.scrollWidth - 4);
+    fita.addEventListener('scroll', marcarMais, { passive: true });
+    window.addEventListener('resize', marcarMais, { passive: true });
+    marcarMais();
+  }
+
+  // Acima da primeira seção nada fica marcado. O observador abaixo só
+  // percebe seções que cruzam a faixa do meio da tela: num salto ao topo
+  // (tecla Home, toque na barra de status, menos movimento) nenhuma cruza,
+  // e a última área vista continuava ativa, com a fita rolada até o fim.
+  aoRolar.push(() => {
+    if (primeira && primeira.getBoundingClientRect().top > window.innerHeight * 0.45) ativar(null);
+  });
 
   const observador = new IntersectionObserver(
     (entradas) => {

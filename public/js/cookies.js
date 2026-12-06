@@ -93,9 +93,13 @@ document.querySelectorAll('[data-abrir-cookies]').forEach((botao) => {
 // O banner e fixo no rodape e cobria o fim da pagina: no /contato ele tapava
 // justamente a caixa de aceite e o botao de enviar. Reservamos no body a
 // altura que ele ocupa, medida de verdade porque ela muda ao abrir as opcoes.
+// A classe cookies-aberto tira o botão flutuante do WhatsApp do caminho no
+// celular enquanto o banner está na tela (site.css).
 function reservarEspaco() {
-  const altura = !banner || banner.hidden ? 0 : Math.ceil(banner.getBoundingClientRect().height);
+  const aberto = Boolean(banner && !banner.hidden);
+  const altura = aberto ? Math.ceil(banner.getBoundingClientRect().height) : 0;
   document.body.style.setProperty('--espaco-cookies', altura + 'px');
+  document.body.classList.toggle('cookies-aberto', aberto);
 }
 
 if (banner) {

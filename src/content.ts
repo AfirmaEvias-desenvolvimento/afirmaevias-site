@@ -149,10 +149,12 @@ export const sobre = {
   ]
 };
 
+// curto: rótulo de navegação da fita de áreas em /servicos (microcópia de interface). O título aprovado continua no h2.
 export const servicos = [
   {
     id: 'supervisao',
     titulo: 'Supervisão e controle tecnológico de obras',
+    curto: 'Supervisão',
     resumo:
       'Garantimos o cumprimento de normas e a qualidade das obras por meio de supervisão e gestão especializadas. Nossa infraestrutura combina laboratórios de alta precisão e o aplicativo exclusivo Afirma Evias para controle em tempo real.',
     itens: [
@@ -168,6 +170,7 @@ export const servicos = [
   {
     id: 'bim',
     titulo: 'Soluções em infraestrutura com tecnologia BIM',
+    curto: 'BIM',
     resumo:
       'Projetos de infraestrutura para rodovias e vias urbanas com metodologia BIM, garantindo precisão, interoperabilidade e controle do ciclo de vida do empreendimento. Usamos Revit, Civil 3D, Navisworks e InfraWorks para modelagem avançada, detecção de interferências e otimização da execução, com detalhamento do LOD 100 ao LOD 400.',
     grupos: [
@@ -191,6 +194,7 @@ export const servicos = [
   {
     id: 'consultoria',
     titulo: 'Consultoria técnica especializada',
+    curto: 'Consultoria',
     resumo:
       'Suporte técnico com foco em auditorias e revisão de projetos, assegurando excelência e mitigação de riscos.',
     itens: [
@@ -204,6 +208,7 @@ export const servicos = [
   {
     id: 'laboratorios',
     titulo: 'Laboratórios fixos e móveis',
+    curto: 'Laboratórios',
     resumo:
       'Estruturas completas de controle de qualidade, dimensionadas para cada projeto — no canteiro, na usina ou acompanhando a frente de serviço.',
     grupos: [
@@ -228,6 +233,7 @@ export const servicos = [
   {
     id: 'sondagens',
     titulo: 'Sondagens e investigações geotécnicas',
+    curto: 'Sondagens',
     resumo:
       'Estudos precisos de solo e subsuperfície para embasar decisões de engenharia com segurança.',
     itens: [
@@ -241,6 +247,7 @@ export const servicos = [
   {
     id: 'ensaios',
     titulo: 'Ensaios de laboratório',
+    curto: 'Ensaios',
     resumo:
       'Ensaios de alta complexidade, da caracterização de materiais a projetos avançados de dosagem.',
     grupos: [
@@ -269,6 +276,7 @@ export const servicos = [
   {
     id: 'levantamentos',
     titulo: 'Levantamentos de condição funcional, estrutural e segurança',
+    curto: 'Levantamentos',
     resumo:
       'Avaliação do pavimento em serviço com instrumentação de alta resolução.',
     itens: [
@@ -281,6 +289,7 @@ export const servicos = [
   {
     id: 'cadastro',
     titulo: 'Cadastro e monitoramento de elementos viários',
+    curto: 'Cadastro',
     resumo:
       'Gestão detalhada de elementos viários com sistemas integrados para manutenção e controle.',
     itens: [
