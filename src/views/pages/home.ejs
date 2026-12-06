@@ -118,14 +118,14 @@
         <ul class="clientes" role="list">
           <% grupo.forEach(function (cliente) { %>
             <li class="clientes__item">
-              <img src="/img/clientes/<%= cliente.arquivo %>" height="96" loading="lazy" decoding="async" alt="<%= cliente.nome %>">
+              <img src="/img/clientes/<%= cliente.arquivo %>" width="<%= cliente.largura %>" height="96" loading="lazy" decoding="async" alt="<%= cliente.nome %>">
             </li>
           <% }); %>
         </ul>
         <ul class="clientes" aria-hidden="true">
           <% grupo.forEach(function (cliente) { %>
             <li class="clientes__item">
-              <img src="/img/clientes/<%= cliente.arquivo %>" height="96" loading="lazy" decoding="async" alt="">
+              <img src="/img/clientes/<%= cliente.arquivo %>" width="<%= cliente.largura %>" height="96" loading="lazy" decoding="async" alt="">
             </li>
           <% }); %>
         </ul>

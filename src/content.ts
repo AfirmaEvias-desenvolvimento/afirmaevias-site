@@ -778,26 +778,30 @@ export const termos = {
 // Logomarcas exibidas com anuência dos contratantes, confirmada pela diretoria
 // em 31/08/2026. Marca de terceiro: uso apenas identificador, sem sugestão de
 // endosso. Se algum contrato mudar, retire a entrada daqui.
+//
+// Todos os arquivos têm 96 px de altura; largura é a natural de cada um, lida
+// do cabeçalho do WebP. Vai no <img> para o navegador reservar o espaço
+// antes de a imagem chegar.
 export const clientes = [
-  { arquivo: 'arteris.webp', nome: 'Arteris' },
-  { arquivo: 'epr.webp', nome: 'EPR' },
-  { arquivo: 'via-brasil.webp', nome: 'Via Brasil MT-246' },
-  { arquivo: 'tcp.webp', nome: 'TCP — Terminal de Contêineres de Paranaguá' },
-  { arquivo: 'ellenco.webp', nome: 'Ellenco' },
-  { arquivo: 'via-araucaria.webp', nome: 'Via Araucária' },
-  { arquivo: 'eixo-sp.webp', nome: 'EIXO SP' },
-  { arquivo: 'entrevias.webp', nome: 'Entrevias' },
-  { arquivo: 'cart.webp', nome: 'CART — Concessionária Auto Raposo Tavares' },
-  { arquivo: 'via-appia.webp', nome: 'Via Appia' },
-  { arquivo: 'rodovias-do-tiete.webp', nome: 'Rodovias do Tietê' },
-  { arquivo: 'ecorodovias.webp', nome: 'Ecorodovias' },
-  { arquivo: 'ccr.webp', nome: 'CCR' },
-  { arquivo: 'votorantim.webp', nome: 'Votorantim' },
-  { arquivo: 'compasa.webp', nome: 'Compasa do Brasil' },
-  { arquivo: 'prefeitura-curitiba.webp', nome: 'Prefeitura de Curitiba' },
-  { arquivo: 'ippuc.webp', nome: 'IPPUC' },
-  { arquivo: 'der-parana.webp', nome: 'DER Paraná' },
-  { arquivo: 'klabin.webp', nome: 'Klabin' }
+  { arquivo: 'arteris.webp', nome: 'Arteris', largura: 362 },
+  { arquivo: 'epr.webp', nome: 'EPR', largura: 156 },
+  { arquivo: 'via-brasil.webp', nome: 'Via Brasil MT-246', largura: 173 },
+  { arquivo: 'tcp.webp', nome: 'TCP — Terminal de Contêineres de Paranaguá', largura: 334 },
+  { arquivo: 'ellenco.webp', nome: 'Ellenco', largura: 338 },
+  { arquivo: 'via-araucaria.webp', nome: 'Via Araucária', largura: 118 },
+  { arquivo: 'eixo-sp.webp', nome: 'EIXO SP', largura: 304 },
+  { arquivo: 'entrevias.webp', nome: 'Entrevias', largura: 140 },
+  { arquivo: 'cart.webp', nome: 'CART — Concessionária Auto Raposo Tavares', largura: 127 },
+  { arquivo: 'via-appia.webp', nome: 'Via Appia', largura: 274 },
+  { arquivo: 'rodovias-do-tiete.webp', nome: 'Rodovias do Tietê', largura: 298 },
+  { arquivo: 'ecorodovias.webp', nome: 'Ecorodovias', largura: 354 },
+  { arquivo: 'ccr.webp', nome: 'CCR', largura: 192 },
+  { arquivo: 'votorantim.webp', nome: 'Votorantim', largura: 597 },
+  { arquivo: 'compasa.webp', nome: 'Compasa do Brasil', largura: 96 },
+  { arquivo: 'prefeitura-curitiba.webp', nome: 'Prefeitura de Curitiba', largura: 71 },
+  { arquivo: 'ippuc.webp', nome: 'IPPUC', largura: 67 },
+  { arquivo: 'der-parana.webp', nome: 'DER Paraná', largura: 63 },
+  { arquivo: 'klabin.webp', nome: 'Klabin', largura: 124 }
 ];
 
 export const notaClientes =

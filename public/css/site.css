@@ -1455,7 +1455,9 @@ p, li { text-wrap: pretty; }
   display: none;
   margin: 0;
   align-items: center; gap: 0.5rem;
-  padding: 0.4rem 0.9rem;
+  /* alvo de toque de 44 px: o botão é o único controle da esteira */
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
   font: 500 0.78rem/1.2 'Poppins', sans-serif;
   color: var(--texto-suave);
   background: transparent;
@@ -1483,23 +1485,44 @@ p, li { text-wrap: pretty; }
 }
 @keyframes esteira { to { transform: translateX(-50%); } }
 
-/* sem movimento a esteira vira mural: a cópia some e as marcas quebram linha */
+/* Sem movimento a esteira vira mural: a cópia some e as marcas das duas
+   faixas correm numa grade só, alinhada às margens da página (a mesma conta
+   do .conteiner). Faixas e listas saem do layout com display: contents, para
+   não sobrar buraco no fim da primeira lista. Três colunas no celular
+   (cerca de 560 px de altura em vez de 900), colunas de 10rem do tablet
+   para cima, todas da mesma largura. */
 @media (prefers-reduced-motion: reduce) {
-  .clientes-faixa { -webkit-mask-image: none; mask-image: none; }
-  .clientes-faixa__trilho { width: auto; }
-  .clientes-faixa__trilho .clientes { flex: 1; flex-wrap: wrap; justify-content: center; padding: 0 var(--gutter); }
-  .clientes[aria-hidden='true'] { display: none; }
+  .clientes-faixa {
+    width: min(100% - (var(--gutter) * 2), var(--largura));
+    margin-inline: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    overflow: visible;
+    -webkit-mask-image: none; mask-image: none;
+  }
+  .clientes-faixa__trilho,
+  .clientes-faixa__trilho .clientes { display: contents; }
+  .clientes-faixa__trilho .clientes[aria-hidden='true'] { display: none; }
+  .clientes__item { width: auto; height: 72px; padding: 0.75rem; }
+}
+@media (prefers-reduced-motion: reduce) and (min-width: 600px) {
+  .clientes-faixa { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 1rem; }
+  .clientes__item { height: 84px; padding: 1rem 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) and (min-width: 900px) {
+  .clientes__item { height: 96px; }
 }
 
-/* Dessaturado em repouso, cor no hover: o mural não compete com a página e a
-   marca acende quando a pessoa mira nela. Só onde existe hover de verdade —
-   no toque não há estado intermediário. */
+/* Dessaturado em repouso em qualquer aparelho: o mural não compete com a
+   paleta da página. A cor volta só no hover de quem tem mouse; no toque não
+   há estado intermediário e a marca fica em cinza. O multiply continua: o
+   branco embutido do arquivo some no fundo do cartão nos dois temas. */
+.clientes__item img {
+  filter: grayscale(1);
+  opacity: 0.8;
+  transition: filter var(--transicao), opacity var(--transicao);
+}
 @media (hover: hover) {
-  .clientes__item img {
-    filter: grayscale(1);
-    opacity: 0.8;
-    transition: filter var(--transicao), opacity var(--transicao);
-  }
   .clientes__item:hover img { filter: none; opacity: 1; }
 }
 
