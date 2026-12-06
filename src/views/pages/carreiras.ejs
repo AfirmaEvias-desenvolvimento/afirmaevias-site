@@ -23,7 +23,6 @@
     <ul class="carreiras-pilares" role="list">
       <% carreiras.pilares.forEach(function (pilar, i) { %>
         <li class="carreiras-pilar" data-revelar>
-          <span class="carreiras-pilar__numero"><%= String(i + 1).padStart(2, '0') %></span>
           <h3 class="carreiras-pilar__titulo"><%= pilar.titulo %></h3>
           <p><%= pilar.texto %></p>
         </li>
