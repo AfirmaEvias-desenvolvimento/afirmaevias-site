@@ -60,6 +60,23 @@
   --sombra-1: 0 1px 2px rgba(0, 35, 59, 0.05), 0 10px 30px -14px rgba(0, 35, 59, 0.22);
   --sombra-2: 0 2px 6px rgba(0, 35, 59, 0.06), 0 30px 60px -24px rgba(0, 35, 59, 0.4);
 
+  /* GRAFISMO (Manual p. 11 e Proteção de Tela oficial): retângulos de ponta
+     reta num módulo t, a espessura da barra. Barra curta 2,35t, longa 5,7t,
+     pingo 1t, fileiras a cada 2,44t. As posições das fileiras foram medidas
+     por pixel na PROTEÇÃO 01.jpeg; o grupo de baixo é o de cima girado 180°.
+     Como a logo do site fica no canto esquerdo (na Proteção ela fica à
+     direita), a composição vem espelhada: fileiras saindo pelo canto superior
+     direito e pelo inferior esquerdo, longe da logo. */
+  --t: 6px;
+  --g-fileiras-topo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34.46 3.44'%3E%3Cg transform='matrix(-1 0 0 1 34.46 0)'%3E%3Cg fill='%23BFCF99'%3E%3Crect x='0' y='0' width='2.35' height='1'/%3E%3Crect x='3.33' y='0' width='2.35' height='1'/%3E%3Crect x='6.33' y='0' width='2.35' height='1'/%3E%3Crect x='9.72' y='0' width='2.35' height='1'/%3E%3Crect x='14.39' y='0' width='5.7' height='1'/%3E%3Crect x='20.78' y='0' width='5.7' height='1'/%3E%3Crect x='28.78' y='0' width='2.35' height='1'/%3E%3Crect x='32.11' y='0' width='2.35' height='1'/%3E%3Crect x='0' y='2.44' width='5.7' height='1'/%3E%3Crect x='11.39' y='2.44' width='2.35' height='1'/%3E%3Crect x='14.39' y='2.44' width='2.35' height='1'/%3E%3Crect x='17.72' y='2.44' width='2.35' height='1'/%3E%3Crect x='22.44' y='2.44' width='5.7' height='1'/%3E%3C/g%3E%3Cg fill='%23FFFFFF'%3E%3Crect x='12.78' y='0' width='1' height='1'/%3E%3Crect x='27.11' y='0' width='1' height='1'/%3E%3Crect x='6.39' y='2.44' width='1' height='1'/%3E%3Crect x='20.78' y='2.44' width='1' height='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  --g-fileiras-base: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34.46 3.44'%3E%3Cg transform='matrix(1 0 0 -1 0 3.44)'%3E%3Cg fill='%23BFCF99'%3E%3Crect x='0' y='0' width='2.35' height='1'/%3E%3Crect x='3.33' y='0' width='2.35' height='1'/%3E%3Crect x='6.33' y='0' width='2.35' height='1'/%3E%3Crect x='9.72' y='0' width='2.35' height='1'/%3E%3Crect x='14.39' y='0' width='5.7' height='1'/%3E%3Crect x='20.78' y='0' width='5.7' height='1'/%3E%3Crect x='28.78' y='0' width='2.35' height='1'/%3E%3Crect x='32.11' y='0' width='2.35' height='1'/%3E%3Crect x='0' y='2.44' width='5.7' height='1'/%3E%3Crect x='11.39' y='2.44' width='2.35' height='1'/%3E%3Crect x='14.39' y='2.44' width='2.35' height='1'/%3E%3Crect x='17.72' y='2.44' width='2.35' height='1'/%3E%3Crect x='22.44' y='2.44' width='5.7' height='1'/%3E%3C/g%3E%3Cg fill='%23FFFFFF'%3E%3Crect x='12.78' y='0' width='1' height='1'/%3E%3Crect x='27.11' y='0' width='1' height='1'/%3E%3Crect x='6.39' y='2.44' width='1' height='1'/%3E%3Crect x='20.78' y='2.44' width='1' height='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  --g-faixa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 35.46 3.44'%3E%3Cg fill='%23BFCF99'%3E%3Crect x='0' y='0' width='2.35' height='1'/%3E%3Crect x='3.33' y='0' width='2.35' height='1'/%3E%3Crect x='6.33' y='0' width='2.35' height='1'/%3E%3Crect x='9.72' y='0' width='2.35' height='1'/%3E%3Crect x='14.39' y='0' width='5.7' height='1'/%3E%3Crect x='20.78' y='0' width='5.7' height='1'/%3E%3Crect x='28.78' y='0' width='2.35' height='1'/%3E%3Crect x='32.11' y='0' width='2.35' height='1'/%3E%3Crect x='0' y='2.44' width='5.7' height='1'/%3E%3Crect x='11.39' y='2.44' width='2.35' height='1'/%3E%3Crect x='14.39' y='2.44' width='2.35' height='1'/%3E%3Crect x='17.72' y='2.44' width='2.35' height='1'/%3E%3Crect x='22.44' y='2.44' width='5.7' height='1'/%3E%3C/g%3E%3Cg fill='%23FFFFFF'%3E%3Crect x='12.78' y='0' width='1' height='1'/%3E%3Crect x='27.11' y='0' width='1' height='1'/%3E%3Crect x='6.39' y='2.44' width='1' height='1'/%3E%3Crect x='20.78' y='2.44' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E");
+  /* marcador da sobrancelha (barra + pingo, o "i" deitado): sobre claro,
+     barra azul e pingo verde-claro (grafismo da p. 11); sobre azul, as
+     cores da Proteção de Tela (ver .heroi, .secao--escura...) */
+  --g-barra: var(--azul);
+  --g-pingo: var(--verde-claro);
+
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-saida: cubic-bezier(0.16, 1, 0.3, 1);
   --transicao: 280ms var(--ease);
@@ -116,6 +133,8 @@
     --texto-fraco: rgba(242, 241, 239, 0.56);
     --borda: rgba(242, 241, 239, 0.12);
     --borda-forte: rgba(242, 241, 239, 0.32);
+    --g-barra: var(--verde-claro);
+    --g-pingo: var(--off-white);
     --acento: var(--verde-claro);
     --marca-texto: var(--verde);
     --vidro: rgba(0, 24, 41, 0.88);
@@ -146,6 +165,8 @@
   --texto-fraco: rgba(242, 241, 239, 0.56);
   --borda: rgba(242, 241, 239, 0.12);
   --borda-forte: rgba(242, 241, 239, 0.32);
+  --g-barra: var(--verde-claro);
+  --g-pingo: var(--off-white);
   --acento: var(--verde-claro);
   --marca-texto: var(--verde);
   --vidro: rgba(0, 24, 41, 0.88);
@@ -161,7 +182,10 @@
 }
 
 @media (min-width: 600px) {
-  :root { --gutter: 2rem; --secao-espaco: 5.5rem; }
+  :root { --gutter: 2rem; --secao-espaco: 5.5rem; --t: 8px; }
+}
+@media (min-width: 900px) {
+  :root { --t: 10px; }
 }
 @media (min-width: 1100px) {
   :root { --gutter: 3rem; --altura-cabecalho: 5rem; --secao-espaco: 7.5rem; }
@@ -301,11 +325,14 @@ p, li { text-wrap: pretty; }
   align-items: center;
   gap: 0.75rem;
 }
+/* marcador: barra curta e pingo do grafismo, de ponta reta (o "i" deitado);
+   o módulo acompanha o corpo da sobrancelha */
 .sobrancelha::before {
+  --t-sob: 0.5em;
   content: '';
-  width: 2rem; height: 3px;
-  border-radius: 3px;
-  background: currentColor;
+  width: calc(var(--t-sob) * 4); height: var(--t-sob);
+  background: linear-gradient(90deg,
+    var(--g-barra) 0 calc(var(--t-sob) * 2.35), transparent 0 calc(var(--t-sob) * 3), var(--g-pingo) 0);
   flex: none;
   transform-origin: left;
 }
@@ -313,6 +340,11 @@ p, li { text-wrap: pretty; }
 .heroi .sobrancelha,
 .secao--escura .sobrancelha,
 .chamada .sobrancelha { color: var(--verde-claro); }
+/* sobre o azul, as cores da Proteção de Tela: barra verde-claro, pingo branco */
+.sobrancelha--claro, .heroi, .secao--escura, .chamada, .documento__acao {
+  --g-barra: var(--verde-claro);
+  --g-pingo: var(--branco);
+}
 
 .texto-apoio { color: var(--texto-suave); max-width: 58ch; }
 .texto-claro { color: var(--claro-70); max-width: 54ch; }
@@ -882,7 +914,6 @@ p, li { text-wrap: pretty; }
   content: '';
   position: absolute; left: 1.1rem; bottom: 0;
   width: 2.5rem; height: 3px;
-  border-radius: 3px 3px 0 0;
   background: var(--verde-claro);
   transform-origin: left;
 }
@@ -1007,7 +1038,6 @@ p, li { text-wrap: pretty; }
   content: '';
   position: absolute; left: 0; top: 0.75em;
   width: 1.1rem; height: 3px;
-  border-radius: 3px;
   background: var(--acento);
 }
 .lista-marcada--clara li::before { background: var(--verde-claro); }
@@ -2444,13 +2474,8 @@ body.cabecalho-escondido .indice { top: 0; }
 /* a faixa de rodagem fecha a página e anda com a rolagem, como asfalto
    passando sob o carro (--deslocamento vem do site.js) */
 .rodape__faixa {
-  height: 10px;
-  background:
-    repeating-linear-gradient(90deg,
-      var(--verde-claro) 0 40px, transparent 40px 56px,
-      var(--verde) 56px 84px, transparent 84px 104px,
-      var(--bege) 104px 124px, transparent 124px 152px);
-  background-position-x: var(--deslocamento, 0px);
+  height: calc(var(--t) * 4.64);
+  background: var(--g-faixa) var(--deslocamento, 0px) calc(var(--t) * 1.2) / calc(var(--t) * 35.46) calc(var(--t) * 3.44) repeat-x;
 }
 .rodape__grade {
   display: grid;
