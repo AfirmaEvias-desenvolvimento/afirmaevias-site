@@ -119,7 +119,6 @@ export const home = {
 };
 
 export const sobre = {
-  eyebrow: 'A empresa',
   titulo: 'Duas trajetórias,<br>uma engenharia só.',
   linhaDoTempo: [
     {
@@ -449,7 +448,6 @@ function telaDoApp(arquivo: string) {
 }
 
 export const acreditacao = {
-  eyebrow: 'Acreditação e certificação',
   titulo: 'Compromisso<br>com a excelência.',
   chamada:
     'Nossas certificações e acreditações comprovam a conformidade com os mais altos padrões técnicos e regulatórios, garantindo segurança, eficiência e confiabilidade em cada projeto.',
@@ -508,7 +506,6 @@ export const notaMarcas =
   'Revit, Civil 3D, Navisworks e InfraWorks são marcas da Autodesk, Inc. As demais marcas citadas pertencem aos respectivos titulares. A menção é descritiva e não indica parceria, patrocínio ou representação.';
 
 export const integridade = {
-  eyebrow: 'Programa de integridade',
   titulo: 'Ética e transparência<br>são a base de tudo.',
   chamada:
     'Nosso Programa de Integridade garante relações responsáveis e alinhadas às melhores práticas.',
@@ -560,7 +557,6 @@ export const vagas = {
 // Trabalhe conosco (pedido do dono de 01/12/2026). As vagas e as áreas do banco de talentos vêm do AEVIAS RH
 // (src/carreiras.ts); aqui ficam só os textos fixos da página.
 export const carreiras = {
-  eyebrow: 'Trabalhe conosco',
   titulo: 'Engenharia se faz<br>com gente boa.',
   chamada:
     'Obra de verdade, laboratório e tecnologia própria. Veja as vagas abertas ou deixe seu cadastro no banco de talentos.',
@@ -820,7 +816,6 @@ export const notaClientes =
 // edital. Se um cliente exigir o nível formal, contrate a auditoria e troque
 // este texto pelo laudo.
 export const acessibilidade = {
-  eyebrow: 'Acessibilidade',
   titulo: 'Declaração de acessibilidade',
   atualizadoEm: '31 de agosto de 2026',
   intro:

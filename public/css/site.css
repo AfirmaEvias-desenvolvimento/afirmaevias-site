@@ -708,28 +708,6 @@ p, li { text-wrap: pretty; }
 .heroi--inicio .heroi__acoes .botao--fantasma { border-color: transparent; min-height: 2.75rem; }
 .heroi .conteiner > .botao { margin-top: 0.75rem; }
 
-/* cartão de vidro com o número de destaque (só a partir do tablet: no
-   celular a faixa de indicadores logo abaixo já mostra o mesmo número) */
-.heroi__aparte { display: none; }
-.heroi__aparte-rotulo {
-  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
-  color: var(--verde-claro); margin: 0 0 0.75rem;
-}
-.heroi__aparte-numero {
-  font-weight: 500;
-  font-size: clamp(2.6rem, 2rem + 2.6vw, 4.25rem);
-  line-height: 1; margin: 0 0 0.65rem;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-  color: var(--off-white);
-  white-space: nowrap;
-}
-.heroi__aparte-unidade {
-  font-size: 0.3em; letter-spacing: 0.16em; text-transform: uppercase;
-  margin-left: 0.5rem; color: var(--verde-claro); font-weight: 600;
-}
-.heroi__aparte-texto { color: var(--claro-70); font-size: 0.92rem; margin: 0; }
-
 .heroi--erro .heroi__chamada { max-width: 42ch; }
 
 /* home: o herói ocupa a primeira tela inteira e a faixa de números
@@ -775,20 +753,6 @@ p, li { text-wrap: pretty; }
   .heroi__faixa span:nth-child(4) { width: 30%; }
   .heroi__faixa span:nth-child(5) { width: 60%; }
 
-  .heroi__grade {
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    align-items: end;
-    gap: clamp(2.5rem, 5vw, 5rem);
-  }
-  .heroi__aparte {
-    display: block;
-    padding: 1.75rem;
-    border-radius: var(--raio-grande);
-    background: var(--claro-08);
-    border: 1px solid var(--claro-18);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-  }
 }
 
 /* entrada do herói: cada peça chega um pouco depois da anterior */
@@ -809,7 +773,6 @@ p, li { text-wrap: pretty; }
   .heroi__chamada, .documento__meta { animation: surgir 1000ms var(--ease-saida) 420ms backwards; }
   .heroi__apoio { animation: surgir 1000ms var(--ease-saida) 500ms backwards; }
   .heroi__acoes, .heroi .conteiner > .botao { animation: surgir 1000ms var(--ease-saida) 580ms backwards; }
-  .heroi__aparte { animation: surgir-lado 1100ms var(--ease-saida) 700ms backwards; }
 
   /* a foto do herói entra com um zoom lento, como no slider do site antigo */
   .heroi--imagem::before { animation: ken-burns 14s var(--ease-saida) backwards; }
@@ -2404,6 +2367,13 @@ html:has(.indice) { scroll-padding-top: calc(var(--altura-cabecalho) + 5rem); }
 }
 .alerta p { margin: 0; }
 .alerta p + p { margin-top: 0.4rem; }
+/* saída quando algo não carregou (Trabalhe conosco com o RH fora do ar) */
+.alerta .alerta__acoes { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 0.25rem; }
+.alerta__acoes a {
+  display: inline-flex; align-items: center; min-height: 2.75rem;
+  font-weight: 600; color: var(--acento); text-underline-offset: 3px;
+}
+.alerta--claro .alerta__acoes a { color: var(--verde-claro); }
 
 /* retorno do arquivo escolhido no formulário de currículo */
 .campo__ajuda--ok { color: var(--acento); font-weight: 500; }
