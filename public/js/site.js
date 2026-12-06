@@ -356,7 +356,9 @@ recurso('indices', () => {
 // As telas ficam numa roda (partials/vitrine.ejs). Girar é só trocar o
 // data-passo de cada vaga: o CSS leva o celular pelo arco. O relógio é a
 // animação da barra da marca ativa: quando ela enche, a roda gira. Pausar no
-// hover, no botão ou fora da tela pausa a barra, e com ela o giro.
+// hover, no botão ou fora da tela pausa a barra, e com ela o giro. No
+// celular as barras ficam escondidas (site.css): sem barra não há relógio, e
+// a roda começa parada e só gira pelas setas.
 recurso('vitrine', () => {
   document.querySelectorAll('[data-vitrine]').forEach((vitrine) => {
     const vagas = [...vitrine.querySelectorAll('.vitrine__vaga')];

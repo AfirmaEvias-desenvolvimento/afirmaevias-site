@@ -1280,6 +1280,15 @@ p, li { text-wrap: pretty; }
   .vitrine__botao--pausa { display: none; }
   .vitrine__marca.is-ativo span { animation: none; transform: none; }
 }
+/* Celular: a roda começa parada e troca só pelas setas. As marcas de tempo
+   (10 x 28 px, quase coladas) saem e levam junto o relógio do giro: sem a
+   barra ativa na tela não há animationend. Sem giro sozinho, o botão de
+   pausa não tem o que pausar. Ficam as duas setas, com 44 px. */
+@media (max-width: 599px) {
+  .vitrine__tempo, .vitrine__botao--pausa { display: none; }
+  .vitrine__controles { gap: 1rem; }
+  .vitrine__botao { width: 2.75rem; height: 2.75rem; }
+}
 
 @media (min-width: 900px) {
   .destaque-app__grade { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(2.5rem, 5vw, 5rem); }
