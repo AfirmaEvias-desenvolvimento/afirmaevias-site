@@ -684,29 +684,60 @@ p, li { text-wrap: pretty; }
 .heroi--imagem::after {
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg,
-    rgba(0, 35, 59, 0.3) 0%, rgba(0, 35, 59, 0.55) 28%, rgba(0, 35, 59, 0.92) 60%, var(--azul) 80%);
+  background: linear-gradient(180deg, rgba(0, 35, 59, 0.12) 0%, rgba(0, 35, 59, 0.4) 100%);
 }
 
-/* GRAFISMO: a faixa de rodagem. Traços de larguras diferentes, derivados
-   do elemento que nasce da junção dos "i" da logo. No celular corre na
-   horizontal pelo topo; no desktop desce pela margem esquerda. */
+/* Celular: a foto da obra aparece no alto, sob um véu leve, e o texto assenta
+   em azul chapado. O azul nasce do próprio bloco de texto (não de um % da
+   altura da tela), então começa ~1rem acima da primeira linha em qualquer
+   celular, do 360x640 ao 390x844, e o contraste não depende da foto. Nos
+   heróis de página o respiro de cima cresce para abrir a faixa da foto.
+   A partir de 900 px a foto vai para a direita (degradê lateral). */
+.heroi--imagem > .conteiner { position: relative; }
+.heroi--imagem > .conteiner::before {
+  content: '';
+  position: absolute; z-index: -1;
+  inset: -5rem -50vw -14rem;
+  background: linear-gradient(180deg, rgba(0, 35, 59, 0) 0, var(--azul) 3.75rem);
+}
+.heroi--pagina.heroi--imagem { padding-top: clamp(9rem, 40vw, 12rem); }
+
+/* GRAFISMO: as duas fileiras da Proteção de Tela saem pelo canto superior
+   direito e pelo inferior esquerdo do herói, na horizontal (como no
+   timbrado, no cartão e no cordão do manual), cortadas pela borda como se
+   continuassem para fora. A de cima fica longe da logo; nos heróis com foto
+   ela sai, para o grafismo nunca ficar sobre a foto, e só a de baixo fica,
+   assentada no azul chapado. Sem z-index: pinta acima do véu (z -1) e abaixo
+   do texto, que nunca cruza. */
 .heroi__faixa {
-  position: absolute; top: 0; left: 0; right: 0;
-  height: 6px;
-  display: flex; gap: 6px;
+  position: absolute; inset: 0;
   pointer-events: none;
 }
-.heroi__faixa span {
-  display: block; height: 100%;
-  border-radius: 0 0 3px 3px;
-  transform-origin: left;
+/* os cinco traços arredondados antigos (os <span> ainda estão nos templates) */
+.heroi__faixa span { display: none; }
+.heroi__faixa::before,
+.heroi__faixa::after {
+  content: '';
+  position: absolute;
+  width: calc(var(--t) * 34.46);
+  height: calc(var(--t) * 3.44);
+  background: 0 0 / 100% 100% no-repeat;
 }
-.heroi__faixa span:nth-child(1) { width: 22%; background: var(--verde-claro); }
-.heroi__faixa span:nth-child(2) { width: 10%; background: var(--verde); }
-.heroi__faixa span:nth-child(3) { width: 30%; background: var(--bege); opacity: 0.85; }
-.heroi__faixa span:nth-child(4) { width: 8%; background: var(--verde-claro); }
-.heroi__faixa span:nth-child(5) { width: 18%; background: var(--verde); }
+/* a de cima desce 2,5t: colada na borda, parecia pendurada no cabeçalho */
+.heroi__faixa::before {
+  top: calc(var(--t) * 2.5);
+  right: calc(var(--t) * -3);
+  background-image: var(--g-fileiras-topo);
+}
+.heroi__faixa::after {
+  bottom: calc(var(--t) * 0.22);
+  left: calc(var(--t) * -3);
+  background-image: var(--g-fileiras-base);
+}
+.heroi--imagem .heroi__faixa::before { display: none; }
+/* home: a fileira de baixo fica no vão entre as ações e o cartão de números,
+   que sobe 3rem (4,5rem a partir de 900 px) por cima do herói */
+.heroi--inicio .heroi__faixa::after { bottom: calc(3rem + (4rem - var(--t) * 3.44) / 2); }
 
 .heroi__grade { display: grid; gap: 2.5rem; }
 .heroi__texto { max-width: 46rem; }
@@ -761,7 +792,8 @@ p, li { text-wrap: pretty; }
 .heroi--inicio {
   min-height: calc(100svh - var(--altura-cabecalho));
   display: flex; flex-direction: column; justify-content: flex-end;
-  padding-block: 6rem 6rem;
+  /* embaixo: 3rem do cartão de números + 4rem de vão para a fileira do grafismo */
+  padding-block: 6rem 7rem;
 }
 
 @media (min-width: 600px) {
@@ -774,30 +806,18 @@ p, li { text-wrap: pretty; }
   .heroi { padding-block: 6rem 5rem; }
   .heroi--pagina { padding-block: 6.5rem 5.5rem; }
   .heroi--documento { padding-block: 5rem 4rem; }
-  .heroi--inicio { padding-block: 7rem 8.5rem; }
+  .heroi--inicio { padding-block: 7rem 9.5rem; }
   .heroi--inicio .heroi__apoio { display: block; }
 
   .heroi--imagem::before { background-position: center right; }
+  /* metade direita menos afogada: a foto aparece, o texto segue no azul */
   .heroi--imagem::after {
     background: linear-gradient(100deg,
-      var(--azul) 0%, var(--azul) 30%, rgba(0, 35, 59, 0.82) 56%, rgba(0, 35, 59, 0.5) 100%);
+      var(--azul) 0%, var(--azul) 34%, rgba(0, 35, 59, 0.74) 58%, rgba(0, 35, 59, 0.3) 100%);
   }
-
-  .heroi__faixa {
-    top: 0; bottom: 0; right: auto;
-    width: clamp(2.5rem, 5vw, 4.5rem);
-    height: auto;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.1rem;
-    padding-block: 2rem;
-  }
-  .heroi__faixa span { height: 10px; border-radius: 0 3px 3px 0; }
-  .heroi__faixa span:nth-child(1) { width: 100%; }
-  .heroi__faixa span:nth-child(2) { width: 45%; }
-  .heroi__faixa span:nth-child(3) { width: 75%; }
-  .heroi__faixa span:nth-child(4) { width: 30%; }
-  .heroi__faixa span:nth-child(5) { width: 60%; }
+  .heroi--imagem > .conteiner::before { content: none; }
+  .heroi--pagina.heroi--imagem { padding-top: 6.5rem; }
+  .heroi--inicio .heroi__faixa::after { bottom: calc(4.5rem + (5rem - var(--t) * 3.44) / 2); }
 
   .heroi__grade {
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
@@ -817,12 +837,9 @@ p, li { text-wrap: pretty; }
 
 /* entrada do herói: cada peça chega um pouco depois da anterior */
 @media (prefers-reduced-motion: no-preference) {
-  .heroi__faixa span { animation: crescer-faixa 1100ms var(--ease-saida) backwards; }
-  .heroi__faixa span:nth-child(1) { animation-delay: 80ms; }
-  .heroi__faixa span:nth-child(2) { animation-delay: 160ms; }
-  .heroi__faixa span:nth-child(3) { animation-delay: 240ms; }
-  .heroi__faixa span:nth-child(4) { animation-delay: 320ms; }
-  .heroi__faixa span:nth-child(5) { animation-delay: 400ms; }
+  /* as fileiras são "pintadas" a partir da borda de onde saem */
+  .heroi__faixa::before { animation: pintar-da-direita 900ms var(--ease-saida) 120ms backwards; }
+  .heroi__faixa::after { animation: pintar-da-esquerda 900ms var(--ease-saida) 420ms backwards; }
 
   .heroi .sobrancelha { animation: surgir 900ms var(--ease-saida) 60ms backwards; }
   .heroi .sobrancelha::before { animation: crescer-faixa 900ms var(--ease-saida) 200ms backwards; }
@@ -843,6 +860,8 @@ p, li { text-wrap: pretty; }
 @keyframes surgir-lado { from { opacity: 0; transform: translateX(36px); } }
 @keyframes subir-linha { from { transform: translateY(112%) rotate(2deg); } }
 @keyframes crescer-faixa { from { transform: scaleX(0); } }
+@keyframes pintar-da-direita { from { clip-path: inset(0 0 0 100%); } }
+@keyframes pintar-da-esquerda { from { clip-path: inset(0 100% 0 0); } }
 @keyframes ken-burns { from { scale: 1.16; } to { scale: 1; } }
 
 /* --------------------------------------------------------------- seções */
@@ -2889,7 +2908,7 @@ main:has(.chamada__contatos) + .rodape .rodape__bloco--contato { display: none; 
   a[href^="http"]::after { content: ' (' attr(href) ')'; font-size: 0.85em; word-break: break-all; }
   body { background: #fff; color: #000; }
   .heroi { background: #fff; color: #000; padding-block: 1rem; }
-  .heroi::before, .heroi::after, .heroi__faixa { display: none; }
+  .heroi::before, .heroi::after, .heroi__faixa, .heroi > .conteiner::before { display: none; }
   [data-revelar] { opacity: 1 !important; animation: none !important; }
 }
 
