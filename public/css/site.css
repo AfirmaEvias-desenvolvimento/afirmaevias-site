@@ -420,7 +420,11 @@ p, li { text-wrap: pretty; }
   height: var(--altura-cabecalho);
 }
 .marca { display: block; flex: none; }
-.marca img { width: 138px; height: auto; }
+/* "Logo sem assinatura" (Manual p. 2): no tamanho do cabeçalho a assinatura
+   da horizontal ficava com ~3 px, abaixo da redução máxima (350 px, p. 6).
+   Área de proteção = altura do "i" (~15 px aqui), livre nos dois lados. */
+.marca img { width: 156px; height: auto; }
+@media (min-width: 600px) { .marca img { width: 168px; } }
 
 /* barra de progresso de leitura, no espírito da sinalização horizontal */
 .cabecalho__progresso {
@@ -554,7 +558,7 @@ p, li { text-wrap: pretty; }
 }
 
 @media (min-width: 1100px) {
-  .marca img { width: 190px; }
+  .marca img { width: 180px; }
   .menu-botao { display: none; }
   .navegacao {
     position: static; height: auto;
@@ -602,7 +606,7 @@ p, li { text-wrap: pretty; }
   .navegacao__link, .navegacao__cta { white-space: nowrap; }
 }
 @media (min-width: 1100px) and (max-width: 1279px) {
-  .marca img { width: 150px; }
+  .marca img { width: 170px; }
   .navegacao { gap: 0.8rem; }
   .navegacao__link { font-size: 0.8rem; letter-spacing: 0; }
   .navegacao__cta { padding-inline: 0.9rem; margin-left: 0.25rem; }
@@ -2474,8 +2478,11 @@ body.cabecalho-escondido .indice { top: 0; }
   gap: 1.75rem;
   padding-block: 2.5rem 1.25rem;
 }
-.rodape__marca img { width: 200px; max-width: 100%; height: auto; }
-.rodape__lema { font-size: 1.05rem; line-height: 1.4; color: var(--off-white); margin: 1.25rem 0 0; }
+/* Logo principal vertical com assinatura, na redução máxima do manual
+   (220 px de desenho, p. 6; o arquivo tem ~2% de respiro). O lema fica fora
+   da área de proteção, a altura do "i" (~36 px nesse tamanho). */
+.rodape__marca img { width: 224px; max-width: 100%; height: auto; }
+.rodape__lema { font-size: 1.05rem; line-height: 1.4; color: var(--off-white); margin: 2.25rem 0 0; }
 .rodape__titulo {
   font-size: 0.72rem; font-weight: 600;
   letter-spacing: 0.2em; text-transform: uppercase; color: var(--verde-claro);
@@ -2545,7 +2552,6 @@ main:has(.chamada__contatos) + .rodape .rodape__bloco--contato { display: none; 
 }
 @media (min-width: 1100px) {
   .rodape__grade { grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr)); gap: 3rem; padding-block: 4.5rem 2.5rem; }
-  .rodape__marca img { width: 220px; }
   .rodape__base { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; }
 }
 
