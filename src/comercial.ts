@@ -9,6 +9,7 @@
 // aviso aceito) e nada de IP/navegador. Nenhum dado pessoal vai para log: só código, status HTTP e id da fila.
 import https from 'node:https';
 import { readFileSync } from 'node:fs';
+import { conferirIdentidade } from './pki.js';
 import { TLS_INTERNO } from './tls-pqc.js';
 
 export const LEAD_PATH = '/api/integracao/v1/comercial/leads';
@@ -104,8 +105,10 @@ export type ConfigComercial = { url: URL; ca: Buffer; cert: Buffer; key: Buffer 
 
 /**
  * Lê a configuração do ambiente. Devolve null quando a integração está desligada (sem COMERCIAL_API_URL) e também
- * quando está mal configurada (URL não-https, certificado ilegível): o site segue funcionando e o erro vai ao log
- * uma vez. Nunca lança, porque o site não pode cair por causa de uma integração opcional.
+ * quando está mal configurada (URL não-https, certificado ilegível, fora da validade, chave que não é a do certificado ou
+ * certificado que não foi emitido por nenhuma CA de COMERCIAL_MTLS_CA): o site segue funcionando e o erro vai ao log
+ * uma vez. Nunca lança, porque o site não pode cair por causa de uma integração opcional. A CA pode trazer mais de um
+ * certificado (troca de CA do C24: RSA antiga + ML-DSA-65 nova) e nada aqui fixa o algoritmo da chave (pki.ts).
  */
 export function lerConfigComercial(env: NodeJS.ProcessEnv = process.env, aviso: (m: string) => void = console.warn): ConfigComercial | null {
   const bruto = env.COMERCIAL_API_URL?.trim();
@@ -118,7 +121,9 @@ export function lerConfigComercial(env: NodeJS.ProcessEnv = process.env, aviso: 
       if (!caminho) throw new Error(`COMERCIAL_MTLS_${nome} ausente`);
       return readFileSync(caminho);
     };
-    return { url, ca: ler('CA'), cert: ler('CERT'), key: ler('KEY') };
+    const material = { ca: ler('CA'), cert: ler('CERT'), key: ler('KEY') };
+    conferirIdentidade(material, { ca: 'COMERCIAL_MTLS_CA', cert: 'COMERCIAL_MTLS_CERT', key: 'COMERCIAL_MTLS_KEY' });
+    return { url, ...material };
   } catch (falha) {
     aviso(`integração com o Comercial desligada: ${falha instanceof Error ? falha.message : 'configuração inválida'}`);
     return null;
@@ -140,7 +145,7 @@ export function transporteMtls(cfg: ConfigComercial, timeoutMs = 10_000): Transp
           ca: cfg.ca,
           cert: cfg.cert,
           key: cfg.key,
-          ...TLS_INTERNO, // mTLS interno: só TLS 1.3, troca de chaves híbrida pós-quântica primeiro (tls-pqc.ts)
+          ...TLS_INTERNO, // mTLS interno: só TLS 1.3 e só a troca de chaves híbrida X25519MLKEM768, sem reserva clássica (tls-pqc.ts)
           rejectUnauthorized: true,
           method: metodo,
           agent: false,

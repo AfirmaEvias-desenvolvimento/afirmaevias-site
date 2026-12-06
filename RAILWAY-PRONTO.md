@@ -150,6 +150,13 @@ node dist/migrate.js --runtime
 O `site` **pode subir antes da Fase 4**: sem os arquivos `COMERCIAL_MTLS_*`, a conexão 1 fica desligada (um aviso
 "integração com o Comercial desligada" no log) e os contatos ficam só no `/admin`. Depois da Fase 4, um restart a liga.
 
+**Troca da PKI para ML-DSA-65 (C24, 06/12/2026; `docs/CRIPTOGRAFIA-PQC.md`):** os nomes não mudam. `COMERCIAL_MTLS_CA_CONTEUDO`
+(e `INTEGRACAO_MTLS_CA_CONTEUDO`, se o feed estiver ligado) pode trazer **dois PEM** (CA RSA antiga + CA ML-DSA nova) durante
+a troca. Ao ler a configuração o site confere que `COMERCIAL_MTLS_CERT` foi emitido por **alguma** CA desse arquivo e que
+`COMERCIAL_MTLS_KEY` é a chave dele; se não, a conexão 1 desliga com o aviso "... não foi emitido por nenhuma CA de ..." (o site
+continua no ar e os leads ficam na fila). Por isso a CA antiga só sai depois que as folhas do `site` já são ML-DSA. O mTLS
+interno só negocia `X25519MLKEM768` em TLS 1.3: o Comercial e o AUTH precisam estar no Node 26 / OpenSSL 3.5.
+
 **Feed do RH (opcional; deixe DESLIGADO por ora).** O RH da Railway está configurado sem a fonte `institucional`
 (`RH_PRODUCER_CODES=controle,laboratorio`; o `RAILWAY-PRONTO.md` do `aevias-rh` deixa Site/institucional fora do registry).
 Sem `INTEGRACAO_PORT` nada sobe. Para ligar no futuro (decisão do dono), acrescente no `site`:

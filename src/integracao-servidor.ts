@@ -15,6 +15,7 @@ import type { Pool } from 'pg';
 import { CONTRACT_HASH, CONTRACT_VERSION, ErroFeed, resposta, valido } from './integracao-contrato.js';
 import { criarProdutor, publicarConfiguracao } from './integracao-produtor.js';
 import { transporteMtls, type Transporte } from './comercial.js';
+import { conferirIdentidade, conferirPar } from './pki.js';
 import { TLS_INTERNO } from './tls-pqc.js';
 
 export const APP_CODE = 'institucional';
@@ -127,19 +128,27 @@ export function lerConfigIntegracao(env: NodeJS.ProcessEnv = process.env, aviso:
     };
     const authUrl = new URL(env.INTEGRACAO_AUTH_URL ?? '');
     if (authUrl.protocol !== 'https:' || authUrl.username || authUrl.password) throw new Error('INTEGRACAO_AUTH_URL exige https sem credenciais');
+    // C24: a CA pode trazer mais de um certificado (RSA antiga + ML-DSA-65 nova) e nenhuma conferência fixa o algoritmo (pki.ts)
     const ca = arquivo('INTEGRACAO_MTLS_CA');
+    const servidor = { cert: arquivo('INTEGRACAO_TLS_CERT'), key: arquivo('INTEGRACAO_TLS_KEY') };
+    conferirPar(servidor.cert, servidor.key, { cert: 'INTEGRACAO_TLS_CERT', key: 'INTEGRACAO_TLS_KEY' });
+    const cliente = { cert: arquivo('INTEGRACAO_CLIENT_CERT', 'COMERCIAL_MTLS_CERT'), key: arquivo('INTEGRACAO_CLIENT_KEY', 'COMERCIAL_MTLS_KEY') };
+    conferirIdentidade({ ca, ...cliente }, {
+      ca: 'INTEGRACAO_MTLS_CA',
+      cert: env.INTEGRACAO_CLIENT_CERT ? 'INTEGRACAO_CLIENT_CERT' : 'COMERCIAL_MTLS_CERT',
+      key: env.INTEGRACAO_CLIENT_KEY ? 'INTEGRACAO_CLIENT_KEY' : 'COMERCIAL_MTLS_KEY'
+    });
     return {
       porta: n,
       host: env.INTEGRACAO_HOST?.trim() || '127.0.0.1',
       https: {
-        cert: arquivo('INTEGRACAO_TLS_CERT'),
-        key: arquivo('INTEGRACAO_TLS_KEY'),
+        ...servidor,
         ca,
         requestCert: true,
         rejectUnauthorized: true,
-        ...TLS_INTERNO // só TLS 1.3, troca de chaves híbrida pós-quântica primeiro (tls-pqc.ts)
+        ...TLS_INTERNO // mTLS interno: só TLS 1.3 e só a troca de chaves híbrida X25519MLKEM768, sem reserva clássica (tls-pqc.ts)
       },
-      auth: { url: authUrl, ca, cert: arquivo('INTEGRACAO_CLIENT_CERT', 'COMERCIAL_MTLS_CERT'), key: arquivo('INTEGRACAO_CLIENT_KEY', 'COMERCIAL_MTLS_KEY') },
+      auth: { url: authUrl, ca, ...cliente },
       chaveCursor: env.INTEGRACAO_CURSOR_KEY?.trim() || null
     };
   } catch (falha) {

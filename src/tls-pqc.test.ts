@@ -1,79 +1,83 @@
-// TLS pós-quântico (docs/CRIPTOGRAFIA-PQC.md): troca de chaves híbrida X25519MLKEM768 (FIPS 203 + draft-ietf-tls-ecdhe-mlkem)
-// e só TLS 1.3 no mTLS interno. Servidor e cliente vêm do código real: o listener do feed do RH montado por
-// lerConfigIntegracao + construirIntegracao, e o transporteMtls (conexão 1 → Comercial e chamadas ao AUTH).
-// CA privada gerada na hora com openssl; pula se o openssl não existir. Não precisa de Postgres.
+// TLS pós-quântico (docs/CRIPTOGRAFIA-PQC.md), C24 (06/12/2026): mTLS interno com certificados ML-DSA-65 (FIPS 204, RFC 9881)
+// e SÓ a troca de chaves híbrida X25519MLKEM768 (FIPS 203 + draft-ietf-tls-ecdhe-mlkem), sem reserva clássica e sem TLS 1.2.
+// Servidor e cliente vêm do código real: o listener do feed do RH montado por lerConfigIntegracao + construirIntegracao, e o
+// transporteMtls (conexão 1 → Comercial e chamadas ao AUTH). A conferência da configuração (lerConfigComercial /
+// lerConfigIntegracao) é provada com a CA em DOIS PEM (RSA antiga + ML-DSA nova) da fase F1 da troca.
+// Sem o executável openssl (o CI usa Ubuntu com OpenSSL 3.0): PKI nova pelo gerador do bundle do AUTH e RSA antiga por
+// pki-teste.ts. Os testes ML-DSA pulam enquanto o gerador não está vendorizado. Não precisa de Postgres.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import https from 'node:https';
 import tls from 'node:tls';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import type { AddressInfo } from 'node:net';
 import type { FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
-import { GRUPOS_TLS, TLS_INTERNO } from './tls-pqc.js';
+import { GRUPOS_TLS_INTERNO, TLS_INTERNO } from './tls-pqc.js';
 import { construirIntegracao, lerConfigIntegracao } from './integracao-servidor.js';
-import { transporteMtls } from './comercial.js';
-
-const temOpenssl = (() => {
-  try {
-    execFileSync('openssl', ['version'], { stdio: 'pipe' });
-    return true;
-  } catch {
-    return false;
-  }
-})();
+import { lerConfigComercial, transporteMtls } from './comercial.js';
+import { separarPem } from './pki.js';
+import { caClassica, folhaClassica, gerador, type Material } from './pki-teste.js';
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-pqc-'));
-const ssl = (args: string[]) => execFileSync('openssl', args, { cwd: dir, stdio: 'pipe' });
-const ler = (n: string) => fs.readFileSync(path.join(dir, n));
-const caminho = (n: string) => path.join(dir, n);
+const gravar = (nome: string, texto: string) => {
+  const f = path.join(dir, nome);
+  fs.writeFileSync(f, texto);
+  return f;
+};
 
-function emitir(nome: string, san: string) {
-  fs.writeFileSync(caminho(`${nome}.ext`), `subjectAltName=${san}\n`);
-  ssl(['req', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:P-256', '-nodes', '-keyout', `${nome}.key`, '-out', `${nome}.csr`, '-subj', `/CN=${nome}`]);
-  ssl(['x509', '-req', '-in', `${nome}.csr`, '-CA', 'ca.crt', '-CAkey', 'ca.key', '-CAcreateserial', '-out', `${nome}.crt`, '-days', '2', '-extfile', `${nome}.ext`]);
-}
-
-/** Servidor mTLS de teste (o "Comercial"/"AUTH") com opções TLS restritas; responde 201 com JSON. */
-async function servidorRestrito(opcoes: tls.TlsOptions) {
-  const srv = https.createServer({ key: ler('srv.key'), cert: ler('srv.crt'), ca: ler('ca.crt'), requestCert: true, rejectUnauthorized: true, ...opcoes }, (_req, res) => {
-    res.writeHead(201, { 'content-type': 'application/json' });
-    res.end(JSON.stringify({ ok: true }));
-  });
-  await new Promise<void>((r) => srv.listen(0, '127.0.0.1', r));
-  return { url: new URL(`https://localhost:${(srv.address() as AddressInfo).port}/`), fechar: () => new Promise<void>((r) => srv.close(() => r())) };
-}
-
+let m: Record<string, Material> = {};
+let caNova = '';
+let caDupla = '';
 let feed: FastifyInstance | undefined;
 let portaFeed = 0;
 const avisos: string[] = [];
 
-beforeAll(async () => {
-  if (!temOpenssl) return;
-  ssl(['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:P-256', '-nodes', '-keyout', 'ca.key', '-out', 'ca.crt', '-subj', '/CN=CA de teste', '-days', '2', '-addext', 'basicConstraints=critical,CA:TRUE']);
-  emitir('srv', 'DNS:localhost,IP:127.0.0.1');
-  emitir('coletor', 'URI:urn:aevias:service:rh-collector');
-  emitir('site', 'URI:urn:aevias:service:institucional-api');
-  // as opções https vêm do código real que lê o ambiente (as mesmas da produção)
-  const cfg = lerConfigIntegracao(
-    {
-      INTEGRACAO_PORT: '9557',
-      INTEGRACAO_TLS_CERT: caminho('srv.crt'),
-      INTEGRACAO_TLS_KEY: caminho('srv.key'),
-      INTEGRACAO_MTLS_CA: caminho('ca.crt'),
-      INTEGRACAO_AUTH_URL: 'https://auth.fixture.invalid',
-      INTEGRACAO_CLIENT_CERT: caminho('site.crt'),
-      INTEGRACAO_CLIENT_KEY: caminho('site.key')
-    },
-    (m) => avisos.push(m)
-  );
+/** Ambiente do feed do RH como na Railway (arquivos de /tmp/arq), com a CA dupla da fase F1. */
+const envFeed = (extra: Record<string, string> = {}) => ({
+  INTEGRACAO_PORT: '9557',
+  INTEGRACAO_TLS_CERT: gravar('srv.crt', m.srv.cert),
+  INTEGRACAO_TLS_KEY: gravar('srv.key', m.srv.key),
+  INTEGRACAO_MTLS_CA: gravar('ca-dupla.crt', caDupla),
+  INTEGRACAO_AUTH_URL: 'https://auth.fixture.invalid',
+  INTEGRACAO_CLIENT_CERT: gravar('site.crt', m.site.cert),
+  INTEGRACAO_CLIENT_KEY: gravar('site.key', m.site.key),
+  ...extra
+});
+
+async function subirFeed(env: Record<string, string>) {
+  const cfg = lerConfigIntegracao(env, (a) => avisos.push(a));
   if (!cfg) throw new Error(`configuração do feed recusada: ${avisos.join('; ')}`);
   // o handshake não toca no banco: o pool só seria usado por uma rota do feed
-  feed = construirIntegracao({} as Pool, { https: cfg.https, chaveCursor: 'c'.repeat(32) });
-  await feed.listen({ port: 0, host: '127.0.0.1' });
-  portaFeed = (feed.server.address() as AddressInfo).port;
+  const app = construirIntegracao({} as Pool, { https: cfg.https, chaveCursor: 'c'.repeat(32) });
+  await app.listen({ port: 0, host: '127.0.0.1' });
+  return { app, porta: (app.server.address() as AddressInfo).port };
+}
+
+beforeAll(async () => {
+  if (!gerador) return;
+  const nova = gerador.localCertificateAuthority({ days: 2, commonName: 'CA ML-DSA de teste' });
+  const antiga = caClassica('CA RSA de teste');
+  const intrusa = gerador.localCertificateAuthority({ days: 2, commonName: 'CA intrusa' });
+  m = {
+    nova,
+    antiga,
+    srv: gerador.issueCertificate(nova, { serviceId: 'institucional', server: true, days: 2 }),
+    srvRsa: folhaClassica(antiga, { serviceId: 'institucional', server: true }),
+    coletor: gerador.issueCertificate(nova, { serviceId: 'rh-collector', days: 2 }),
+    coletorRsa: folhaClassica(antiga, { serviceId: 'rh-collector' }),
+    coletorIntruso: gerador.issueCertificate(intrusa, { serviceId: 'rh-collector', days: 2 }),
+    site: gerador.issueCertificate(nova, { serviceId: 'institucional-api', days: 2 }),
+    siteRsa: folhaClassica(antiga, { serviceId: 'institucional-api' }),
+    siteMlDsaDaRsa: gerador.issueCertificate(antiga, { serviceId: 'institucional-api', days: 2 }), // folha nova assinada pela CA antiga
+    siteIntruso: gerador.issueCertificate(intrusa, { serviceId: 'institucional-api', days: 2 })
+  };
+  caNova = nova.cert;
+  caDupla = antiga.cert + nova.cert; // F1: a mesma variável _CA com as duas CAs
+  const f = await subirFeed(envFeed());
+  feed = f.app;
+  portaFeed = f.porta;
 }, 60_000);
 
 afterAll(async () => {
@@ -81,46 +85,176 @@ afterAll(async () => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-/** Handshake cru com o listener do feed (certificado do coletor do RH); devolve o grupo e a versão negociados. */
-const handshake = (extra: tls.ConnectionOptions) =>
-  new Promise<{ grupo?: string; versao: string | null }>((resolver, rejeitar) => {
-    const s = tls.connect({ host: '127.0.0.1', port: portaFeed, servername: 'localhost', ca: ler('ca.crt'), cert: ler('coletor.crt'), key: ler('coletor.key'), ...extra }, () => {
-      const r = { grupo: (s.getEphemeralKeyInfo() as { name?: string } | null)?.name, versao: s.getProtocol() };
-      s.end();
-      resolver(r);
+/** Handshake cru com um listener (cliente = folha pedida); devolve grupo, versão e o algoritmo da chave do servidor. */
+const handshake = (porta: number, cliente: Material, extra: tls.ConnectionOptions = {}, ca = caDupla) =>
+  new Promise<{ grupo?: string; versao: string | null; chaveServidor?: string }>((resolver, rejeitar) => {
+    const s = tls.connect({ host: '127.0.0.1', port: porta, servername: 'localhost', ca, cert: cliente.cert, key: cliente.key, ...TLS_INTERNO, ...extra }, () => {
+      const r = {
+        grupo: (s.getEphemeralKeyInfo() as { name?: string } | null)?.name,
+        versao: s.getProtocol(),
+        chaveServidor: s.getPeerX509Certificate()?.publicKey.asymmetricKeyType
+      };
+      // TLS 1.3: o servidor só recusa o certificado do cliente DEPOIS do handshake do cliente; espera um instante pelo alerta
+      const t = setTimeout(() => {
+        s.end();
+        resolver(r);
+      }, 150);
+      s.once('error', (e) => {
+        clearTimeout(t);
+        rejeitar(e);
+      });
     });
     s.once('error', rejeitar);
   });
 
-describe.skipIf(!temOpenssl)('TLS pós-quântico (híbrido ML-KEM) no mTLS interno', () => {
-  test('o helper põe o híbrido primeiro, com X25519/P-256 de reserva, e exige TLS 1.3', () => {
-    expect(GRUPOS_TLS.split(':')).toEqual(['X25519MLKEM768', 'X25519', 'P-256']);
-    expect(TLS_INTERNO).toEqual({ ecdhCurve: GRUPOS_TLS, minVersion: 'TLSv1.3' });
+/** GET /health/live no listener do feed, como faria o coletor do RH. */
+const saude = (porta: number, cliente: Material, ca = caDupla) =>
+  new Promise<number>((resolver, rejeitar) => {
+    const req = https.request(
+      { host: '127.0.0.1', port: porta, path: '/health/live', ca, cert: cliente.cert, key: cliente.key, ...TLS_INTERNO, rejectUnauthorized: true, agent: false },
+      (res) => {
+        res.resume();
+        resolver(res.statusCode!);
+      }
+    );
+    req.on('error', rejeitar);
+    req.end();
+  });
+
+/** Servidor mTLS de teste (o "Comercial"/"AUTH") com opções TLS restritas; responde 201 e guarda o certificado do cliente. */
+async function servidorRestrito(cert: Material, opcoes: tls.TlsOptions, ca = caDupla) {
+  const vistos: { san?: string; chave?: string }[] = [];
+  const srv = https.createServer({ key: cert.key, cert: cert.cert, ca, requestCert: true, rejectUnauthorized: true, ...opcoes }, (req, res) => {
+    const x = (req.socket as tls.TLSSocket).getPeerX509Certificate();
+    vistos.push({ san: x?.subjectAltName, chave: x?.publicKey.asymmetricKeyType });
+    res.writeHead(201, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ ok: true }));
+  });
+  await new Promise<void>((r) => srv.listen(0, '127.0.0.1', r));
+  return { url: new URL(`https://localhost:${(srv.address() as AddressInfo).port}/`), vistos, fechar: () => new Promise<void>((r) => srv.close(() => r())) };
+}
+
+const SO_HIBRIDO = { ecdhCurve: 'X25519MLKEM768', minVersion: 'TLSv1.3' } as const;
+const enviar = (url: URL, cliente: Material, ca = caDupla) => transporteMtls({ url, ca: Buffer.from(ca), cert: Buffer.from(cliente.cert), key: Buffer.from(cliente.key) }, 5000)('POST', '/x', { a: 1 });
+
+test('o helper deixa só o híbrido X25519MLKEM768 e exige TLS 1.3 no mTLS interno (sem reserva clássica desde o C24)', () => {
+  expect(GRUPOS_TLS_INTERNO).toBe('X25519MLKEM768');
+  expect(TLS_INTERNO).toEqual({ ecdhCurve: 'X25519MLKEM768', minVersion: 'TLSv1.3' });
+});
+
+describe.skipIf(!gerador)('C24: mTLS interno com ML-DSA-65 e só X25519MLKEM768', () => {
+  test('a configuração do feed com a CA dupla e folhas ML-DSA sobe sem aviso', () => {
+    expect(gerador!.KEY_ALGORITHM).toBe('ml-dsa-65');
+    expect(separarPem(caDupla)).toHaveLength(2);
     expect(avisos).toEqual([]);
   });
 
-  test('o listener do feed do RH negocia X25519MLKEM768 em TLS 1.3 com um cliente que usa o helper', async () => {
-    expect(await handshake({ ...TLS_INTERNO })).toEqual({ grupo: 'X25519MLKEM768', versao: 'TLSv1.3' });
+  test('(i) ponta a ponta ML-DSA-65: o listener do feed negocia X25519MLKEM768 em TLS 1.3 e responde ao coletor ML-DSA', async () => {
+    expect(await handshake(portaFeed, m.coletor)).toEqual({ grupo: 'X25519MLKEM768', versao: 'TLSv1.3', chaveServidor: 'ml-dsa-65' });
+    expect(await saude(portaFeed, m.coletor)).toBe(200);
   });
 
-  test('o listener do feed recusa cliente que só fala TLS 1.2', async () => {
-    await expect(handshake({ maxVersion: 'TLSv1.2' })).rejects.toBeTruthy();
-  });
-
-  test('o listener aceita par ainda clássico (só X25519) durante a troca: a reserva funciona', async () => {
-    expect(await handshake({ ecdhCurve: 'X25519' })).toEqual({ grupo: 'X25519', versao: 'TLSv1.3' });
-  });
-
-  test('o transporte mTLS (conexão 1 e AUTH) fecha com servidor só híbrido e recusa servidor só TLS 1.2 (vira null)', async () => {
-    const soHibrido = await servidorRestrito({ ecdhCurve: 'X25519MLKEM768', minVersion: 'TLSv1.3' });
-    const tls12 = await servidorRestrito({ maxVersion: 'TLSv1.2' });
+  test('(i) ponta a ponta ML-DSA-65: o transporte mTLS (conexão 1 e AUTH) apresenta institucional-api ML-DSA a servidor só híbrido', async () => {
+    const srv = await servidorRestrito(m.srv, SO_HIBRIDO);
     try {
-      const credenciais = { ca: ler('ca.crt'), cert: ler('site.crt'), key: ler('site.key') };
-      expect(await transporteMtls({ url: soHibrido.url, ...credenciais }, 5000)('POST', '/x', { a: 1 })).toEqual({ status: 201, corpo: { ok: true } });
-      expect(await transporteMtls({ url: tls12.url, ...credenciais }, 5000)('POST', '/x', { a: 1 })).toEqual({ status: null });
+      expect(await enviar(srv.url, m.site)).toEqual({ status: 201, corpo: { ok: true } });
+      expect(srv.vistos).toEqual([{ san: 'URI:urn:aevias:service:institucional-api', chave: 'ml-dsa-65' }]);
     } finally {
-      await soHibrido.fechar();
+      await srv.fechar();
+    }
+  });
+
+  test('(ii) cliente que só oferece X25519 (ou só P-256) é recusado no listener do feed', async () => {
+    await expect(handshake(portaFeed, m.coletor, { ecdhCurve: 'X25519' })).rejects.toBeTruthy();
+    await expect(handshake(portaFeed, m.coletor, { ecdhCurve: 'P-256' })).rejects.toBeTruthy();
+  });
+
+  test('(ii) o transporte mTLS recusa servidor que só aceita troca de chaves clássica (vira null, o lead fica na fila)', async () => {
+    const classico = await servidorRestrito(m.srv, { ecdhCurve: 'X25519:P-256' });
+    try {
+      expect(await enviar(classico.url, m.site)).toEqual({ status: null });
+      expect(classico.vistos).toEqual([]);
+    } finally {
+      await classico.fechar();
+    }
+  });
+
+  test('(iii) TLS 1.2 é recusado: cliente só TLS 1.2 no listener e servidor só TLS 1.2 para o transporte', async () => {
+    await expect(handshake(portaFeed, m.coletor, { minVersion: 'TLSv1.2', maxVersion: 'TLSv1.2', ecdhCurve: 'X25519MLKEM768:X25519:P-256' })).rejects.toBeTruthy();
+    const tls12 = await servidorRestrito(m.srv, { maxVersion: 'TLSv1.2' });
+    try {
+      expect(await enviar(tls12.url, m.site)).toEqual({ status: null });
+    } finally {
       await tls12.fechar();
+    }
+  });
+
+  test('(iv) configuração da conexão 1: CA com dois PEM aceita a folha de qualquer uma; folha de outra CA ou chave trocada desliga com aviso', () => {
+    const lidos: string[] = [];
+    const ler = (cert: Material, ca = caDupla, key = cert.key) =>
+      lerConfigComercial(
+        { COMERCIAL_API_URL: 'https://comercial:9555', COMERCIAL_MTLS_CA: gravar('c-ca.crt', ca), COMERCIAL_MTLS_CERT: gravar('c.crt', cert.cert), COMERCIAL_MTLS_KEY: gravar('c.key', key) },
+        (a) => lidos.push(a)
+      );
+    expect(ler(m.site)).not.toBeNull(); // F2/F3: folha ML-DSA
+    expect(ler(m.siteRsa)).not.toBeNull(); // F1: folha RSA ainda válida
+    expect(ler(m.siteMlDsaDaRsa)).not.toBeNull(); // folha ML-DSA assinada pela CA antiga
+    expect(lidos).toEqual([]);
+    expect(ler(m.siteRsa, caNova)).toBeNull(); // F3 sem trocar a folha
+    expect(ler(m.siteIntruso)).toBeNull();
+    expect(ler(m.site, caDupla, m.siteRsa.key)).toBeNull();
+    expect(lidos).toEqual([
+      'integração com o Comercial desligada: COMERCIAL_MTLS_CERT não foi emitido por nenhuma CA de COMERCIAL_MTLS_CA',
+      'integração com o Comercial desligada: COMERCIAL_MTLS_CERT não foi emitido por nenhuma CA de COMERCIAL_MTLS_CA',
+      'integração com o Comercial desligada: COMERCIAL_MTLS_KEY não é a chave de COMERCIAL_MTLS_CERT'
+    ]);
+  });
+
+  test('(iv) configuração do feed: CA dupla aceita a identidade RSA (via COMERCIAL_MTLS_*); par de servidor trocado ou identidade intrusa desligam', () => {
+    const lidos: string[] = [];
+    const ler = (extra: Record<string, string>) => lerConfigIntegracao(envFeed(extra), (a) => lidos.push(a));
+    const semCliente = { INTEGRACAO_CLIENT_CERT: '', INTEGRACAO_CLIENT_KEY: '' };
+    const rsa = { ...semCliente, COMERCIAL_MTLS_CERT: gravar('rsa.crt', m.siteRsa.cert), COMERCIAL_MTLS_KEY: gravar('rsa.key', m.siteRsa.key) };
+    expect(ler(rsa)).not.toBeNull();
+    expect(ler({ INTEGRACAO_TLS_CERT: gravar('srv-rsa.crt', m.srvRsa.cert), INTEGRACAO_TLS_KEY: gravar('srv-rsa.key', m.srvRsa.key) })).not.toBeNull();
+    expect(lidos).toEqual([]);
+    expect(ler({ INTEGRACAO_TLS_KEY: gravar('srv-rsa.key', m.srvRsa.key) })).toBeNull();
+    expect(ler({ ...semCliente, COMERCIAL_MTLS_CERT: gravar('intruso.crt', m.siteIntruso.cert), COMERCIAL_MTLS_KEY: gravar('intruso.key', m.siteIntruso.key) })).toBeNull();
+    expect(lidos).toEqual([
+      'feed do RH desligado: INTEGRACAO_TLS_KEY não é a chave de INTEGRACAO_TLS_CERT',
+      'feed do RH desligado: COMERCIAL_MTLS_CERT não foi emitido por nenhuma CA de INTEGRACAO_MTLS_CA'
+    ]);
+  });
+
+  test('(iv) handshake: o listener com a CA dupla aceita coletor RSA e coletor ML-DSA e recusa coletor de outra CA', async () => {
+    expect(await saude(portaFeed, m.coletorRsa)).toBe(200);
+    expect(await saude(portaFeed, m.coletor)).toBe(200);
+    await expect(saude(portaFeed, m.coletorIntruso)).rejects.toBeTruthy();
+  });
+
+  test('(iv) handshake: listener ainda com certificado RSA (F1) é aceito por quem confia na CA dupla; quem só confia na nova recusa', async () => {
+    const f = await subirFeed(envFeed({ INTEGRACAO_TLS_CERT: gravar('srv-rsa.crt', m.srvRsa.cert), INTEGRACAO_TLS_KEY: gravar('srv-rsa.key', m.srvRsa.key) }));
+    try {
+      expect(await handshake(f.porta, m.coletor)).toEqual({ grupo: 'X25519MLKEM768', versao: 'TLSv1.3', chaveServidor: 'rsa' });
+      expect(await saude(f.porta, m.coletor)).toBe(200);
+      await expect(saude(f.porta, m.coletor, caNova)).rejects.toBeTruthy();
+    } finally {
+      await f.app.close();
+    }
+  });
+
+  test('(iv) handshake: o transporte com a CA dupla fecha com servidor RSA e com servidor ML-DSA, com folha RSA ou ML-DSA', async () => {
+    const rsa = await servidorRestrito(m.srvRsa, SO_HIBRIDO);
+    const novo = await servidorRestrito(m.srv, SO_HIBRIDO);
+    try {
+      expect(await enviar(rsa.url, m.site)).toEqual({ status: 201, corpo: { ok: true } });
+      expect(await enviar(novo.url, m.siteRsa)).toEqual({ status: 201, corpo: { ok: true } });
+      expect(novo.vistos).toEqual([{ san: 'URI:urn:aevias:service:institucional-api', chave: 'rsa' }]);
+      expect(await enviar(novo.url, m.site, caNova)).toEqual({ status: 201, corpo: { ok: true } }); // F3
+      expect(await enviar(rsa.url, m.site, caNova)).toEqual({ status: null }); // servidor sem trocar a folha depois do F3
+    } finally {
+      await rsa.fechar();
+      await novo.fechar();
     }
   });
 });
