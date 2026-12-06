@@ -229,35 +229,8 @@ recurso('revelar', () => {
 // valor: um número intermediário na tela é um dado errado. O valor final
 // vem pronto no HTML.
 
-// --------------------------------------------------------------- paralaxe
-
-recurso('paralaxe', () => {
-  if (reduzirMovimento) return;
-
-  // foto do herói: desce mais devagar que a página
-  const herois = [...document.querySelectorAll('.heroi--imagem')];
-  // demais imagens: deslocamento proporcional à distância do centro da tela,
-  // só a partir do tablet, onde há espaço para o efeito ser percebido
-  const largo = window.matchMedia('(min-width: 900px)');
-  const elementos = [...document.querySelectorAll('[data-paralaxe]')];
-
-  aoRolar.push((y) => {
-    herois.forEach((heroi) => {
-      if (y > heroi.offsetTop + heroi.offsetHeight) return;
-      heroi.style.setProperty('--paralaxe', `${(y * 0.32).toFixed(1)}px`);
-    });
-
-    if (!largo.matches) return;
-    const meio = window.innerHeight / 2;
-    elementos.forEach((elemento) => {
-      const caixa = elemento.getBoundingClientRect();
-      if (caixa.bottom < -100 || caixa.top > window.innerHeight + 100) return;
-      const fator = Number(elemento.dataset.paralaxe) || 0.06;
-      const distancia = caixa.top + caixa.height / 2 - meio;
-      elemento.style.setProperty('--paralaxe', `${(distancia * -fator).toFixed(1)}px`);
-    });
-  });
-});
+// A foto do herói e as da galeria também não andam mais com a rolagem
+// (paralaxe): fora a linha do tempo, nada se move ao rolar.
 
 // --------------------------------------------------------- linha do tempo
 

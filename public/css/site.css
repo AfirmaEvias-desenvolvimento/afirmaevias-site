@@ -640,17 +640,16 @@ p, li { text-wrap: pretty; }
   mask-image: linear-gradient(105deg, transparent 30%, #000 85%);
 }
 
-/* Herói com foto de fundo. A foto ganha folga vertical (inset negativo)
-   para o paralaxe nunca mostrar borda, e o gradiente devolve azul sólido sob
-   o texto: o título nunca disputa contraste com a foto. No celular a foto
-   fica no topo e o texto assenta sobre o azul. */
+/* Herói com foto de fundo. A foto fica parada (sem paralaxe: nada se move
+   com a rolagem fora da linha do tempo), e o gradiente devolve azul sólido
+   sob o texto: o título nunca disputa contraste com a foto. No celular a
+   foto fica no topo e o texto assenta sobre o azul. */
 .heroi--imagem::before,
 .heroi--imagem::after { content: ''; position: absolute; }
 .heroi--imagem::before {
-  inset: -8% 0;
+  inset: 0;
   z-index: -2;
   background: var(--heroi-imagem) center top / cover no-repeat;
-  translate: 0 var(--paralaxe, 0px);
 }
 .heroi--imagem::after {
   inset: 0;
@@ -806,15 +805,15 @@ p, li { text-wrap: pretty; }
   .heroi__acoes, .heroi .conteiner > .botao { animation: surgir 1000ms var(--ease-saida) 580ms backwards; }
   .heroi__aparte { animation: surgir-lado 1100ms var(--ease-saida) 700ms backwards; }
 
-  /* a foto do herói entra com um zoom lento, como no slider do site antigo */
-  .heroi--imagem::before { animation: ken-burns 14s var(--ease-saida) backwards; }
+  /* a foto do herói assenta uma vez, de 1,05 para 1, junto com o título */
+  .heroi--imagem::before { animation: ken-burns 1100ms var(--ease-saida) backwards; }
 }
 
 @keyframes surgir { from { opacity: 0; transform: translateY(26px); } }
 @keyframes surgir-lado { from { opacity: 0; transform: translateX(36px); } }
 @keyframes subir-linha { from { transform: translateY(112%) rotate(2deg); } }
 @keyframes crescer-faixa { from { transform: scaleX(0); } }
-@keyframes ken-burns { from { scale: 1.16; } to { scale: 1; } }
+@keyframes ken-burns { from { scale: 1.05; } to { scale: 1; } }
 
 /* --------------------------------------------------------------- seções */
 
@@ -1353,12 +1352,12 @@ p, li { text-wrap: pretty; }
   background: var(--azul);
   box-shadow: var(--sombra-1);
 }
+/* a foto aparece inteira no recorte, sem zoom permanente nem paralaxe:
+   só no hover ela chega um pouco mais perto */
 .galeria__figura img {
   width: 100%; height: 100%;
   object-fit: cover;
-  scale: 1.14;
-  translate: 0 var(--paralaxe, 0px);
-  transition: transform 1200ms var(--ease-saida);
+  transition: transform 600ms var(--ease-saida);
 }
 .galeria__figura::after {
   content: '';
@@ -1378,7 +1377,7 @@ p, li { text-wrap: pretty; }
   color: var(--verde-claro);
 }
 @media (hover: hover) {
-  .galeria__item:hover img { transform: scale(1.06); }
+  .galeria__item:hover img { transform: scale(1.03); }
 }
 
 /* indicador de quanto do carrossel já foi visto */
