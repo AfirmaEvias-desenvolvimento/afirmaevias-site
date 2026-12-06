@@ -9,8 +9,14 @@
       <%= disponivel ? 'Ela pode ter sido encerrada ou preenchida. Veja as vagas abertas ou deixe seu cadastro no banco de talentos.' : carreiras.indisponivel %>
     </p>
     <div class="heroi__acoes heroi__acoes--compactas">
-      <a class="botao botao--claro" href="/trabalhe-conosco#vagas">Ver vagas abertas</a>
-      <a class="botao botao--fantasma" href="/trabalhe-conosco#banco-de-talentos">Banco de talentos</a>
+      <% if (disponivel) { %>
+        <a class="botao botao--claro" href="/trabalhe-conosco#vagas">Ver vagas abertas</a>
+        <a class="botao botao--fantasma" href="/trabalhe-conosco#banco-de-talentos">Banco de talentos</a>
+      <% } else { %>
+        <%# RH fora do ar: as seções de vagas e banco não existem; href vazio recarrega esta mesma página %>
+        <a class="botao botao--claro" href="">Tentar de novo</a>
+        <a class="botao botao--fantasma" href="/contato">Fale com a gente</a>
+      <% } %>
     </div>
   </div>
 </section>

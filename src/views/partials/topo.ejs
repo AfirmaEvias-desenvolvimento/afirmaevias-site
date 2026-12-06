@@ -70,7 +70,7 @@
       <% navegacao.forEach(function (item) { var atual = rotaAtual === item.href || rotaAtual.indexOf(item.href + '/') === 0; %>
         <a href="<%= item.href %>" class="navegacao__link <%= atual ? 'is-atual' : '' %>"<%- rotaAtual === item.href ? ' aria-current="page"' : '' %>><%= item.rotulo %></a>
       <% }); %>
-      <a class="botao botao--claro navegacao__cta" href="https://wa.me/<%= empresa.whatsapp %>" target="_blank" rel="noopener">Falar agora</a>
+      <a class="botao botao--claro navegacao__cta" href="https://wa.me/<%= empresa.whatsapp %>" target="_blank" rel="noopener">Falar no WhatsApp</a>
       <%# so aparece no menu do celular, onde o rodape fica longe %>
       <div class="navegacao__extra">
         <a href="tel:+554131238550"><svg class="icone" aria-hidden="true"><use href="#i-telefone"/></svg><%= empresa.telefoneFixo %></a>

@@ -1,13 +1,12 @@
 <section class="chamada" id="contato">
   <div class="conteiner chamada__grade">
     <div>
-      <p class="sobrancelha" data-revelar>Contato</p>
       <h2 class="titulo-display titulo-display--medio" data-revelar>Abrindo caminhos,<br>construindo o futuro.<br><em>Vamos juntos?</em></h2>
       <p class="chamada__texto" data-revelar>Conte o desafio da sua obra. Respondemos em até um dia útil.</p>
       <ul class="chamada__contatos">
-        <li data-revelar="esquerda"><a href="https://wa.me/<%= empresa.whatsapp %>" target="_blank" rel="noopener"><span class="contato__icone"><svg class="icone" aria-hidden="true"><use href="#i-conversa"/></svg></span><span class="contato__rotulo" aria-hidden="true">WhatsApp</span><span class="contato__valor"><%= empresa.telefoneCelular %> · WhatsApp</span></a></li>
-        <li data-revelar="esquerda"><a href="tel:+554131238550"><span class="contato__icone"><svg class="icone" aria-hidden="true"><use href="#i-telefone"/></svg></span><span class="contato__rotulo" aria-hidden="true">Ligar</span><span class="contato__valor"><%= empresa.telefoneFixo %></span></a></li>
-        <li data-revelar="esquerda"><a href="mailto:<%= empresa.email %>"><span class="contato__icone"><svg class="icone" aria-hidden="true"><use href="#i-email"/></svg></span><span class="contato__rotulo" aria-hidden="true">E-mail</span><span class="contato__valor"><%= empresa.email %></span></a></li>
+        <li data-revelar="esquerda"><a href="https://wa.me/<%= empresa.whatsapp %>" target="_blank" rel="noopener"><span class="contato__icone"><svg class="icone" aria-hidden="true"><use href="#i-conversa"/></svg></span><span class="contato__rotulo">WhatsApp</span> <span class="contato__valor"><%= empresa.telefoneCelular %> · WhatsApp</span></a></li>
+        <li data-revelar="esquerda"><a href="tel:+554131238550"><span class="contato__icone"><svg class="icone" aria-hidden="true"><use href="#i-telefone"/></svg></span><span class="contato__rotulo">Ligar</span> <span class="contato__valor"><%= empresa.telefoneFixo %></span></a></li>
+        <li data-revelar="esquerda"><a href="mailto:<%= empresa.email %>"><span class="contato__icone"><svg class="icone" aria-hidden="true"><use href="#i-email"/></svg></span><span class="contato__rotulo">E-mail</span> <span class="contato__valor"><%= empresa.email %></span></a></li>
       </ul>
     </div>
 
@@ -21,7 +20,7 @@
           <input type="text" name="nome" required maxlength="120" autocomplete="given-name">
         </label>
         <label class="campo">
-          <span class="campo__rotulo">Sobrenome</span>
+          <span class="campo__rotulo">Sobrenome <span class="campo__opcional">(opcional)</span></span>
           <input type="text" name="sobrenome" maxlength="120" autocomplete="family-name">
         </label>
       </div>
@@ -33,11 +32,11 @@
 
       <div class="campo-duplo">
         <label class="campo">
-          <span class="campo__rotulo">Telefone</span>
+          <span class="campo__rotulo">Telefone <span class="campo__opcional">(opcional)</span></span>
           <input type="tel" name="telefone" maxlength="40" autocomplete="tel">
         </label>
         <label class="campo">
-          <span class="campo__rotulo">Empresa ou órgão</span>
+          <span class="campo__rotulo">Empresa ou órgão <span class="campo__opcional">(opcional)</span></span>
           <input type="text" name="empresa" maxlength="160" autocomplete="organization">
         </label>
       </div>

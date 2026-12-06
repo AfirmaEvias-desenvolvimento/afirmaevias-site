@@ -3,7 +3,6 @@
 <section class="heroi heroi--pagina">
   <div class="heroi__faixa" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
   <div class="conteiner">
-    <p class="sobrancelha">Contato</p>
     <h1 class="titulo-display"><%- linhas('Vamos falar<br>sobre a sua obra.') %></h1>
     <p class="heroi__chamada">Curitiba e Marília, atendendo obras em todo o Brasil. Respondemos em até um dia útil.</p>
   </div>
@@ -12,7 +11,7 @@
 <section class="secao">
   <div class="conteiner chamada__grade">
     <div>
-      <p class="sobrancelha">Canais diretos</p>
+      <h2 class="sobrancelha">Canais diretos</h2>
       <ul class="chamada__contatos chamada__contatos--escuro">
         <li data-revelar="esquerda"><a href="https://wa.me/<%= empresa.whatsapp %>" target="_blank" rel="noopener"><span class="contato__icone"><svg class="icone" aria-hidden="true"><use href="#i-conversa"/></svg></span><%= empresa.telefoneCelular %> · WhatsApp</a></li>
         <li data-revelar="esquerda"><a href="tel:+554131238550"><span class="contato__icone"><svg class="icone" aria-hidden="true"><use href="#i-telefone"/></svg></span><%= empresa.telefoneFixo %></a></li>
@@ -21,11 +20,11 @@
 
       <div class="grade-enderecos grade-enderecos--compacta">
         <% empresa.enderecos.forEach(function (endereco) { %>
-          <a class="endereco endereco--link" data-revelar href="<%= endereco.mapsUrl %>" target="_blank" rel="noopener" aria-label="Abrir localização de <%= endereco.cidade %> no Google Maps">
+          <a class="endereco endereco--link" data-revelar href="<%= endereco.mapsUrl %>" target="_blank" rel="noopener">
             <span class="endereco__icone" aria-hidden="true"><svg class="icone"><use href="#i-local"/></svg></span>
             <div class="endereco__texto">
-              <h2 class="endereco__cidade"><%= endereco.cidade %><span>/<%= endereco.uf %></span></h2>
-              <p><%= endereco.linha1 %><br><%= endereco.linha2 %></p>
+              <h3 class="endereco__cidade"><%= endereco.cidade %><span>/<%= endereco.uf %></span></h3>
+              <p><%= endereco.linha1 %><br><%= endereco.linha2 %><span class="sr"> (abre no Google Maps)</span></p>
             </div>
           </a>
         <% }); %>
@@ -54,7 +53,7 @@
             <input type="text" name="nome" autocomplete="given-name" required maxlength="120" value="<%= valores.nome || '' %>">
           </label>
           <label class="campo">
-            <span class="campo__rotulo">Sobrenome</span>
+            <span class="campo__rotulo">Sobrenome <span class="campo__opcional">(opcional)</span></span>
             <input type="text" name="sobrenome" autocomplete="family-name" maxlength="120" value="<%= valores.sobrenome || '' %>">
           </label>
         </div>
@@ -65,24 +64,24 @@
             <input type="email" name="email" autocomplete="email" inputmode="email" required maxlength="200" value="<%= valores.email || '' %>">
           </label>
           <label class="campo">
-            <span class="campo__rotulo">Telefone</span>
+            <span class="campo__rotulo">Telefone <span class="campo__opcional">(opcional)</span></span>
             <input type="tel" name="telefone" autocomplete="tel" inputmode="tel" maxlength="40" value="<%= valores.telefone || '' %>">
           </label>
         </div>
 
         <div class="campo-duplo">
           <label class="campo">
-            <span class="campo__rotulo">Empresa ou órgão</span>
+            <span class="campo__rotulo">Empresa ou órgão <span class="campo__opcional">(opcional)</span></span>
             <input type="text" name="empresa" autocomplete="organization" maxlength="160" value="<%= valores.empresa || '' %>">
           </label>
           <label class="campo">
-            <span class="campo__rotulo">CNPJ (opcional)</span>
+            <span class="campo__rotulo">CNPJ <span class="campo__opcional">(opcional)</span></span>
             <input type="text" name="cnpj" inputmode="numeric" maxlength="24" value="<%= valores.cnpj || '' %>">
           </label>
         </div>
 
         <label class="campo">
-          <span class="campo__rotulo">Assunto</span>
+          <span class="campo__rotulo">Assunto <span class="campo__opcional">(opcional)</span></span>
           <input type="text" name="assunto" maxlength="160" value="<%= valores.assunto || '' %>">
         </label>
 

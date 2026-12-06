@@ -3,7 +3,6 @@
 <section class="heroi heroi--pagina">
   <div class="heroi__faixa" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
   <div class="conteiner">
-    <p class="sobrancelha"><%= acreditacao.eyebrow %></p>
     <h1 class="titulo-display"><%- linhas(acreditacao.titulo) %></h1>
     <p class="heroi__chamada"><%= acreditacao.chamada %></p>
   </div>
@@ -68,9 +67,11 @@
 
 <section class="secao secao--escura">
   <div class="conteiner">
-    <p class="sobrancelha sobrancelha--claro" data-revelar>Política da qualidade</p>
+    <h2 class="sobrancelha sobrancelha--claro" data-revelar>Política da qualidade</h2>
     <blockquote class="citacao" data-revelar><%= acreditacao.politicaQualidade %></blockquote>
-    <p class="alerta-nota" role="note"><%= acreditacao.politicaQualidadeNota %></p>
+    <%# a última frase da nota (texto aprovado, sem mudança) vira o link para o comunicado no fim da página %>
+    <% var nota = acreditacao.politicaQualidadeNota, veja = 'Veja o comunicado completo ao final desta página.', ondeVeja = nota.indexOf(veja); %>
+    <p class="alerta-nota" role="note"><% if (ondeVeja >= 0) { %><%= nota.slice(0, ondeVeja) %><a href="#comunicado-17025"><%= veja %></a><%= nota.slice(ondeVeja + veja.length) %><% } else { %><%= nota %><% } %></p>
     <p class="texto-claro texto-claro--menor">Os objetivos da qualidade são definidos a partir desta política e do planejamento estratégico da organização, e são monitorados pelas lideranças e pela gerência do laboratório.</p>
   </div>
 </section>
@@ -79,11 +80,11 @@
   <div class="conteiner">
     <div class="duas-colunas">
       <article class="bloco-link" data-revelar>
-        <p class="sobrancelha">Missão</p>
+        <h2 class="sobrancelha">Missão</h2>
         <p class="texto-grande"><%= acreditacao.missao %></p>
       </article>
       <article class="bloco-link" data-revelar>
-        <p class="sobrancelha">Visão</p>
+        <h2 class="sobrancelha">Visão</h2>
         <p class="texto-grande"><%= acreditacao.visao %></p>
       </article>
     </div>
@@ -108,7 +109,7 @@
 
 <section class="secao secao--clara">
   <div class="conteiner">
-    <div class="aviso" data-revelar>
+    <div class="aviso" id="comunicado-17025" data-revelar>
       <p class="aviso__etiqueta">Comunicado</p>
       <h2 class="titulo-bloco"><%= acreditacao.comunicado17025.titulo %></h2>
       <% acreditacao.comunicado17025.paragrafos.forEach(function (paragrafo) { %>

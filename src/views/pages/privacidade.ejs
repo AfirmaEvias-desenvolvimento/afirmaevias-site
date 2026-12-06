@@ -24,7 +24,7 @@
     <div class="documento__corpo">
       <% privacidade.secoes.forEach(function (secao, i) { %>
         <section class="documento__secao" id="s<%= i + 1 %>">
-          <h2 class="documento__titulo"><span class="documento__numero"><%= String(i + 1).padStart(2, '0') %></span><%= secao.titulo %></h2>
+          <h2 class="documento__titulo"><span class="documento__numero" aria-hidden="true"><%= String(i + 1).padStart(2, '0') %></span><%= secao.titulo %></h2>
           <% (secao.paragrafos || []).forEach(function (paragrafo) { %>
             <p><%= paragrafo %></p>
           <% }); %>
@@ -37,7 +37,7 @@
       <% }); %>
 
       <section class="documento__secao" id="cookies-detalhe">
-        <h2 class="documento__titulo"><span class="documento__numero"><%= String(privacidade.secoes.length + 1).padStart(2, '0') %></span>Cookies que usamos</h2>
+        <h2 class="documento__titulo"><span class="documento__numero" aria-hidden="true"><%= String(privacidade.secoes.length + 1).padStart(2, '0') %></span>Cookies que usamos</h2>
         <div class="tabela-envolvida">
           <table class="tabela">
             <thead><tr><th>Categoria</th><th>Para que serve</th><th>Precisa do seu aceite?</th></tr></thead>

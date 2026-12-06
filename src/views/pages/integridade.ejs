@@ -3,7 +3,6 @@
 <section class="heroi heroi--pagina">
   <div class="heroi__faixa" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
   <div class="conteiner">
-    <p class="sobrancelha"><%= integridade.eyebrow %></p>
     <h1 class="titulo-display"><%- linhas(integridade.titulo) %></h1>
     <p class="heroi__chamada"><%= integridade.chamada %></p>
   </div>
@@ -63,12 +62,12 @@
         <div class="identificacao" hidden>
           <div class="campo-duplo">
             <label class="campo">
-              <span class="campo__rotulo">Nome</span>
+              <span class="campo__rotulo">Nome <span class="campo__opcional">(opcional)</span></span>
               <input type="text" name="nome" autocomplete="given-name" maxlength="120" value="<%= valores.nome || '' %>">
             </label>
             <label class="campo">
               <span class="campo__rotulo">E-mail para retorno</span>
-              <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="200" value="<%= valores.email || '' %>">
+              <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="200" value="<%= valores.email || '' %>" data-obrigatorio-identificado>
             </label>
           </div>
         </div>

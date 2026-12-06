@@ -33,9 +33,9 @@
       <ul class="rodape__lista rodape__lista--enderecos">
         <% empresa.enderecos.forEach(function (endereco) { %>
           <li>
-            <a href="<%= endereco.mapsUrl %>" target="_blank" rel="noopener" aria-label="Abrir localização de <%= endereco.cidade %> no Google Maps">
+            <a href="<%= endereco.mapsUrl %>" target="_blank" rel="noopener">
               <span class="rodape__cidade"><%= endereco.cidade %>/<%= endereco.uf %></span>
-              <%= endereco.linha1 %><br><%= endereco.linha2 %>
+              <%= endereco.linha1 %><br><%= endereco.linha2 %><span class="sr"> (abre no Google Maps)</span>
             </a>
           </li>
         <% }); %>
@@ -69,8 +69,9 @@
 </div>
 
 <div class="cookies" id="cookies" hidden>
-  <div class="cookies__caixa" role="dialog" aria-modal="false" aria-labelledby="cookies-titulo">
-    <% var opcionais = cookiesCategorias.filter(function (c) { return !c.obrigatorio; }); %>
+  <% var opcionais = cookiesCategorias.filter(function (c) { return !c.obrigatorio; }); %>
+  <%# sem categoria opcional o banner é só um aviso com um botão: no celular texto e botão ficam lado a lado %>
+  <div class="cookies__caixa<%= opcionais.length === 0 ? ' cookies__caixa--simples' : '' %>" role="dialog" aria-modal="false" aria-labelledby="cookies-titulo">
     <% if (opcionais.length === 0) { %>
       <p class="cookies__texto" id="cookies-titulo">Usamos apenas o essencial para o site funcionar. Não medimos audiência nem fazemos publicidade. <a href="/politica-de-privacidade">Política de privacidade</a>.</p>
 

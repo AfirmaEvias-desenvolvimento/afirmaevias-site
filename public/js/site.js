@@ -41,6 +41,16 @@ recurso('menu', () => {
   const cabecalho = document.getElementById('cabecalho');
   if (!botao || !navegacao) return;
   const rotulo = botao.querySelector('.sr');
+  // Com o menu aberto, o resto da página fica inerte: o Tab e o leitor de
+  // tela não caem no conteúdo escondido atrás do painel. Só o cabeçalho
+  // (marca, links, tema e o próprio botão) continua ao alcance.
+  const fora = [
+    document.querySelector('.pular'),
+    document.getElementById('conteudo'),
+    document.querySelector('.rodape'),
+    document.querySelector('.flutuantes'),
+    document.getElementById('cookies')
+  ].filter(Boolean);
 
   const alternar = (abrir) => {
     botao.setAttribute('aria-expanded', String(abrir));
@@ -48,7 +58,11 @@ recurso('menu', () => {
     corpo.classList.toggle('menu-aberto', abrir);
     corpo.style.overflow = abrir ? 'hidden' : '';
     if (rotulo) rotulo.textContent = abrir ? 'Fechar menu' : 'Abrir menu';
-    if (abrir) cabecalho?.classList.remove('is-oculto');
+    fora.forEach((elemento) => { elemento.inert = abrir; });
+    if (abrir) {
+      cabecalho?.classList.remove('is-oculto');
+      navegacao.querySelector('a')?.focus({ preventScroll: true });
+    }
   };
 
   botao.addEventListener('click', () => alternar(botao.getAttribute('aria-expanded') !== 'true'));
@@ -171,6 +185,24 @@ recurso('cabecalho', () => {
   botaoTopo?.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: reduzirMovimento ? 'auto' : 'smooth' });
   });
+});
+
+// O botão flutuante do WhatsApp recolhe enquanto a chamada de contato, um
+// formulário ou o rodapé estão na tela: o mesmo canal já aparece ali e o
+// botão cobria campos e texto. Volta assim que esses blocos saem da tela.
+// Em /contato ele nem aparece (site.css).
+recurso('flutuante', () => {
+  const caixa = document.querySelector('.flutuantes');
+  if (!caixa || !temObservador) return;
+  const vistos = new Set();
+  const observador = new IntersectionObserver((entradas) => {
+    entradas.forEach((entrada) => {
+      if (entrada.isIntersecting) vistos.add(entrada.target);
+      else vistos.delete(entrada.target);
+    });
+    caixa.classList.toggle('is-recolhido', vistos.size > 0);
+  });
+  document.querySelectorAll('.chamada, .formulario, .rodape').forEach((bloco) => observador.observe(bloco));
 });
 
 // ------------------------------------------------ revelar ao entrar na tela
@@ -330,15 +362,44 @@ recurso('indices', () => {
     const secao = document.getElementById(id);
     if (secao) porId.set(secao, link);
   });
+  const primeira = porId.keys().next().value;
+  const comportamento = reduzirMovimento ? 'auto' : 'smooth';
+  let ativo = null;
 
+  // link null = nenhuma seção na tela (acima da primeira)
   const ativar = (link) => {
-    links.forEach((outro) => outro.classList.toggle('is-ativo', outro === link));
-    if (fita && fita.contains(link)) {
+    if (link === ativo) return;
+    ativo = link;
+    links.forEach((outro) => {
+      outro.classList.toggle('is-ativo', outro === link);
+      if (outro === link) outro.setAttribute('aria-current', 'true');
+      else outro.removeAttribute('aria-current');
+    });
+    if (!fita) return;
+    if (link && fita.contains(link)) {
       const deslocamento =
         link.getBoundingClientRect().left - fita.getBoundingClientRect().left - (fita.clientWidth - link.offsetWidth) / 2;
-      fita.scrollBy({ left: deslocamento, behavior: reduzirMovimento ? 'auto' : 'smooth' });
+      fita.scrollBy({ left: deslocamento, behavior: comportamento });
+    } else if (!link && fita.scrollLeft > 0) {
+      fita.scrollTo({ left: 0, behavior: comportamento });
     }
   };
+
+  // a fita só esmaece a borda direita quando ainda há pílula escondida lá
+  if (fita) {
+    const marcarMais = () => fita.classList.toggle('tem-mais', fita.scrollLeft + fita.clientWidth < fita.scrollWidth - 4);
+    fita.addEventListener('scroll', marcarMais, { passive: true });
+    window.addEventListener('resize', marcarMais, { passive: true });
+    marcarMais();
+  }
+
+  // Acima da primeira seção nada fica marcado. O observador abaixo só
+  // percebe seções que cruzam a faixa do meio da tela: num salto ao topo
+  // (tecla Home, toque na barra de status, menos movimento) nenhuma cruza,
+  // e a última área vista continuava ativa, com a fita rolada até o fim.
+  aoRolar.push(() => {
+    if (primeira && primeira.getBoundingClientRect().top > window.innerHeight * 0.45) ativar(null);
+  });
 
   const observador = new IntersectionObserver(
     (entradas) => {
@@ -547,9 +608,13 @@ recurso('relato-anonimo', () => {
   const opcoesAnonimo = document.querySelectorAll('input[name="anonimo"]');
   const blocoIdentificacao = document.querySelector('.identificacao');
   if (opcoesAnonimo.length === 0 || !blocoIdentificacao) return;
+  // quem se identifica precisa deixar o e-mail de retorno (o servidor cobra o
+  // mesmo); anônimo, o campo fica escondido e não pode travar o envio
+  const emailRetorno = blocoIdentificacao.querySelector('[data-obrigatorio-identificado]');
   const alternar = () => {
     const querSeIdentificar = document.querySelector('input[name="anonimo"]:checked')?.value === 'nao';
     blocoIdentificacao.hidden = !querSeIdentificar;
+    if (emailRetorno) emailRetorno.required = querSeIdentificar;
   };
   opcoesAnonimo.forEach((opcao) => opcao.addEventListener('change', alternar));
   alternar();
@@ -595,6 +660,40 @@ recurso('protocolo', () => {
       evento.preventDefault();
       const codigo = formulario.elements.codigo.value.trim();
       if (codigo) window.location.href = `/protocolo/${encodeURIComponent(codigo)}`;
+    });
+  });
+});
+
+// Envio duplo: os formulários que vão direto ao servidor (contato, relato,
+// portal do titular) travam o botão no primeiro envio. O evento submit só
+// dispara depois da validação nativa, então um envio com campo faltando não
+// trava nada. A candidatura (data-candidatura) tem controle próprio em
+// carreiras.js.
+recurso('enviar-uma-vez', () => {
+  document.querySelectorAll('form.formulario[method="post"]:not([data-candidatura])').forEach((formulario) => {
+    const botao = formulario.querySelector('button[type="submit"]');
+    if (!botao) return;
+    const rotulo = botao.textContent;
+    formulario.addEventListener('submit', (evento) => {
+      if (formulario.dataset.enviando) {
+        evento.preventDefault();
+        return;
+      }
+      formulario.dataset.enviando = '1';
+      formulario.setAttribute('aria-busy', 'true');
+      botao.textContent = 'Enviando…';
+      // desligado já neste quadro, o botão deixaria de valer como quem enviou
+      setTimeout(() => {
+        botao.disabled = true;
+      }, 0);
+    });
+    // de volta pelo botão Voltar (página guardada no cache): destrava
+    window.addEventListener('pageshow', (evento) => {
+      if (!evento.persisted) return;
+      delete formulario.dataset.enviando;
+      formulario.removeAttribute('aria-busy');
+      botao.disabled = false;
+      botao.textContent = rotulo;
     });
   });
 });

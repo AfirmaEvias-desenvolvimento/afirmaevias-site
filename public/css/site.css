@@ -708,28 +708,6 @@ p, li { text-wrap: pretty; }
 .heroi--inicio .heroi__acoes .botao--fantasma { border-color: transparent; min-height: 2.75rem; }
 .heroi .conteiner > .botao { margin-top: 0.75rem; }
 
-/* cartão de vidro com o número de destaque (só a partir do tablet: no
-   celular a faixa de indicadores logo abaixo já mostra o mesmo número) */
-.heroi__aparte { display: none; }
-.heroi__aparte-rotulo {
-  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
-  color: var(--verde-claro); margin: 0 0 0.75rem;
-}
-.heroi__aparte-numero {
-  font-weight: 500;
-  font-size: clamp(2.6rem, 2rem + 2.6vw, 4.25rem);
-  line-height: 1; margin: 0 0 0.65rem;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-  color: var(--off-white);
-  white-space: nowrap;
-}
-.heroi__aparte-unidade {
-  font-size: 0.3em; letter-spacing: 0.16em; text-transform: uppercase;
-  margin-left: 0.5rem; color: var(--verde-claro); font-weight: 600;
-}
-.heroi__aparte-texto { color: var(--claro-70); font-size: 0.92rem; margin: 0; }
-
 .heroi--erro .heroi__chamada { max-width: 42ch; }
 
 /* home: o herói ocupa a primeira tela inteira e a faixa de números
@@ -775,20 +753,6 @@ p, li { text-wrap: pretty; }
   .heroi__faixa span:nth-child(4) { width: 30%; }
   .heroi__faixa span:nth-child(5) { width: 60%; }
 
-  .heroi__grade {
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    align-items: end;
-    gap: clamp(2.5rem, 5vw, 5rem);
-  }
-  .heroi__aparte {
-    display: block;
-    padding: 1.75rem;
-    border-radius: var(--raio-grande);
-    background: var(--claro-08);
-    border: 1px solid var(--claro-18);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-  }
 }
 
 /* entrada do herói: cada peça chega um pouco depois da anterior */
@@ -809,7 +773,6 @@ p, li { text-wrap: pretty; }
   .heroi__chamada, .documento__meta { animation: surgir 1000ms var(--ease-saida) 420ms backwards; }
   .heroi__apoio { animation: surgir 1000ms var(--ease-saida) 500ms backwards; }
   .heroi__acoes, .heroi .conteiner > .botao { animation: surgir 1000ms var(--ease-saida) 580ms backwards; }
-  .heroi__aparte { animation: surgir-lado 1100ms var(--ease-saida) 700ms backwards; }
 
   /* a foto do herói entra com um zoom lento, como no slider do site antigo */
   .heroi--imagem::before { animation: ken-burns 14s var(--ease-saida) backwards; }
@@ -1533,7 +1496,8 @@ p, li { text-wrap: pretty; }
   padding: 1.75rem 1.5rem;
   border-radius: var(--raio-grande);
 }
-.bloco-link p { color: var(--texto-suave); }
+/* :not(.sobrancelha): sem ele esta regra vencia a cor da sobrancelha e "01 · Prevenção" saía cinza */
+.bloco-link p:not(.sobrancelha) { color: var(--texto-suave); }
 .bloco-link > :last-child { margin-bottom: 0; }
 .bloco-link .botao { margin-top: auto; }
 .bloco-link .botao:not(:first-child) { margin-top: 1rem; }
@@ -1765,7 +1729,10 @@ p, li { text-wrap: pretty; }
   transition: top 450ms var(--ease-saida);
 }
 body.cabecalho-escondido .indice { top: 0; }
-.indice__interno { display: flex; align-items: center; gap: 1.25rem; padding-block: 0.7rem; }
+/* âncora e foco do teclado param abaixo do cabeçalho mais a fita (64 px):
+   com só o cabeçalho na conta, o título da área caía inteiro embaixo dela */
+html:has(.indice) { scroll-padding-top: calc(var(--altura-cabecalho) + 5rem); }
+.indice__interno { display: flex; align-items: center; gap: 1.25rem; padding-block: 0.5rem; }
 .indice__rotulo {
   display: none;
   font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em;
@@ -1778,15 +1745,21 @@ body.cabecalho-escondido .indice { top: 0; }
   overflow-x: auto;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
+}
+/* esmaece a borda direita só enquanto há pílula escondida lá (tem-mais vem
+   do site.js); no fim da fita a última pílula aparece inteira */
+.indice__lista.tem-mais {
   -webkit-mask-image: linear-gradient(to right, #000 85%, transparent 100%);
   mask-image: linear-gradient(to right, #000 85%, transparent 100%);
 }
 .indice__lista::-webkit-scrollbar { display: none; }
 .indice__lista li { flex: none; scroll-snap-align: start; }
+/* rótulo curto (servico.curto) e 44 px de altura: alvo de toque inteiro */
 .indice__lista a {
-  display: inline-block;
-  padding: 0.45rem 0.95rem;
-  font-size: 0.8rem; font-weight: 500;
+  display: inline-flex; align-items: center;
+  min-height: 2.75rem;
+  padding: 0.45rem 1.05rem;
+  font-size: 0.875rem; font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
   color: var(--texto-forte);
@@ -1796,6 +1769,8 @@ body.cabecalho-escondido .indice { top: 0; }
   transition: background-color var(--transicao), color var(--transicao), border-color var(--transicao);
 }
 .indice__lista a:hover { border-color: var(--borda-forte); }
+/* a fita rola na horizontal e corta o que passa da borda: o contorno de foco vai para dentro da pílula */
+.indice__lista a:focus-visible { outline-offset: -4px; }
 .indice__lista a.is-ativo { background: var(--texto); color: var(--fundo); border-color: var(--texto); }
 @media (min-width: 900px) {
   .indice__rotulo { display: block; }
@@ -2247,13 +2222,19 @@ body.cabecalho-escondido .indice { top: 0; }
 .chamada .chamada__contatos a:hover { transform: translateY(-3px); }
 .contato__rotulo { display: none; }
 .chamada .contato__rotulo { display: block; }
-.chamada .contato__valor { display: none; }
+/* no celular o número sai só da vista: continua no nome do link para o
+   leitor de tela ("Ligar (41) 3123-8550"). Com display:none o atalho ficava
+   anunciado só como "link". */
+.chamada .contato__valor {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
 @media (min-width: 600px) {
   .chamada .chamada__contatos { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; max-width: 26rem; }
   .chamada .chamada__contatos a { flex-direction: row; justify-content: flex-start; gap: 0.9rem; padding: 0.7rem 1rem 0.7rem 0.7rem; font-size: 0.98rem; text-align: left; }
   .chamada .chamada__contatos a:hover { transform: translateX(4px); }
   .chamada .contato__rotulo { display: none; }
-  .chamada .contato__valor { display: inline; }
+  .chamada .contato__valor { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
 }
 
 .chamada__contatos--escuro a {
@@ -2263,6 +2244,16 @@ body.cabecalho-escondido .indice { top: 0; }
   box-shadow: var(--sombra-1);
 }
 .chamada__contatos--escuro a:hover { background: var(--superficie); border-color: var(--verde-claro); }
+
+/* Contorno dos campos: o preenchimento off-white sobre o cartão branco ficava
+   em 1,1:1 e o campo sumia. Este contorno fica acima de 3:1 contra o cartão
+   e contra o fundo da página nos dois temas (WCAG 1.4.11): azul a 50% dá
+   3,3:1 sobre o branco; off-white a 45% dá 3,9:1 sobre a superfície escura. */
+:root { --borda-campo: rgba(0, 35, 59, 0.5); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) { --borda-campo: rgba(242, 241, 239, 0.45); }
+}
+:root[data-tema='escuro'] { --borda-campo: rgba(242, 241, 239, 0.45); }
 
 /* Formulário: cartão branco em qualquer fundo. Campos em caixa com 16px de
    fonte — abaixo disso o Safari do iPhone dá zoom na página ao focar. */
@@ -2309,13 +2300,13 @@ body.cabecalho-escondido .indice { top: 0; }
   font-family: 'Poppins', sans-serif; font-size: 1rem; font-weight: 400; line-height: 1.5;
   color: var(--texto);
   background: var(--superficie-alt);
-  border: 1.5px solid transparent;
+  border: 1.5px solid var(--borda-campo);
   border-radius: 12px;
   padding: 0.78rem 1rem;
   transition: border-color var(--transicao), background-color var(--transicao), box-shadow var(--transicao);
 }
 .campo input::placeholder, .campo textarea::placeholder { color: var(--texto-fraco); }
-.campo input:hover, .campo select:hover, .campo textarea:hover { border-color: var(--borda); }
+.campo input:hover, .campo select:hover, .campo textarea:hover { border-color: var(--texto-suave); }
 .campo input:focus, .campo select:focus, .campo textarea:focus {
   outline: none;
   background: var(--campo-foco);
@@ -2335,7 +2326,7 @@ body.cabecalho-escondido .indice { top: 0; }
   cursor: pointer;
 }
 .campo select option { color: var(--texto); background: var(--superficie); }
-.formulario--linha .campo input { background: var(--superficie); border-color: var(--borda); }
+.formulario--linha .campo input { background: var(--superficie); border-color: var(--borda-campo); }
 
 .campo--arquivo input[type='file'] { padding: 0.6rem; font-size: 0.9rem; cursor: pointer; }
 .campo input[type='file']::file-selector-button {
@@ -2376,6 +2367,13 @@ body.cabecalho-escondido .indice { top: 0; }
 }
 .alerta p { margin: 0; }
 .alerta p + p { margin-top: 0.4rem; }
+/* saída quando algo não carregou (Trabalhe conosco com o RH fora do ar) */
+.alerta .alerta__acoes { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 0.25rem; }
+.alerta__acoes a {
+  display: inline-flex; align-items: center; min-height: 2.75rem;
+  font-weight: 600; color: var(--acento); text-underline-offset: 3px;
+}
+.alerta--claro .alerta__acoes a { color: var(--verde-claro); }
 
 /* retorno do arquivo escolhido no formulário de currículo */
 .campo__ajuda--ok { color: var(--acento); font-weight: 500; }
@@ -2452,6 +2450,8 @@ body.cabecalho-escondido .indice { top: 0; }
   background: rgba(191, 207, 153, 0.12);
   color: var(--claro-70); font-size: 0.85rem;
 }
+/* "Veja o comunicado completo ao final desta página" leva até o comunicado */
+.alerta-nota a { color: var(--verde-claro); text-underline-offset: 3px; }
 .nota-marcas { margin: 0; font-size: 0.8rem; line-height: 1.6; color: var(--texto-fraco); max-width: 80ch; }
 
 /* ---------------------------------------------------------------- rodapé */
@@ -2576,7 +2576,28 @@ main:has(.chamada__contatos) + .rodape .rodape__bloco--contato { display: none; 
 }
 .flutuante .icone { width: 1.4rem; height: 1.4rem; }
 .flutuante:hover { transform: translateY(-3px) scale(1.05); }
-.flutuante--whatsapp { background: var(--verde); }
+.flutuante--whatsapp {
+  background: var(--verde);
+  transition: transform 450ms var(--ease-saida), opacity var(--transicao), visibility var(--transicao), background-color var(--transicao);
+}
+/* /contato já abre com o WhatsApp entre os canais diretos */
+body[data-rota='/contato'] .flutuante--whatsapp { display: none; }
+/* recolhido (site.js) enquanto a chamada de contato, um formulário ou o
+   rodapé estão na tela: o mesmo canal já aparece ali e o botão cobria campos */
+.flutuantes.is-recolhido .flutuante--whatsapp {
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(12px) scale(0.9);
+}
+@media (max-width: 599px) {
+  /* banner de cookies aberto (cookies.js): o botão ficava sobre o CTA do
+     herói. Rolando para baixo, sai junto com o cabeçalho para não cobrir o
+     texto e volta quando a pessoa sobe a tela. */
+  body.cookies-aberto .flutuante--whatsapp,
+  body.cabecalho-escondido .flutuante--whatsapp {
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateY(calc(100% + 1.5rem));
+  }
+}
 .flutuante--whatsapp:hover { background: #46592f; }
 /* onda que pulsa em volta do botão de conversa */
 .flutuante--whatsapp::before {
@@ -2617,6 +2638,8 @@ main:has(.chamada__contatos) + .rodape .rodape__bloco--contato { display: none; 
   padding: 0.5rem;
 }
 .cookies[hidden] { display: none !important; }
+/* menu do celular aberto: o banner não fica por cima do painel (e está inerte, site.js) */
+body.menu-aberto .cookies { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   .cookies { animation: subir 520ms var(--ease-saida); }
 }
@@ -2641,11 +2664,12 @@ main:has(.chamada__contatos) + .rodape .rodape__bloco--contato { display: none; 
 .cookies__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; }
 .cookies__acoes[hidden] { display: none !important; }
 .cookies__acoes--principal { width: 100%; justify-content: space-between; }
-.cookies__acoes .botao { min-height: 2.4rem; font-size: 0.66rem; padding: 0.5rem 1rem; }
+.cookies__acoes .botao { min-height: 2.75rem; font-size: 0.8125rem; letter-spacing: 0.08em; padding: 0.5rem 1.1rem; }
 .cookies__acoes .botao::after { display: none; }
 .cookies__acoes .botao--fantasma { color: var(--claro-70); border-color: var(--claro-45); }
 
 .cookies__link {
+  min-height: 2.75rem;
   background: none; border: 0; padding: 0.35rem 0; cursor: pointer;
   color: var(--claro-70); font-family: 'Poppins', sans-serif; font-size: 0.76rem;
   text-decoration: underline; text-underline-offset: 3px;
@@ -2668,7 +2692,16 @@ main:has(.chamada__contatos) + .rodape .rodape__bloco--contato { display: none; 
   .cookies__caixa { padding: 0.9rem 1.25rem; gap: 0.6rem 1.25rem; }
   .cookies__texto { flex: 1 1 22rem; font-size: 0.85rem; }
   .cookies__acoes--principal { width: auto; }
-  .cookies__acoes .botao { font-size: 0.68rem; padding: 0.55rem 1.1rem; }
+  .cookies__acoes .botao { padding: 0.55rem 1.2rem; }
+}
+/* Celular, só o aviso e o "Entendi": texto e botão lado a lado, sem a linha
+   própria do botão; o banner fica mais baixo e o CTA principal do herói
+   aparece inteiro acima dele. O texto e as categorias não mudam (decisão
+   jurídica). */
+@media (max-width: 599px) {
+  .cookies__caixa--simples { flex-wrap: nowrap; gap: 0.85rem; }
+  .cookies__caixa--simples .cookies__texto { flex: 1 1 auto; }
+  .cookies__caixa--simples .cookies__acoes--principal { width: auto; flex: none; }
 }
 
 /* ------------------------------------------------- revelar ao rolar a tela */
@@ -2756,7 +2789,7 @@ main:has(.chamada__contatos) + .rodape .rodape__bloco--contato { display: none; 
 /* filtro: área e local; o botão só aparece sem JavaScript */
 .carreiras-filtro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin: 1.75rem 0 1rem; align-items: end; }
 @media (min-width: 600px) { .carreiras-filtro { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; } }
-.carreiras-filtro .campo select { background-color: var(--superficie); border-color: var(--borda); }
+.carreiras-filtro .campo select { background-color: var(--superficie); border-color: var(--borda-campo); }
 .carreiras-filtro.is-dinamico .carreiras-filtro__botao { display: none; }
 @media (min-width: 600px) { .carreiras-filtro.is-dinamico { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 44rem; } }
 .carreiras-contagem { margin: 0 0 1rem; font-size: 0.88rem; color: var(--texto-suave); }
@@ -2859,6 +2892,57 @@ main:has(.chamada__contatos) + .rodape .rodape__bloco--contato { display: none; 
 .vaga-resumo dl { margin: 0 0 1.25rem; display: grid; gap: 0.85rem; }
 .vaga-resumo dt { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--texto-suave); }
 .vaga-resumo dd { margin: 0.15rem 0 0; font-weight: 500; }
+
+/* -------------------------------------------- piso de legibilidade (06/12)
+   Texto funcional (botão, rótulo, etiqueta) não fica abaixo de 13 px: em
+   caixa alta e espaçado, 11-12 px era o texto mais difícil de ler do site.
+   Só tamanho e espaçamento; o desenho de cada peça segue na regra original. */
+.botao { font-size: 0.8125rem; letter-spacing: 0.08em; }
+.sobrancelha,
+.rodape__titulo,
+.galeria__rotulo,
+.aviso__etiqueta,
+.documento__indice-rotulo,
+.tabela th,
+.servico__numero,
+.grupo__titulo,
+.nota-marcas,
+.indice__rotulo,
+.painel-sucesso__etiqueta,
+.cartao-dpo__rotulo,
+.vaga-resumo dt { font-size: 0.8125rem; }
+/* rótulo de campo é instrução: sobe para 13 px e aperta o espaçamento */
+.campo__rotulo { font-size: 0.8125rem; letter-spacing: 0.06em; }
+
+/* ------------------------------------------------- alvos de toque (06/12)
+   Fora do texto corrido, link e botão têm ao menos 44 px de altura no toque.
+   O WCAG 2.5.8 pede 24; 44 é o que o dedo acerta com o celular numa mão. */
+/* a logo segue do tamanho dela; só a área de toque cresce */
+.marca { display: flex; align-items: center; min-height: 2.75rem; }
+.navegacao__extra a { min-height: 2.75rem; }
+.rodape__lista a { min-height: 2.75rem; }
+/* com 44 px por link a folga entre eles sai (os endereços, em bloco, ficam como estão) */
+.rodape__lista:not(.rodape__lista--enderecos) li { margin-bottom: 0; }
+.rodape__legal { row-gap: 0; }
+.cartao-dpo p:has(> a) { margin: 0; }
+.cartao-dpo a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.rodape__legal a, .rodape__link-botao { display: inline-flex; align-items: center; min-height: 2.75rem; }
+/* sumário dos documentos: no celular é uma lista no topo da página, um link
+   sobre o outro; no desktop vira coluna fixa e volta a ser compacto para
+   caber inteira na altura da tela */
+.documento__indice li { margin-bottom: 0; }
+.documento__indice a { display: block; padding-block: 0.75rem; }
+@media (min-width: 900px) {
+  .documento__indice a { padding-block: 0.25rem; }
+}
+/* rótulo de botão numa linha só: dentro dos cartões, no celular, o botão
+   ocupa a largura do cartão e deixa o traço de lado ("Ler o código na
+   íntegra (PDF)" quebrava em duas linhas). Se ainda quebrar, quebra por igual. */
+.botao { text-wrap: balance; }
+@media (max-width: 599px) {
+  .bloco-link .botao { align-self: stretch; padding-inline: 1.1rem; }
+  .bloco-link .botao::after { display: none; }
+}
 
 /* -------------------------------------------------------- menos movimento */
 

@@ -3,13 +3,15 @@
 <section class="heroi heroi--pagina">
   <div class="heroi__faixa" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
   <div class="conteiner">
-    <p class="sobrancelha"><%= carreiras.eyebrow %></p>
     <h1 class="titulo-display"><%- linhas(carreiras.titulo) %></h1>
     <p class="heroi__chamada"><%= carreiras.chamada %></p>
-    <div class="heroi__acoes heroi__acoes--compactas">
-      <% if (todasVagas.length > 0) { %><a class="botao botao--claro" href="#vagas">Ver vagas abertas</a><% } %>
-      <a class="botao botao--fantasma" href="#banco-de-talentos">Banco de talentos</a>
-    </div>
+    <%# os atalhos só aparecem quando as seções existem: com o RH fora do ar não há vagas nem banco de talentos %>
+    <% if (disponivel) { %>
+      <div class="heroi__acoes heroi__acoes--compactas">
+        <% if (todasVagas.length > 0) { %><a class="botao botao--claro" href="#vagas">Ver vagas abertas</a><% } %>
+        <a class="botao botao--fantasma" href="#banco-de-talentos">Banco de talentos</a>
+      </div>
+    <% } %>
   </div>
 </section>
 
@@ -35,7 +37,10 @@
 <% if (!disponivel) { %>
   <section class="secao">
     <div class="conteiner">
-      <div class="alerta" role="status"><p><%= carreiras.indisponivel %></p></div>
+      <div class="alerta" role="status">
+        <p><%= carreiras.indisponivel %></p>
+        <p class="alerta__acoes"><a href="/trabalhe-conosco">Tentar de novo</a><a href="/contato">Fale com a gente</a></p>
+      </div>
     </div>
   </section>
 <% } else if (todasVagas.length > 0) { %>
@@ -103,7 +108,10 @@
       <% if (podeCandidatar && areasBanco.length) { %>
         <%- include('../partials/form-candidatura', { tipo: 'banco', vaga: null }) %>
       <% } else { %>
-        <div class="alerta alerta--claro" role="status"><p><%= carreiras.indisponivel %></p></div>
+        <div class="alerta alerta--claro" role="status">
+          <p><%= carreiras.indisponivel %></p>
+          <p class="alerta__acoes"><a href="/trabalhe-conosco#banco-de-talentos">Tentar de novo</a><a href="/contato">Fale com a gente</a></p>
+        </div>
       <% } %>
     </div>
   </section>
