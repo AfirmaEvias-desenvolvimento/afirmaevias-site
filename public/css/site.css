@@ -67,8 +67,10 @@
   /* Tokens de tema. As seções escuras (herói, app, chamada, rodapé) são
      azuis nos dois temas; o que troca é tudo que fica sobre fundo claro. */
   color-scheme: light;
-  --fundo: #f0f2f5;
-  --fundo-alt: #e7ebee;
+  /* fundos da paleta (Manual p. 9): página em off-white, seções de vitrine em
+     branco e o bege numa faixa só por página (.secao--clara), nunca sob a logo */
+  --fundo: var(--off-white);
+  --fundo-alt: var(--bege);
   --fundo-branco: var(--branco);
   --superficie: var(--branco);
   --superficie-alt: var(--off-white);
@@ -430,7 +432,7 @@ p, li { text-wrap: pretty; }
 .cabecalho__progresso {
   position: absolute; left: 0; right: 0; bottom: 0;
   height: 2px;
-  background: linear-gradient(90deg, var(--verde), var(--verde-claro));
+  background: var(--verde-claro);
   transform-origin: left;
   transform: scaleX(0);
 }
@@ -498,9 +500,7 @@ p, li { text-wrap: pretty; }
   height: calc(100dvh - var(--altura-cabecalho));
   display: flex; flex-direction: column;
   padding: 1.25rem var(--gutter) calc(2rem + env(safe-area-inset-bottom));
-  background:
-    radial-gradient(90% 60% at 100% 100%, rgba(86, 110, 61, 0.35), transparent 60%),
-    var(--azul);
+  background: var(--azul);
   overflow-y: auto;
   overscroll-behavior: contain;
   visibility: hidden;
@@ -630,24 +630,12 @@ p, li { text-wrap: pretty; }
   isolation: isolate;
   overflow: hidden;
   color: var(--off-white);
-  background:
-    radial-gradient(120% 80% at 100% 0%, rgba(86, 110, 61, 0.42) 0%, transparent 55%),
-    radial-gradient(90% 70% at 0% 100%, rgba(191, 207, 153, 0.1) 0%, transparent 60%),
-    var(--azul);
+  /* azul chapado, como no manual: sem brilho nem textura de fundo */
+  background: var(--azul);
   padding-block: 4rem 3.5rem;
 }
 .heroi--pagina { padding-block: 4.25rem 3.75rem; }
 .heroi--documento { padding-block: 3.75rem 3rem; }
-
-/* malha de pontos nos heróis sem foto: dá textura sem sair da paleta */
-.heroi:not(.heroi--imagem)::before {
-  content: '';
-  position: absolute; inset: 0; z-index: -1;
-  background-image: radial-gradient(var(--claro-08) 1.2px, transparent 1.2px);
-  background-size: 22px 22px;
-  -webkit-mask-image: linear-gradient(105deg, transparent 30%, #000 85%);
-  mask-image: linear-gradient(105deg, transparent 30%, #000 85%);
-}
 
 /* Herói com foto de fundo. A foto ganha folga vertical (inset negativo)
    para o paralaxe nunca mostrar borda, e o gradiente devolve azul sólido sob
@@ -838,9 +826,7 @@ p, li { text-wrap: pretty; }
 .secao--clara { background: var(--fundo-alt); }
 .secao--branca { background: var(--fundo-branco); }
 .secao--escura {
-  background:
-    radial-gradient(70% 60% at 100% 0%, rgba(86, 110, 61, 0.28), transparent 60%),
-    var(--azul);
+  background: var(--azul);
   color: var(--off-white);
 }
 .secao--estreita { padding-block: 2rem; }
@@ -1599,9 +1585,7 @@ p, li { text-wrap: pretty; }
   isolation: isolate;
   aspect-ratio: 5 / 4;
   border-radius: var(--raio-grande);
-  background:
-    radial-gradient(58% 52% at 50% 40%, rgba(191, 207, 153, 0.3), transparent 72%),
-    linear-gradient(160deg, #0b3352 0%, var(--azul) 55%, #00182a 100%);
+  background: var(--azul);
   box-shadow: var(--sombra-2), inset 0 0 0 1px var(--claro-08);
 }
 .colagem__celular { position: absolute; }
@@ -1675,7 +1659,7 @@ p, li { text-wrap: pretty; }
 }
 .linha-tempo::before { background: var(--borda); }
 .linha-tempo::after {
-  background: linear-gradient(var(--verde-claro), var(--verde));
+  background: var(--acento);
   transform-origin: top;
   transform: scaleY(var(--progresso));
 }
@@ -2134,9 +2118,7 @@ body.cabecalho-escondido .indice { top: 0; }
   margin-top: 2.5rem;
   padding: 1.75rem 1.5rem;
   border-radius: var(--raio-grande);
-  background:
-    radial-gradient(80% 80% at 100% 0%, rgba(86, 110, 61, 0.4), transparent 60%),
-    var(--azul);
+  background: var(--azul);
   color: var(--off-white);
 }
 @media (min-width: 900px) { .documento__acao { padding: 2.5rem; } }
@@ -2196,9 +2178,7 @@ body.cabecalho-escondido .indice { top: 0; }
 .chamada {
   position: relative;
   overflow: hidden;
-  background:
-    radial-gradient(80% 70% at 0% 100%, rgba(86, 110, 61, 0.38), transparent 60%),
-    var(--azul);
+  background: var(--azul);
   color: var(--off-white);
   padding-block: var(--secao-espaco);
 }
