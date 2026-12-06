@@ -175,13 +175,22 @@ recurso('cabecalho', () => {
 
 // ------------------------------------------------ revelar ao entrar na tela
 
-// Blocos que entram juntos na tela (uma linha de cartões no desktop) chegam
-// em cascata; um bloco que entra sozinho chega sem espera.
+// Só a cabeça de cada seção chega ao rolar (sobrancelha, título e a frase
+// logo abaixo dele), e só do tablet deitado para cima: são exatamente os
+// seletores que o site.css esconde sob (min-width: 900px). Cartões, listas,
+// fotos e números ficam sempre à vista. No celular, com menos movimento ou
+// sem observador, a cabeça já nasce visível; se a janela crescer depois,
+// nada fica escondido esperando um observador que não foi criado.
+const CABECAS = [
+  ':is(.sobrancelha, .titulo-secao, .titulo-display)[data-revelar]',
+  ':is(.titulo-secao, .titulo-display)[data-revelar] + p[data-revelar]',
+].join(', ');
+
 recurso('revelar', () => {
-  const alvos = document.querySelectorAll('[data-revelar]');
+  const alvos = document.querySelectorAll(CABECAS);
   if (alvos.length === 0) return;
 
-  if (reduzirMovimento || !temObservador) {
+  if (reduzirMovimento || !temObservador || !window.matchMedia('(min-width: 900px)').matches) {
     alvos.forEach((alvo) => alvo.classList.add('is-visivel'));
     return;
   }
@@ -205,7 +214,7 @@ recurso('revelar', () => {
         .map((entrada) => entrada.target)
         .sort(emOrdem)
         .forEach((alvo, i) => {
-          alvo.style.setProperty('--atraso', `${Math.min(i, 6) * 90}ms`);
+          alvo.style.setProperty('--atraso', `${Math.min(i, 3) * 90}ms`);
           alvo.classList.add('is-visivel');
           observador.unobserve(alvo);
         });
@@ -216,46 +225,9 @@ recurso('revelar', () => {
   alvos.forEach((alvo) => observador.observe(alvo));
 });
 
-// ----------------------------------------------------- números que contam
-
-// O número final já vem no HTML (e numa cópia só para leitor de tela). Aqui
-// ele volta a zero e sobe até o valor quando aparece.
-recurso('contadores', () => {
-  const numeros = document.querySelectorAll('[data-contar]');
-  if (numeros.length === 0 || reduzirMovimento || !temObservador) return;
-
-  const formato = new Intl.NumberFormat('pt-BR');
-  const contar = (elemento) => {
-    const alvo = Number(elemento.dataset.contar);
-    if (!Number.isFinite(alvo)) return;
-    const duracao = 1800;
-    const inicio = performance.now();
-    const passo = (agora) => {
-      const t = Math.min(1, (agora - inicio) / duracao);
-      // sai rápido e freia no fim, como um odômetro chegando no número
-      const suave = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
-      elemento.textContent = formato.format(Math.round(alvo * suave));
-      if (t < 1) requestAnimationFrame(passo);
-    };
-    requestAnimationFrame(passo);
-  };
-
-  const observador = new IntersectionObserver(
-    (entradas) => {
-      entradas.forEach((entrada) => {
-        if (!entrada.isIntersecting) return;
-        observador.unobserve(entrada.target);
-        contar(entrada.target);
-      });
-    },
-    { rootMargin: '0px 0px -8% 0px' }
-  );
-
-  numeros.forEach((numero) => {
-    numero.textContent = '0';
-    observador.observe(numero);
-  });
-});
+// Números (indicadores e números do app) não contam mais de zero até o
+// valor: um número intermediário na tela é um dado errado. O valor final
+// vem pronto no HTML.
 
 // --------------------------------------------------------------- paralaxe
 

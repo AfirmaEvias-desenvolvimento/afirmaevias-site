@@ -2670,39 +2670,35 @@ main:has(.chamada__contatos) + .rodape .rodape__bloco--contato { display: none; 
 
 /* ------------------------------------------------- revelar ao rolar a tela */
 
-/* O site.js marca .is-visivel quando o bloco entra na tela e escreve
-   --atraso para escalonar os que chegam juntos. O esconder inicial só vale
-   com script ligado e sem preferência por menos movimento. A entrada usa
-   as propriedades translate/scale (e não transform) para não brigar com o
-   hover dos cartões, que anima transform. */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  [data-revelar]:not(.is-visivel) { opacity: 0; }
-  [data-revelar].is-visivel { animation: revelar 950ms var(--ease-saida) var(--atraso, 0ms) backwards; }
-  [data-revelar='esquerda'].is-visivel { animation-name: revelar-esquerda; }
-  [data-revelar='direita'].is-visivel { animation-name: revelar-direita; }
-  [data-revelar='zoom'].is-visivel { animation-name: revelar-zoom; }
-  [data-revelar='recorte'].is-visivel { animation-name: revelar-recorte; animation-duration: 1300ms; }
+/* Só a cabeça de cada seção chega ao rolar: a sobrancelha, o título e a
+   frase logo abaixo dele. Cartões, listas, fotos e números já estão no
+   lugar quando entram na tela, sem cascata. E só do tablet deitado para
+   cima: no celular quem rola rápido não pode ver buraco, então lá nada se
+   esconde. O site.js observa os mesmos seletores (CABECAS) e escreve
+   --atraso para a sobrancelha e o título chegarem um logo após o outro.
+   O esconder inicial só vale com script ligado e sem preferência por menos
+   movimento. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 900px) {
+  :is(.sobrancelha, .titulo-secao, .titulo-display)[data-revelar]:not(.is-visivel),
+  :is(.titulo-secao, .titulo-display)[data-revelar] + p[data-revelar]:not(.is-visivel) { opacity: 0; }
+  :is(.sobrancelha, .titulo-secao, .titulo-display)[data-revelar].is-visivel,
+  :is(.titulo-secao, .titulo-display)[data-revelar] + p[data-revelar].is-visivel {
+    animation: revelar 800ms var(--ease-saida) var(--atraso, 0ms) backwards;
+  }
 
-  /* detalhes que se desenham depois que o bloco chega */
+  /* detalhes que se desenham depois que a cabeça chega */
   .sobrancelha[data-revelar]::before { transform: scaleX(0); transition: transform 900ms var(--ease-saida) calc(var(--atraso, 0ms) + 250ms); }
   .sobrancelha[data-revelar].is-visivel::before { transform: none; }
-  [data-revelar] .titulo-secao em,
   .titulo-secao[data-revelar] em { background-size: 0% 0.16em; transition: background-size 1000ms var(--ease-saida) calc(var(--atraso, 0ms) + 450ms); }
-  [data-revelar].is-visivel .titulo-secao em,
   .titulo-secao[data-revelar].is-visivel em { background-size: 100% 0.16em; }
-  .indicador[data-revelar]::after { transform: scaleX(0); transition: transform 1400ms var(--ease-saida) calc(var(--atraso, 0ms) + 300ms); }
-  .indicador[data-revelar].is-visivel::after { transform: none; }
+}
+/* a linha do tempo de /afirma-evias nasce vazia e se preenche com a
+   rolagem em qualquer largura (o site.js escreve --progresso) */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .linha-tempo { --progresso: 0; }
 }
 
-@keyframes revelar { from { opacity: 0; translate: 0 32px; } }
-@keyframes revelar-esquerda { from { opacity: 0; translate: -48px 0; } }
-@keyframes revelar-direita { from { opacity: 0; translate: 48px 0; } }
-@keyframes revelar-zoom { from { opacity: 0; scale: 0.92; } }
-@keyframes revelar-recorte {
-  from { opacity: 0; clip-path: inset(10% 10% 10% 10% round var(--raio-grande)); scale: 1.04; }
-  to { opacity: 1; clip-path: inset(0 0 0 0 round 0); scale: 1; }
-}
+@keyframes revelar { from { opacity: 0; translate: 0 24px; } }
 
 /* ------------------------------------------------- transição entre páginas */
 
