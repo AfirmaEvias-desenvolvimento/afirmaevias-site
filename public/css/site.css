@@ -1782,21 +1782,19 @@ body.cabecalho-escondido .indice { top: 0; }
   .indice__rotulo { display: block; }
 }
 
-/* Cada área de atuação é um cartão branco sobre o off-white: separa os
-   oito serviços por forma, não por cor, e o branco ainda sobe o contraste
-   do verde de 4,76 para 5,67. */
-.servico { padding-block: 0.5rem; }
-.servico:first-of-type { padding-top: 2rem; }
-.servico:last-of-type { padding-bottom: 2rem; }
+/* Cada área de atuação. No celular não há moldura de cartão: as áreas se
+   separam por um fio e o texto ganha a largura toda do contêiner (cerca de
+   40 px a mais por linha). Do tablet deitado para cima cada área vira um
+   cartão branco de duas colunas, só com borda: separa os oito serviços por
+   forma, e o branco ainda sobe o contraste do verde de 4,76 para 5,67. */
 .servico__grade {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
-  padding: 1.6rem 1.25rem;
-  background: var(--superficie);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-grande);
-  box-shadow: var(--sombra-1);
+}
+@media (max-width: 899px) {
+  .servico__grade { padding-block: 2rem; border-top: 1px solid var(--borda); }
+  .indice + .servico .servico__grade { border-top: 0; padding-top: 1.75rem; }
 }
 .servico__numero {
   display: block;
@@ -1817,20 +1815,23 @@ body.cabecalho-escondido .indice { top: 0; }
    rolagem. Cada área mostra o resumo e recolhe o resto atrás de um botão.
    O recolher anima a linha da grade de 1fr para 0fr, e o site.js põe inert
    no conteúdo recolhido para ele sair do foco e do leitor de tela. */
+/* o botão é uma linha da própria área, com fio em cima, e não outra caixa */
 .servico__alternar {
   display: flex; align-items: center; justify-content: space-between;
   gap: 1rem;
   width: 100%;
   margin-top: 0.25rem;
-  padding: 0.85rem 1rem;
-  font: 600 0.8rem/1.2 'Poppins', sans-serif;
-  letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 0.95rem 0;
+  font: 600 0.95rem/1.3 'Poppins', sans-serif;
+  text-align: left;
   color: var(--acento);
-  background: var(--superficie-alt);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--borda);
+  border-radius: 0;
   cursor: pointer;
-  transition: background-color var(--transicao), border-color var(--transicao);
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 150ms var(--ease);
 }
 .servico__alternar[hidden] { display: none; }
 .servico__alternar:hover { border-color: var(--borda-forte); }
@@ -1863,15 +1864,23 @@ body.cabecalho-escondido .indice { top: 0; }
   letter-spacing: 0.16em; text-transform: uppercase; color: var(--acento);
   margin: 0;
 }
+/* no celular, sem o cartão branco em volta, a caixinha de cada grupo some
+   no fundo da página: os grupos ficam só com título e lista */
+@media (max-width: 899px) {
+  .servico__grupos { gap: 1.5rem; }
+  .grupo { background: none; border-radius: 0; padding: 0; }
+}
 
 @media (min-width: 900px) {
   .servico { padding-block: 0.75rem; }
-  .servico:first-of-type { padding-top: 3rem; }
-  .servico:last-of-type { padding-bottom: 3rem; }
+  .indice + .servico { padding-top: 3rem; }
   .servico__grade {
     grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
     gap: clamp(1.5rem, 4vw, 4rem);
     padding: clamp(2rem, 3vw, 2.75rem);
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-grande);
   }
   .servico__cabeca { position: sticky; top: calc(var(--altura-cabecalho) + 5rem); align-self: start; }
   .servico__grupos { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
