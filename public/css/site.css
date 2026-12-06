@@ -60,6 +60,23 @@
   --sombra-1: 0 1px 2px rgba(0, 35, 59, 0.05), 0 10px 30px -14px rgba(0, 35, 59, 0.22);
   --sombra-2: 0 2px 6px rgba(0, 35, 59, 0.06), 0 30px 60px -24px rgba(0, 35, 59, 0.4);
 
+  /* GRAFISMO (Manual p. 11 e Proteção de Tela oficial): retângulos de ponta
+     reta num módulo t, a espessura da barra. Barra curta 2,35t, longa 5,7t,
+     pingo 1t, fileiras a cada 2,44t. As posições das fileiras foram medidas
+     por pixel na PROTEÇÃO 01.jpeg; o grupo de baixo é o de cima girado 180°.
+     Como a logo do site fica no canto esquerdo (na Proteção ela fica à
+     direita), a composição vem espelhada: fileiras saindo pelo canto superior
+     direito e pelo inferior esquerdo, longe da logo. */
+  --t: 6px;
+  --g-fileiras-topo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34.46 3.44'%3E%3Cg transform='matrix(-1 0 0 1 34.46 0)'%3E%3Cg fill='%23BFCF99'%3E%3Crect x='0' y='0' width='2.35' height='1'/%3E%3Crect x='3.33' y='0' width='2.35' height='1'/%3E%3Crect x='6.33' y='0' width='2.35' height='1'/%3E%3Crect x='9.72' y='0' width='2.35' height='1'/%3E%3Crect x='14.39' y='0' width='5.7' height='1'/%3E%3Crect x='20.78' y='0' width='5.7' height='1'/%3E%3Crect x='28.78' y='0' width='2.35' height='1'/%3E%3Crect x='32.11' y='0' width='2.35' height='1'/%3E%3Crect x='0' y='2.44' width='5.7' height='1'/%3E%3Crect x='11.39' y='2.44' width='2.35' height='1'/%3E%3Crect x='14.39' y='2.44' width='2.35' height='1'/%3E%3Crect x='17.72' y='2.44' width='2.35' height='1'/%3E%3Crect x='22.44' y='2.44' width='5.7' height='1'/%3E%3C/g%3E%3Cg fill='%23FFFFFF'%3E%3Crect x='12.78' y='0' width='1' height='1'/%3E%3Crect x='27.11' y='0' width='1' height='1'/%3E%3Crect x='6.39' y='2.44' width='1' height='1'/%3E%3Crect x='20.78' y='2.44' width='1' height='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  --g-fileiras-base: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34.46 3.44'%3E%3Cg transform='matrix(1 0 0 -1 0 3.44)'%3E%3Cg fill='%23BFCF99'%3E%3Crect x='0' y='0' width='2.35' height='1'/%3E%3Crect x='3.33' y='0' width='2.35' height='1'/%3E%3Crect x='6.33' y='0' width='2.35' height='1'/%3E%3Crect x='9.72' y='0' width='2.35' height='1'/%3E%3Crect x='14.39' y='0' width='5.7' height='1'/%3E%3Crect x='20.78' y='0' width='5.7' height='1'/%3E%3Crect x='28.78' y='0' width='2.35' height='1'/%3E%3Crect x='32.11' y='0' width='2.35' height='1'/%3E%3Crect x='0' y='2.44' width='5.7' height='1'/%3E%3Crect x='11.39' y='2.44' width='2.35' height='1'/%3E%3Crect x='14.39' y='2.44' width='2.35' height='1'/%3E%3Crect x='17.72' y='2.44' width='2.35' height='1'/%3E%3Crect x='22.44' y='2.44' width='5.7' height='1'/%3E%3C/g%3E%3Cg fill='%23FFFFFF'%3E%3Crect x='12.78' y='0' width='1' height='1'/%3E%3Crect x='27.11' y='0' width='1' height='1'/%3E%3Crect x='6.39' y='2.44' width='1' height='1'/%3E%3Crect x='20.78' y='2.44' width='1' height='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  --g-faixa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 35.46 3.44'%3E%3Cg fill='%23BFCF99'%3E%3Crect x='0' y='0' width='2.35' height='1'/%3E%3Crect x='3.33' y='0' width='2.35' height='1'/%3E%3Crect x='6.33' y='0' width='2.35' height='1'/%3E%3Crect x='9.72' y='0' width='2.35' height='1'/%3E%3Crect x='14.39' y='0' width='5.7' height='1'/%3E%3Crect x='20.78' y='0' width='5.7' height='1'/%3E%3Crect x='28.78' y='0' width='2.35' height='1'/%3E%3Crect x='32.11' y='0' width='2.35' height='1'/%3E%3Crect x='0' y='2.44' width='5.7' height='1'/%3E%3Crect x='11.39' y='2.44' width='2.35' height='1'/%3E%3Crect x='14.39' y='2.44' width='2.35' height='1'/%3E%3Crect x='17.72' y='2.44' width='2.35' height='1'/%3E%3Crect x='22.44' y='2.44' width='5.7' height='1'/%3E%3C/g%3E%3Cg fill='%23FFFFFF'%3E%3Crect x='12.78' y='0' width='1' height='1'/%3E%3Crect x='27.11' y='0' width='1' height='1'/%3E%3Crect x='6.39' y='2.44' width='1' height='1'/%3E%3Crect x='20.78' y='2.44' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E");
+  /* marcador da sobrancelha (barra + pingo, o "i" deitado): sobre claro,
+     barra azul e pingo verde-claro (grafismo da p. 11); sobre azul, as
+     cores da Proteção de Tela (ver .heroi, .secao--escura...) */
+  --g-barra: var(--azul);
+  --g-pingo: var(--verde-claro);
+
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-saida: cubic-bezier(0.16, 1, 0.3, 1);
   --transicao: 280ms var(--ease);
@@ -67,8 +84,10 @@
   /* Tokens de tema. As seções escuras (herói, app, chamada, rodapé) são
      azuis nos dois temas; o que troca é tudo que fica sobre fundo claro. */
   color-scheme: light;
-  --fundo: #f0f2f5;
-  --fundo-alt: #e7ebee;
+  /* fundos da paleta (Manual p. 9): página em off-white, seções de vitrine em
+     branco e o bege numa faixa só por página (.secao--clara), nunca sob a logo */
+  --fundo: var(--off-white);
+  --fundo-alt: var(--bege);
   --fundo-branco: var(--branco);
   --superficie: var(--branco);
   --superficie-alt: var(--off-white);
@@ -82,11 +101,12 @@
   --texto-fraco: rgba(0, 35, 59, 0.68);
   --borda: var(--azul-12);
   --borda-forte: var(--azul-30);
+  /* divisor opaco (= azul a 12% sobre branco): o cartão de números sobe por
+     cima do herói e um divisor translúcido deixava ver o azul no vão */
+  --divisor: #e0e5e7;
   --acento: var(--verde);
   --marca-texto: var(--verde-claro);
-  --vidro: rgba(242, 241, 239, 0.92);
-  --luz: rgba(191, 207, 153, 0.3);
-  --cliente-fundo: var(--branco);
+  --vidro: rgba(242, 241, 239, 0.92);  --cliente-fundo: var(--branco);
   --botao-escuro: var(--azul);
   --botao-escuro-texto: var(--off-white);
   --botao-escuro-hover: #003356;
@@ -101,9 +121,11 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema='claro']) {
     color-scheme: dark;
-    --fundo: #0b1a28;
+    /* três tons que se distinguem (F18): página mais funda que o azul da
+       marca (heróis, app, chamada) e a seção "branca" um degrau acima dele */
+    --fundo: #071420;
     --fundo-alt: #16324b;
-    --fundo-branco: #001c30;
+    --fundo-branco: #132b40;
     --superficie: #12263a;
     --superficie-alt: rgba(242, 241, 239, 0.06);
     --superficie-bege: rgba(191, 207, 153, 0.14);
@@ -114,11 +136,12 @@
     --texto-fraco: rgba(242, 241, 239, 0.56);
     --borda: rgba(242, 241, 239, 0.12);
     --borda-forte: rgba(242, 241, 239, 0.32);
+    --divisor: #2d3e50;
+    --g-barra: var(--verde-claro);
+    --g-pingo: var(--off-white);
     --acento: var(--verde-claro);
     --marca-texto: var(--verde);
-    --vidro: rgba(0, 24, 41, 0.88);
-    --luz: rgba(191, 207, 153, 0.12);
-    --cliente-fundo: var(--off-white);
+    --vidro: rgba(0, 24, 41, 0.88);    --cliente-fundo: var(--off-white);
     --botao-escuro: var(--off-white);
     --botao-escuro-texto: var(--azul);
     --botao-escuro-hover: var(--branco);
@@ -131,9 +154,11 @@
 /* mesma lista do bloco acima, para quem escolheu o escuro no botão */
 :root[data-tema='escuro'] {
   color-scheme: dark;
-  --fundo: #0b1a28;
+  /* três tons que se distinguem (F18): página mais funda que o azul da
+     marca (heróis, app, chamada) e a seção "branca" um degrau acima dele */
+  --fundo: #071420;
   --fundo-alt: #16324b;
-  --fundo-branco: #001c30;
+  --fundo-branco: #132b40;
   --superficie: #12263a;
   --superficie-alt: rgba(242, 241, 239, 0.06);
   --superficie-bege: rgba(191, 207, 153, 0.14);
@@ -144,11 +169,12 @@
   --texto-fraco: rgba(242, 241, 239, 0.56);
   --borda: rgba(242, 241, 239, 0.12);
   --borda-forte: rgba(242, 241, 239, 0.32);
+  --divisor: #2d3e50;
+  --g-barra: var(--verde-claro);
+  --g-pingo: var(--off-white);
   --acento: var(--verde-claro);
   --marca-texto: var(--verde);
-  --vidro: rgba(0, 24, 41, 0.88);
-  --luz: rgba(191, 207, 153, 0.12);
-  --cliente-fundo: var(--off-white);
+  --vidro: rgba(0, 24, 41, 0.88);  --cliente-fundo: var(--off-white);
   --botao-escuro: var(--off-white);
   --botao-escuro-texto: var(--azul);
   --botao-escuro-hover: var(--branco);
@@ -159,7 +185,10 @@
 }
 
 @media (min-width: 600px) {
-  :root { --gutter: 2rem; --secao-espaco: 5.5rem; }
+  :root { --gutter: 2rem; --secao-espaco: 5.5rem; --t: 8px; }
+}
+@media (min-width: 900px) {
+  :root { --t: 10px; }
 }
 @media (min-width: 1100px) {
   :root { --gutter: 3rem; --altura-cabecalho: 5rem; --secao-espaco: 7.5rem; }
@@ -299,11 +328,14 @@ p, li { text-wrap: pretty; }
   align-items: center;
   gap: 0.75rem;
 }
+/* marcador: barra curta e pingo do grafismo, de ponta reta (o "i" deitado);
+   o módulo acompanha o corpo da sobrancelha */
 .sobrancelha::before {
+  --t-sob: 0.5em;
   content: '';
-  width: 2rem; height: 3px;
-  border-radius: 3px;
-  background: currentColor;
+  width: calc(var(--t-sob) * 4); height: var(--t-sob);
+  background: linear-gradient(90deg,
+    var(--g-barra) 0 calc(var(--t-sob) * 2.35), transparent 0 calc(var(--t-sob) * 3), var(--g-pingo) 0);
   flex: none;
   transform-origin: left;
 }
@@ -311,6 +343,11 @@ p, li { text-wrap: pretty; }
 .heroi .sobrancelha,
 .secao--escura .sobrancelha,
 .chamada .sobrancelha { color: var(--verde-claro); }
+/* sobre o azul, as cores da Proteção de Tela: barra verde-claro, pingo branco */
+.sobrancelha--claro, .heroi, .secao--escura, .chamada, .documento__acao {
+  --g-barra: var(--verde-claro);
+  --g-pingo: var(--branco);
+}
 
 .texto-apoio { color: var(--texto-suave); max-width: 58ch; }
 .texto-claro { color: var(--claro-70); max-width: 54ch; }
@@ -415,13 +452,17 @@ p, li { text-wrap: pretty; }
   height: var(--altura-cabecalho);
 }
 .marca { display: block; flex: none; }
-.marca img { width: 138px; height: auto; }
+/* "Logo sem assinatura" (Manual p. 2): no tamanho do cabeçalho a assinatura
+   da horizontal ficava com ~3 px, abaixo da redução máxima (350 px, p. 6).
+   Área de proteção = altura do "i" (~15 px aqui), livre nos dois lados. */
+.marca img { width: 156px; height: auto; }
+@media (min-width: 600px) { .marca img { width: 168px; } }
 
 /* barra de progresso de leitura, no espírito da sinalização horizontal */
 .cabecalho__progresso {
   position: absolute; left: 0; right: 0; bottom: 0;
   height: 2px;
-  background: linear-gradient(90deg, var(--verde), var(--verde-claro));
+  background: var(--verde-claro);
   transform-origin: left;
   transform: scaleX(0);
 }
@@ -489,9 +530,7 @@ p, li { text-wrap: pretty; }
   height: calc(100dvh - var(--altura-cabecalho));
   display: flex; flex-direction: column;
   padding: 1.25rem var(--gutter) calc(2rem + env(safe-area-inset-bottom));
-  background:
-    radial-gradient(90% 60% at 100% 100%, rgba(86, 110, 61, 0.35), transparent 60%),
-    var(--azul);
+  background: var(--azul);
   overflow-y: auto;
   overscroll-behavior: contain;
   visibility: hidden;
@@ -549,7 +588,7 @@ p, li { text-wrap: pretty; }
 }
 
 @media (min-width: 1100px) {
-  .marca img { width: 190px; }
+  .marca img { width: 180px; }
   .menu-botao { display: none; }
   .navegacao {
     position: static; height: auto;
@@ -597,7 +636,7 @@ p, li { text-wrap: pretty; }
   .navegacao__link, .navegacao__cta { white-space: nowrap; }
 }
 @media (min-width: 1100px) and (max-width: 1279px) {
-  .marca img { width: 150px; }
+  .marca img { width: 170px; }
   .navegacao { gap: 0.8rem; }
   .navegacao__link { font-size: 0.8rem; letter-spacing: 0; }
   .navegacao__cta { padding-inline: 0.9rem; margin-left: 0.25rem; }
@@ -621,24 +660,12 @@ p, li { text-wrap: pretty; }
   isolation: isolate;
   overflow: hidden;
   color: var(--off-white);
-  background:
-    radial-gradient(120% 80% at 100% 0%, rgba(86, 110, 61, 0.42) 0%, transparent 55%),
-    radial-gradient(90% 70% at 0% 100%, rgba(191, 207, 153, 0.1) 0%, transparent 60%),
-    var(--azul);
+  /* azul chapado, como no manual: sem brilho nem textura de fundo */
+  background: var(--azul);
   padding-block: 4rem 3.5rem;
 }
 .heroi--pagina { padding-block: 4.25rem 3.75rem; }
 .heroi--documento { padding-block: 3.75rem 3rem; }
-
-/* malha de pontos nos heróis sem foto: dá textura sem sair da paleta */
-.heroi:not(.heroi--imagem)::before {
-  content: '';
-  position: absolute; inset: 0; z-index: -1;
-  background-image: radial-gradient(var(--claro-08) 1.2px, transparent 1.2px);
-  background-size: 22px 22px;
-  -webkit-mask-image: linear-gradient(105deg, transparent 30%, #000 85%);
-  mask-image: linear-gradient(105deg, transparent 30%, #000 85%);
-}
 
 /* Herói com foto de fundo. A foto fica parada (sem paralaxe: nada se move
    com a rolagem fora da linha do tempo), e o gradiente devolve azul sólido
@@ -654,29 +681,60 @@ p, li { text-wrap: pretty; }
 .heroi--imagem::after {
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg,
-    rgba(0, 35, 59, 0.3) 0%, rgba(0, 35, 59, 0.55) 28%, rgba(0, 35, 59, 0.92) 60%, var(--azul) 80%);
+  background: linear-gradient(180deg, rgba(0, 35, 59, 0.12) 0%, rgba(0, 35, 59, 0.4) 100%);
 }
 
-/* GRAFISMO: a faixa de rodagem. Traços de larguras diferentes, derivados
-   do elemento que nasce da junção dos "i" da logo. No celular corre na
-   horizontal pelo topo; no desktop desce pela margem esquerda. */
+/* Celular: a foto da obra aparece no alto, sob um véu leve, e o texto assenta
+   em azul chapado. O azul nasce do próprio bloco de texto (não de um % da
+   altura da tela), então começa ~1rem acima da primeira linha em qualquer
+   celular, do 360x640 ao 390x844, e o contraste não depende da foto. Nos
+   heróis de página o respiro de cima cresce para abrir a faixa da foto.
+   A partir de 900 px a foto vai para a direita (degradê lateral). */
+.heroi--imagem > .conteiner { position: relative; }
+.heroi--imagem > .conteiner::before {
+  content: '';
+  position: absolute; z-index: -1;
+  inset: -5rem -50vw -14rem;
+  background: linear-gradient(180deg, rgba(0, 35, 59, 0) 0, var(--azul) 3.75rem);
+}
+.heroi--pagina.heroi--imagem { padding-top: clamp(9rem, 40vw, 12rem); }
+
+/* GRAFISMO: as duas fileiras da Proteção de Tela saem pelo canto superior
+   direito e pelo inferior esquerdo do herói, na horizontal (como no
+   timbrado, no cartão e no cordão do manual), cortadas pela borda como se
+   continuassem para fora. A de cima fica longe da logo; nos heróis com foto
+   ela sai, para o grafismo nunca ficar sobre a foto, e só a de baixo fica,
+   assentada no azul chapado. Sem z-index: pinta acima do véu (z -1) e abaixo
+   do texto, que nunca cruza. */
 .heroi__faixa {
-  position: absolute; top: 0; left: 0; right: 0;
-  height: 6px;
-  display: flex; gap: 6px;
+  position: absolute; inset: 0;
   pointer-events: none;
 }
-.heroi__faixa span {
-  display: block; height: 100%;
-  border-radius: 0 0 3px 3px;
-  transform-origin: left;
+/* os cinco traços arredondados antigos (os <span> ainda estão nos templates) */
+.heroi__faixa span { display: none; }
+.heroi__faixa::before,
+.heroi__faixa::after {
+  content: '';
+  position: absolute;
+  width: calc(var(--t) * 34.46);
+  height: calc(var(--t) * 3.44);
+  background: 0 0 / 100% 100% no-repeat;
 }
-.heroi__faixa span:nth-child(1) { width: 22%; background: var(--verde-claro); }
-.heroi__faixa span:nth-child(2) { width: 10%; background: var(--verde); }
-.heroi__faixa span:nth-child(3) { width: 30%; background: var(--bege); opacity: 0.85; }
-.heroi__faixa span:nth-child(4) { width: 8%; background: var(--verde-claro); }
-.heroi__faixa span:nth-child(5) { width: 18%; background: var(--verde); }
+/* a de cima desce 2,5t: colada na borda, parecia pendurada no cabeçalho */
+.heroi__faixa::before {
+  top: calc(var(--t) * 2.5);
+  right: calc(var(--t) * -3);
+  background-image: var(--g-fileiras-topo);
+}
+.heroi__faixa::after {
+  bottom: calc(var(--t) * 0.22);
+  left: calc(var(--t) * -3);
+  background-image: var(--g-fileiras-base);
+}
+.heroi--imagem .heroi__faixa::before { display: none; }
+/* home: a fileira de baixo fica no vão entre as ações e o cartão de números,
+   que sobe 3rem (4,5rem a partir de 900 px) por cima do herói */
+.heroi--inicio .heroi__faixa::after { bottom: calc(3rem + (4rem - var(--t) * 3.44) / 2); }
 
 .heroi__grade { display: grid; gap: 2.5rem; }
 .heroi__texto { max-width: 46rem; }
@@ -709,7 +767,8 @@ p, li { text-wrap: pretty; }
 .heroi--inicio {
   min-height: calc(100svh - var(--altura-cabecalho));
   display: flex; flex-direction: column; justify-content: flex-end;
-  padding-block: 6rem 6rem;
+  /* embaixo: 3rem do cartão de números + 4rem de vão para a fileira do grafismo */
+  padding-block: 6rem 7rem;
 }
 
 @media (min-width: 600px) {
@@ -722,41 +781,26 @@ p, li { text-wrap: pretty; }
   .heroi { padding-block: 6rem 5rem; }
   .heroi--pagina { padding-block: 6.5rem 5.5rem; }
   .heroi--documento { padding-block: 5rem 4rem; }
-  .heroi--inicio { padding-block: 7rem 8.5rem; }
+  .heroi--inicio { padding-block: 7rem 9.5rem; }
   .heroi--inicio .heroi__apoio { display: block; }
 
   .heroi--imagem::before { background-position: center right; }
+  /* metade direita menos afogada: a foto aparece, o texto segue no azul */
   .heroi--imagem::after {
     background: linear-gradient(100deg,
-      var(--azul) 0%, var(--azul) 30%, rgba(0, 35, 59, 0.82) 56%, rgba(0, 35, 59, 0.5) 100%);
+      var(--azul) 0%, var(--azul) 34%, rgba(0, 35, 59, 0.74) 58%, rgba(0, 35, 59, 0.3) 100%);
   }
-
-  .heroi__faixa {
-    top: 0; bottom: 0; right: auto;
-    width: clamp(2.5rem, 5vw, 4.5rem);
-    height: auto;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.1rem;
-    padding-block: 2rem;
-  }
-  .heroi__faixa span { height: 10px; border-radius: 0 3px 3px 0; }
-  .heroi__faixa span:nth-child(1) { width: 100%; }
-  .heroi__faixa span:nth-child(2) { width: 45%; }
-  .heroi__faixa span:nth-child(3) { width: 75%; }
-  .heroi__faixa span:nth-child(4) { width: 30%; }
-  .heroi__faixa span:nth-child(5) { width: 60%; }
+  .heroi--imagem > .conteiner::before { content: none; }
+  .heroi--pagina.heroi--imagem { padding-top: 6.5rem; }
+  .heroi--inicio .heroi__faixa::after { bottom: calc(4.5rem + (5rem - var(--t) * 3.44) / 2); }
 
 }
 
 /* entrada do herói: cada peça chega um pouco depois da anterior */
 @media (prefers-reduced-motion: no-preference) {
-  .heroi__faixa span { animation: crescer-faixa 1100ms var(--ease-saida) backwards; }
-  .heroi__faixa span:nth-child(1) { animation-delay: 80ms; }
-  .heroi__faixa span:nth-child(2) { animation-delay: 160ms; }
-  .heroi__faixa span:nth-child(3) { animation-delay: 240ms; }
-  .heroi__faixa span:nth-child(4) { animation-delay: 320ms; }
-  .heroi__faixa span:nth-child(5) { animation-delay: 400ms; }
+  /* as fileiras são "pintadas" a partir da borda de onde saem */
+  .heroi__faixa::before { animation: pintar-da-direita 900ms var(--ease-saida) 120ms backwards; }
+  .heroi__faixa::after { animation: pintar-da-esquerda 900ms var(--ease-saida) 420ms backwards; }
 
   .heroi .sobrancelha { animation: surgir 900ms var(--ease-saida) 60ms backwards; }
   .heroi .sobrancelha::before { animation: crescer-faixa 900ms var(--ease-saida) 200ms backwards; }
@@ -773,9 +817,10 @@ p, li { text-wrap: pretty; }
 }
 
 @keyframes surgir { from { opacity: 0; transform: translateY(26px); } }
-@keyframes surgir-lado { from { opacity: 0; transform: translateX(36px); } }
 @keyframes subir-linha { from { transform: translateY(112%) rotate(2deg); } }
 @keyframes crescer-faixa { from { transform: scaleX(0); } }
+@keyframes pintar-da-direita { from { clip-path: inset(0 0 0 100%); } }
+@keyframes pintar-da-esquerda { from { clip-path: inset(0 100% 0 0); } }
 @keyframes ken-burns { from { scale: 1.05; } to { scale: 1; } }
 
 /* --------------------------------------------------------------- seções */
@@ -791,11 +836,15 @@ p, li { text-wrap: pretty; }
 .secao--clara { background: var(--fundo-alt); }
 .secao--branca { background: var(--fundo-branco); }
 .secao--escura {
-  background:
-    radial-gradient(70% 60% at 100% 0%, rgba(86, 110, 61, 0.28), transparent 60%),
-    var(--azul);
+  background: var(--azul);
   color: var(--off-white);
 }
+/* tema escuro: a faixa azul ganha um fio em cima e embaixo para não se
+   fundir com a página, que lá também é azul (mais funda) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) .secao--escura { border-block: 1px solid var(--claro-08); }
+}
+:root[data-tema='escuro'] .secao--escura { border-block: 1px solid var(--claro-08); }
 .secao--estreita { padding-block: 2rem; }
 
 .cabeca-secao { margin-bottom: 2rem; max-width: 70ch; }
@@ -822,24 +871,31 @@ p, li { text-wrap: pretty; }
 
 .indicador {
   position: relative;
+  /* o número é dimensionado pela largura da própria célula (cqi), para
+     "+100.000 km" e "+700 contratos" caberem numa linha de 320 a 1440 px:
+     "+100.000" mede 3,85em e "contratos" 4,96em da unidade */
+  container-type: inline-size;
   background: var(--superficie);
   padding: 1.5rem 1.1rem 1.6rem;
 }
 .secao--escura .indicador { background: var(--azul); }
+/* numerais em Poppins 300 e espaçamento apertado (ar de instrumento de
+   medida); a unidade é símbolo do SI, "km" minúsculo, ao lado do número */
 .indicador__valor {
-  font-weight: 500;
-  font-size: clamp(1.6rem, 1.1rem + 2.3vw, 3rem);
+  font-weight: 300;
+  font-size: clamp(1.3rem, 0.9rem + 1.9vw, 2.6rem);
+  font-size: clamp(1.15rem, (100cqi - 1.75rem) / 3.95, 3.4rem);
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.6rem;
 }
 .indicador__unidade {
-  display: block;
-  margin-top: 0.45rem;
-  font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase;
-  color: var(--acento); font-weight: 600;
+  display: inline;
+  margin-left: 0.3rem;
+  font-size: max(0.75rem, 0.3em); letter-spacing: 0.01em;
+  color: var(--acento); font-weight: 500;
 }
 .secao--escura .indicador__unidade { color: var(--verde-claro); }
 .indicador__rotulo { margin: 0; font-size: 0.88rem; line-height: 1.45; color: var(--texto-suave); }
@@ -849,9 +905,14 @@ p, li { text-wrap: pretty; }
   content: '';
   position: absolute; left: 1.1rem; bottom: 0;
   width: 2.5rem; height: 3px;
-  border-radius: 3px 3px 0 0;
   background: var(--verde-claro);
   transform-origin: left;
+}
+
+/* abaixo de 360 px a célula fica estreita demais para "+700 contratos" */
+@media (max-width: 359px) {
+  .indicador { padding-inline: 0.85rem; }
+  .indicador::after { left: 0.85rem; }
 }
 
 /* na home a faixa de números sobe por cima do herói, como um cartão */
@@ -859,14 +920,14 @@ p, li { text-wrap: pretty; }
 .indicadores .grade-indicadores {
   margin-top: -3rem;
   box-shadow: var(--sombra-2);
-  border-color: transparent;
+  background: var(--divisor);
+  border: 0;
 }
 
 @media (min-width: 900px) {
   .grade-indicadores { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .indicador { padding: 2.25rem 2rem 2.4rem; }
   .indicador::after { left: 2rem; }
-  .indicador__unidade { display: inline; margin: 0 0 0 0.5rem; font-size: 0.3em; }
   .indicadores .grade-indicadores { margin-top: -4.5rem; }
 }
 
@@ -964,7 +1025,6 @@ p, li { text-wrap: pretty; }
   content: '';
   position: absolute; left: 0; top: 0.75em;
   width: 1.1rem; height: 3px;
-  border-radius: 3px;
   background: var(--acento);
 }
 .lista-marcada--clara li::before { background: var(--verde-claro); }
@@ -975,8 +1035,8 @@ p, li { text-wrap: pretty; }
 .app-numeros { list-style: none; margin: 1.5rem 0; padding: 0; display: flex; gap: 2rem; }
 .app-numeros__item { display: grid; gap: 0.2rem; padding-left: 1rem; border-left: 3px solid var(--verde-claro); }
 .app-numeros__valor {
-  font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.4rem); font-weight: 500; line-height: 1;
-  letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--off-white);
+  font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.6rem); font-weight: 300; line-height: 1;
+  letter-spacing: -0.045em; font-variant-numeric: tabular-nums; color: var(--off-white);
 }
 .app-numeros__rotulo { font-size: 0.82rem; line-height: 1.4; color: var(--claro-70); max-width: 16ch; }
 
@@ -1567,9 +1627,7 @@ p, li { text-wrap: pretty; }
   isolation: isolate;
   aspect-ratio: 5 / 4;
   border-radius: var(--raio-grande);
-  background:
-    radial-gradient(58% 52% at 50% 40%, rgba(191, 207, 153, 0.3), transparent 72%),
-    linear-gradient(160deg, #0b3352 0%, var(--azul) 55%, #00182a 100%);
+  background: var(--azul);
   box-shadow: var(--sombra-2), inset 0 0 0 1px var(--claro-08);
 }
 .colagem__celular { position: absolute; }
@@ -1638,7 +1696,7 @@ p, li { text-wrap: pretty; }
 }
 .linha-tempo::before { background: var(--borda); }
 .linha-tempo::after {
-  background: linear-gradient(var(--verde-claro), var(--verde));
+  background: var(--acento);
   transform-origin: top;
   transform: scaleY(var(--progresso));
 }
@@ -1666,11 +1724,11 @@ p, li { text-wrap: pretty; }
   transform: scale(1.15);
 }
 .marco__ano {
-  font-weight: 500;
-  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
+  font-weight: 300;
+  font-size: clamp(2.1rem, 1.5rem + 2.7vw, 3.7rem);
   line-height: 1;
   color: var(--acento);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
 }
 .marco__titulo { font-weight: 600; font-size: 1.15rem; line-height: 1.35; margin: 0 0 0.6rem; }
 .marco__texto { margin: 0; color: var(--texto-suave); max-width: 62ch; }
@@ -2102,9 +2160,7 @@ html:has(.indice) { scroll-padding-top: calc(var(--altura-cabecalho) + 5rem); }
   margin-top: 2.5rem;
   padding: 1.75rem 1.5rem;
   border-radius: var(--raio-grande);
-  background:
-    radial-gradient(80% 80% at 100% 0%, rgba(86, 110, 61, 0.4), transparent 60%),
-    var(--azul);
+  background: var(--azul);
   color: var(--off-white);
 }
 @media (min-width: 900px) { .documento__acao { padding: 2.5rem; } }
@@ -2164,9 +2220,7 @@ html:has(.indice) { scroll-padding-top: calc(var(--altura-cabecalho) + 5rem); }
 .chamada {
   position: relative;
   overflow: hidden;
-  background:
-    radial-gradient(80% 70% at 0% 100%, rgba(86, 110, 61, 0.38), transparent 60%),
-    var(--azul);
+  background: var(--azul);
   color: var(--off-white);
   padding-block: var(--secao-espaco);
 }
@@ -2457,13 +2511,8 @@ html:has(.indice) { scroll-padding-top: calc(var(--altura-cabecalho) + 5rem); }
 /* a faixa de rodagem fecha a página e anda com a rolagem, como asfalto
    passando sob o carro (--deslocamento vem do site.js) */
 .rodape__faixa {
-  height: 10px;
-  background:
-    repeating-linear-gradient(90deg,
-      var(--verde-claro) 0 40px, transparent 40px 56px,
-      var(--verde) 56px 84px, transparent 84px 104px,
-      var(--bege) 104px 124px, transparent 124px 152px);
-  background-position-x: var(--deslocamento, 0px);
+  height: calc(var(--t) * 4.64);
+  background: var(--g-faixa) var(--deslocamento, 0px) calc(var(--t) * 1.2) / calc(var(--t) * 35.46) calc(var(--t) * 3.44) repeat-x;
 }
 .rodape__grade {
   display: grid;
@@ -2471,8 +2520,11 @@ html:has(.indice) { scroll-padding-top: calc(var(--altura-cabecalho) + 5rem); }
   gap: 1.75rem;
   padding-block: 2.5rem 1.25rem;
 }
-.rodape__marca img { width: 200px; max-width: 100%; height: auto; }
-.rodape__lema { font-size: 1.05rem; line-height: 1.4; color: var(--off-white); margin: 1.25rem 0 0; }
+/* Logo principal vertical com assinatura, na redução máxima do manual
+   (220 px de desenho, p. 6; o arquivo tem ~2% de respiro). O lema fica fora
+   da área de proteção, a altura do "i" (~36 px nesse tamanho). */
+.rodape__marca img { width: 224px; max-width: 100%; height: auto; }
+.rodape__lema { font-size: 1.05rem; line-height: 1.4; color: var(--off-white); margin: 2.25rem 0 0; }
 .rodape__titulo {
   font-size: 0.72rem; font-weight: 600;
   letter-spacing: 0.2em; text-transform: uppercase; color: var(--verde-claro);
@@ -2542,7 +2594,6 @@ main:has(.chamada__contatos) + .rodape .rodape__bloco--contato { display: none; 
 }
 @media (min-width: 1100px) {
   .rodape__grade { grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr)); gap: 3rem; padding-block: 4.5rem 2.5rem; }
-  .rodape__marca img { width: 220px; }
   .rodape__base { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; }
 }
 
@@ -2953,7 +3004,7 @@ body.menu-aberto .cookies { visibility: hidden; }
   a[href^="http"]::after { content: ' (' attr(href) ')'; font-size: 0.85em; word-break: break-all; }
   body { background: #fff; color: #000; }
   .heroi { background: #fff; color: #000; padding-block: 1rem; }
-  .heroi::before, .heroi::after, .heroi__faixa { display: none; }
+  .heroi::before, .heroi::after, .heroi__faixa, .heroi > .conteiner::before { display: none; }
   [data-revelar] { opacity: 1 !important; animation: none !important; }
 }
 
