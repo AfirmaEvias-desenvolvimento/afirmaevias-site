@@ -1151,12 +1151,13 @@ p, li { text-wrap: pretty; }
    inclinados dos lados, o resto fica escondido atrás. O site.js gira a roda
    trocando data-passo; quem dá a volta por trás troca de lado sem animar.
 
-   O giro usa rotate na vaga, o tamanho usa scale no celular e a flutuação
-   usa transform no celular: três propriedades, nenhuma briga com a outra. */
+   O giro usa rotate na vaga e o tamanho usa scale no celular. Os celulares
+   não flutuam: com a roda girando, seria um segundo movimento no mesmo
+   quadro, e sem fim. A curva do giro freia sem passar do ponto. */
 .vitrine {
   --angulo: 13deg;
   --celular-largura: min(42vw, 230px);
-  --ease-disco: cubic-bezier(0.6, -0.05, 0.25, 1.12);
+  --ease-disco: var(--ease);
   position: relative;
   padding-block: 1rem 0.5rem;
 }
@@ -1196,13 +1197,6 @@ p, li { text-wrap: pretty; }
   .vitrine__vaga[data-passo='1']:hover,
   .vitrine__vaga[data-passo='-1']:hover { filter: brightness(1.08); }
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .vitrine__vaga > .celular { animation: flutuar 7s ease-in-out infinite; }
-  .vitrine__vaga:nth-child(3n + 2) > .celular { animation-delay: -2.3s; animation-duration: 8s; }
-  .vitrine__vaga:nth-child(3n + 3) > .celular { animation-delay: -4.6s; animation-duration: 9s; }
-}
-@keyframes flutuar { 50% { transform: translateY(-14px); } }
 
 /* controles: voltar, barra de tempo de cada tela, pausar e avançar */
 .vitrine__controles {
@@ -1645,11 +1639,6 @@ p, li { text-wrap: pretty; }
   .colagem__aviso { bottom: 8%; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .colagem__celular > .celular { animation: flutuar 7s ease-in-out infinite; }
-  .colagem__celular--frente > .celular { animation-delay: -3.5s; animation-duration: 8s; }
-}
-
 /* ---------------------------------------------------------- linha do tempo */
 
 /* A linha cinza é o caminho; a verde por cima cresce com a rolagem
@@ -1963,7 +1952,8 @@ body.cabecalho-escondido .indice { top: 0; }
 
 /* ------------------------------------------------------ página acreditação */
 
-/* selo circular com um anel tracejado que gira devagar */
+/* selo circular com um anel tracejado, parado: movimento sem fim e sem
+   pausa ao lado do texto fere o WCAG 2.2.2 */
 .selo {
   position: relative;
   /* menor no celular: o selo sozinho ocupava meia tela antes do texto */
@@ -1989,10 +1979,6 @@ body.cabecalho-escondido .indice { top: 0; }
   border-radius: 50%;
   border: 1px solid var(--borda);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .selo::before { animation: girar 40s linear infinite; }
-}
-@keyframes girar { to { transform: rotate(1turn); } }
 .selo__norma { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.4em; text-transform: uppercase; color: var(--acento); }
 .selo__numero { font-weight: 500; font-size: clamp(3rem, 2rem + 4vw, 4.75rem); line-height: 1; letter-spacing: -0.03em; }
 .selo__legenda { font-size: 0.76rem; color: var(--texto-suave); max-width: 18ch; margin-top: 0.75rem; line-height: 1.4; }
@@ -2578,7 +2564,9 @@ main:has(.chamada__contatos) + .rodape .rodape__bloco--contato { display: none; 
 .flutuante:hover { transform: translateY(-3px) scale(1.05); }
 .flutuante--whatsapp { background: var(--verde); }
 .flutuante--whatsapp:hover { background: #46592f; }
-/* onda que pulsa em volta do botão de conversa */
+/* onda em volta do botão de conversa: pulsa duas vezes quando a página
+   abre, para o botão ser notado, e para (WCAG 2.2.2: nada se mexe sozinho
+   por mais de 5 s sem como pausar) */
 .flutuante--whatsapp::before {
   content: '';
   position: absolute; inset: 0;
@@ -2587,7 +2575,7 @@ main:has(.chamada__contatos) + .rodape .rodape__bloco--contato { display: none; 
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .flutuante--whatsapp::before { animation: onda 2.8s var(--ease) 2s infinite; }
+  .flutuante--whatsapp::before { animation: onda 2.8s var(--ease) 2s 2; }
 }
 @keyframes onda { 0% { transform: scale(1); opacity: 0.7; } 70%, 100% { transform: scale(1.6); opacity: 0; } }
 
