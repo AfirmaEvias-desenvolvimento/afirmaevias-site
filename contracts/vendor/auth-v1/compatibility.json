@@ -1,0 +1,14 @@
+{
+  "contract_version": "AEVIAS-HIPERSISTEMA-1.0",
+  "header": "x-aevias-contract-sha256",
+  "compatible_contract_sha256": [
+    "1ea188ddf2b9521f954a5b6a768d390b1489fc3ebc68b145f2c8d60707130155"
+  ],
+  "without_header_contract_sha256": "1ea188ddf2b9521f954a5b6a768d390b1489fc3ebc68b145f2c8d60707130155",
+  "rules": {
+    "caller": "Ao chamar GET /internal/capabilities (AUTH, RH ou produtor), enviar o cabeçalho com o contract_sha256 do manifesto vendorizado. Aceitar a resposta se contract_sha256 for o próprio ou um de compatible_contract_sha256.",
+    "server": "Quem serve /internal/capabilities responde contract_sha256 = o declarado no cabeçalho, se for o próprio ou compatível; sem o cabeçalho, without_header_contract_sha256 (ou o próprio, se for null); qualquer outro valor, o próprio.",
+    "sources": "Fonte registrada no RH (integration_sources.contract_sha256) com hash compatível continua válida; o registro novo aceita o próprio ou um compatível.",
+    "end": "Sai na próxima versão do contrato, depois que todos os sistemas estiverem no C24 (a lista e without_header passam a não ter o C23)."
+  }
+}

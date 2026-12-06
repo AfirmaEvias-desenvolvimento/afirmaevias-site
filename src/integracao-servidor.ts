@@ -12,7 +12,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { TLSSocket } from 'node:tls';
 import type { Pool } from 'pg';
-import { CONTRACT_HASH, CONTRACT_VERSION, ErroFeed, resposta, valido } from './integracao-contrato.js';
+import { CABECALHO_CONTRATO, CONTRACT_VERSION, ErroFeed, contratoAnunciado, resposta, valido } from './integracao-contrato.js';
 import { criarProdutor, publicarConfiguracao } from './integracao-produtor.js';
 import { transporteMtls, type Transporte } from './comercial.js';
 import { conferirIdentidade, conferirPar } from './pki.js';
@@ -88,7 +88,8 @@ export function construirIntegracao(pool: Pool, opcoes: OpcoesIntegracao): Fasti
     return resposta('Capabilities', {
       app_code: APP_CODE,
       contract_version: CONTRACT_VERSION,
-      contract_sha256: CONTRACT_HASH,
+      // C24: regra de compatibilidade do contrato (o coletor do RH no C23 não manda o cabeçalho e recebe o hash do C23)
+      contract_sha256: contratoAnunciado(req.headers[CABECALHO_CONTRATO]),
       capabilities: ['feed.read', 'snapshots', 'changes', 'reconciliation'],
       release: opcoes.release ?? process.env.RELEASE_ID ?? 'development'
     });

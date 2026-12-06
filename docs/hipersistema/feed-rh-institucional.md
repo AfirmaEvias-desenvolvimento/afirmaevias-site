@@ -8,7 +8,7 @@ nada sobe e o site funciona como antes.
 
 | Método e caminho | Capacidade (AUTH) | Resposta |
 |---|---|---|
-| `GET /internal/capabilities` | `capabilities.read` | `Capabilities` (`app_code=institucional`, `contract_sha256` do pacote vendorizado) |
+| `GET /internal/capabilities` | `capabilities.read` | `Capabilities` (`app_code=institucional`, `contract_sha256` do pacote vendorizado; desde o C24 segue a regra de `compatibility.json`: o hash declarado em `x-aevias-contract-sha256` se for o nosso ou compatível, o do C23 sem o cabeçalho, o nosso nos demais casos) |
 | `GET /api/integracao/v1/changes?cursor&limit` | `feed.read` | `ChangesResponse` |
 | `POST /api/integracao/v1/snapshots` (`Idempotency-Key`) | `feed.read` | `SnapshotCreated` |
 | `GET /api/integracao/v1/snapshots/{id}?cursor&limit` | `feed.read` | `SnapshotPage` |

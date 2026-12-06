@@ -48,9 +48,9 @@ clássico (e por quê). Vale para os serviços `institucional` e `site-migrate`.
      `/tmp/arq` grava os dois PEM no mesmo arquivo sem mudança.
 3. **Tokens do login (RFC 9964)**: o site não verifica JWT do AUTH (o painel `/admin` tem login próprio; o feed usa mTLS). A
    troca do JWKS do AUTH para ML-DSA-65 não muda nada aqui.
-4. Teste: `src/tls-pqc.test.ts`, **sem o executável openssl** (o CI usa Ubuntu com OpenSSL 3.0, que não conhece ML-DSA): PKI
-   nova pelo gerador do bundle do AUTH vendorizado em `contracts/vendor/auth-local/certificates.mjs`, PKI RSA antiga por
-   `src/pki-teste.ts`. (i) mTLS ML-DSA-65 ponta a ponta com `getEphemeralKeyInfo().name === 'X25519MLKEM768'` no listener do
+4. Teste: `src/tls-pqc.test.ts`, **sem o executável openssl** (o CI usa Ubuntu com OpenSSL 3.0, que não conhece ML-DSA): as duas
+   PKIs (ML-DSA-65 nova e RSA-2048 antiga, mais uma ECDSA) vêm do gerador do bundle C24 do AUTH, vendorizado byte a byte em
+   `contracts/vendor/auth-local/certificates.mjs` (carregado por `src/pki-teste.ts`; obrigatório). (i) mTLS ML-DSA-65 ponta a ponta com `getEphemeralKeyInfo().name === 'X25519MLKEM768'` no listener do
    feed e no `transporteMtls`; (ii) cliente só X25519/P-256 recusado e servidor só clássico vira `{ status: null }` (lead na
    fila); (iii) TLS 1.2 recusado nos dois sentidos; (iv) CA com dois PEM (RSA + ML-DSA) aceita folha de qualquer uma na leitura
    da configuração e no handshake, e desliga com aviso folha de outra CA ou chave trocada.

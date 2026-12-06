@@ -3,14 +3,15 @@
 // Servidor e cliente vêm do código real: o listener do feed do RH montado por lerConfigIntegracao + construirIntegracao, e o
 // transporteMtls (conexão 1 → Comercial e chamadas ao AUTH). A conferência da configuração (lerConfigComercial /
 // lerConfigIntegracao) é provada com a CA em DOIS PEM (RSA antiga + ML-DSA nova) da fase F1 da troca.
-// Sem o executável openssl (o CI usa Ubuntu com OpenSSL 3.0): PKI nova pelo gerador do bundle do AUTH e RSA antiga por
-// pki-teste.ts. Os testes ML-DSA pulam enquanto o gerador não está vendorizado. Não precisa de Postgres.
+// Sem o executável openssl (o CI usa Ubuntu com OpenSSL 3.0): as duas PKIs (ML-DSA-65 nova e RSA-2048 antiga) vêm do gerador do
+// bundle do AUTH vendorizado (pki-teste.ts). Não precisa de Postgres.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import https from 'node:https';
 import tls from 'node:tls';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { X509Certificate } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import type { FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
@@ -18,7 +19,7 @@ import { GRUPOS_TLS_INTERNO, TLS_INTERNO } from './tls-pqc.js';
 import { construirIntegracao, lerConfigIntegracao } from './integracao-servidor.js';
 import { lerConfigComercial, transporteMtls } from './comercial.js';
 import { separarPem } from './pki.js';
-import { caClassica, folhaClassica, gerador, type Material } from './pki-teste.js';
+import { gerador, type Material } from './pki-teste.js';
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-pqc-'));
 const gravar = (nome: string, texto: string) => {
@@ -55,21 +56,25 @@ async function subirFeed(env: Record<string, string>) {
   return { app, porta: (app.server.address() as AddressInfo).port };
 }
 
+const RSA = { algorithm: 'rsa-2048', days: 2 } as const; // PKI de antes do C24, só para provar a troca
+
 beforeAll(async () => {
-  if (!gerador) return;
   const nova = gerador.localCertificateAuthority({ days: 2, commonName: 'CA ML-DSA de teste' });
-  const antiga = caClassica('CA RSA de teste');
+  const antiga = gerador.localCertificateAuthority({ commonName: 'CA RSA de teste', ...RSA });
   const intrusa = gerador.localCertificateAuthority({ days: 2, commonName: 'CA intrusa' });
+  const ecdsa = gerador.localCertificateAuthority({ days: 2, commonName: 'CA ECDSA de teste', algorithm: 'ecdsa-p256' });
   m = {
+    ecdsa,
+    siteEcdsa: gerador.issueCertificate(ecdsa, { serviceId: 'institucional-api', days: 2, algorithm: 'ecdsa-p256' }),
     nova,
     antiga,
     srv: gerador.issueCertificate(nova, { serviceId: 'institucional', server: true, days: 2 }),
-    srvRsa: folhaClassica(antiga, { serviceId: 'institucional', server: true }),
+    srvRsa: gerador.issueCertificate(antiga, { serviceId: 'institucional', server: true, ...RSA }),
     coletor: gerador.issueCertificate(nova, { serviceId: 'rh-collector', days: 2 }),
-    coletorRsa: folhaClassica(antiga, { serviceId: 'rh-collector' }),
+    coletorRsa: gerador.issueCertificate(antiga, { serviceId: 'rh-collector', ...RSA }),
     coletorIntruso: gerador.issueCertificate(intrusa, { serviceId: 'rh-collector', days: 2 }),
     site: gerador.issueCertificate(nova, { serviceId: 'institucional-api', days: 2 }),
-    siteRsa: folhaClassica(antiga, { serviceId: 'institucional-api' }),
+    siteRsa: gerador.issueCertificate(antiga, { serviceId: 'institucional-api', ...RSA }),
     siteMlDsaDaRsa: gerador.issueCertificate(antiga, { serviceId: 'institucional-api', days: 2 }), // folha nova assinada pela CA antiga
     siteIntruso: gerador.issueCertificate(intrusa, { serviceId: 'institucional-api', days: 2 })
   };
@@ -142,9 +147,11 @@ test('o helper deixa só o híbrido X25519MLKEM768 e exige TLS 1.3 no mTLS inter
   expect(TLS_INTERNO).toEqual({ ecdhCurve: 'X25519MLKEM768', minVersion: 'TLSv1.3' });
 });
 
-describe.skipIf(!gerador)('C24: mTLS interno com ML-DSA-65 e só X25519MLKEM768', () => {
+describe('C24: mTLS interno com ML-DSA-65 e só X25519MLKEM768', () => {
   test('a configuração do feed com a CA dupla e folhas ML-DSA sobe sem aviso', () => {
-    expect(gerador!.KEY_ALGORITHM).toBe('ml-dsa-65');
+    expect(gerador.KEY_ALGORITHM).toBe('ml-dsa-65');
+    expect(new X509Certificate(m.srv.cert).publicKey.asymmetricKeyType).toBe('ml-dsa-65');
+    expect(new X509Certificate(m.srvRsa.cert).publicKey.asymmetricKeyType).toBe('rsa');
     expect(separarPem(caDupla)).toHaveLength(2);
     expect(avisos).toEqual([]);
   });
@@ -199,6 +206,7 @@ describe.skipIf(!gerador)('C24: mTLS interno com ML-DSA-65 e só X25519MLKEM768'
     expect(ler(m.site)).not.toBeNull(); // F2/F3: folha ML-DSA
     expect(ler(m.siteRsa)).not.toBeNull(); // F1: folha RSA ainda válida
     expect(ler(m.siteMlDsaDaRsa)).not.toBeNull(); // folha ML-DSA assinada pela CA antiga
+    expect(ler(m.siteEcdsa, m.ecdsa.cert + caNova)).not.toBeNull(); // ECDSA também passa: nada fixa o algoritmo
     expect(lidos).toEqual([]);
     expect(ler(m.siteRsa, caNova)).toBeNull(); // F3 sem trocar a folha
     expect(ler(m.siteIntruso)).toBeNull();

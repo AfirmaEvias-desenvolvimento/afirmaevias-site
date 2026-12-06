@@ -14,7 +14,7 @@ import { createServer, type AddressInfo } from 'node:net';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import pg from 'pg';
-import { valido, ErroFeed, CONTRACT_HASH, CONTRACT_VERSION } from './integracao-contrato.js';
+import { valido, ErroFeed, CONTRACT_HASH, CONTRACT_VERSION, contratoAnunciado } from './integracao-contrato.js';
 import { criarProdutor, publicarConfiguracao } from './integracao-produtor.js';
 import { autorizadorAuth, construirIntegracao, lerConfigIntegracao, parDoTls } from './integracao-servidor.js';
 import { transporteMtls } from './comercial.js';
@@ -419,11 +419,15 @@ test(
           });
         try {
           await tt.test('rh-collector com capacidade: capabilities, changes, snapshot, página e reconciliação no schema do contrato', async () => {
-            const cap = await chamar('GET', '/internal/capabilities', 'coletor');
+            const cap = await chamar('GET', '/internal/capabilities', 'coletor', undefined, { 'x-aevias-contract-sha256': CONTRACT_HASH });
             assert.equal(cap.status, 200);
             assert.ok(valido('Capabilities', cap.corpo));
             assert.deepEqual([cap.corpo.app_code, cap.corpo.contract_version, cap.corpo.contract_sha256], ['institucional', CONTRACT_VERSION, CONTRACT_HASH]);
             assert.equal(chamadas.at(-1)!.capacidade, 'capabilities.read');
+            // C24, publicação sem janela: o coletor do RH ainda no C23 não manda o cabeçalho e recebe o hash do C23
+            const semCabecalho = await chamar('GET', '/internal/capabilities', 'coletor');
+            assert.equal(semCabecalho.status, 200);
+            assert.equal(semCabecalho.corpo.contract_sha256, contratoAnunciado(undefined));
             assert.match(chamadas.at(-1)!.sha, /^[a-f0-9]{64}$/);
 
             const posicao = produtor.codec.posicao(BigInt((await q('SELECT sequence FROM integracao_stream'))[0].sequence));

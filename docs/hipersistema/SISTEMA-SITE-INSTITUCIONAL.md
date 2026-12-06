@@ -62,7 +62,8 @@ src/integracao-*.ts           feed ao RH (contrato, produtor, listener mTLS)
 src/email.ts                  único envio de e-mail: SDK oficial do Resend, remetente só EMAIL_FROM
 src/notificacoes.ts           fila de avisos por e-mail à equipe, enviados por email.ts (sem conteúdo pessoal)
 db/schema.sql                 schema idempotente (tabelas, funções, triggers)
-contracts/vendor/auth-v1/     pacote de contrato vendorizado (manifest + schemas), nunca editado
+contracts/vendor/auth-v1/     pacote de contrato vendorizado (manifest + schemas + compatibility), nunca editado
+contracts/vendor/auth-local/  gerador de certificados do bundle do AUTH (certificates.mjs, só testes), nunca editado
 src/views/{pages,admin,partials}/   templates EJS
 docs/                         documentação (série arquitetura 01 a 07, LGPD, hipersistema)
 ```
@@ -242,7 +243,10 @@ Detalhes completos em [feed-rh-institucional.md](feed-rh-institucional.md). Resu
   `rh-collector` (SAN `urn:aevias:service:rh-collector`) passa; a cada requisição o site consulta o AUTH
   (`POST /v1/service-authorize-peer`, como `institucional-api`, com o SHA-256 do certificado) e nega em qualquer dúvida,
   sem cache positivo. Capacidades: `capabilities.read` para `/internal/capabilities` e `feed.read` para `changes`,
-  `snapshots` e `reconciliation`. `/health/live` não pede capacidade (ainda exige certificado no TLS).
+  `snapshots` e `reconciliation`. `/health/live` não pede capacidade (ainda exige certificado no TLS). Desde o C24 o
+  `contract_sha256` de `/internal/capabilities` segue `contracts/vendor/auth-v1/compatibility.json` (publicação sem janela
+  C23 ↔ C24): o hash declarado em `x-aevias-contract-sha256` se for o nosso ou compatível, o do C23 se o coletor não mandar o
+  cabeçalho, o nosso nos demais casos (`contratoAnunciado` em `src/integracao-contrato.ts`).
 - Mecânica: outbox por trigger na mesma transação; cursor opaco assinado (HMAC), 410 `cursor_expired` para cursor antigo ou
   forjado (o RH refaz o snapshot); snapshots em `REPEATABLE READ`, idempotentes por `Idempotency-Key`; reconciliação por
   contagem e SHA-256 por partição; outbox retida 90 dias.
