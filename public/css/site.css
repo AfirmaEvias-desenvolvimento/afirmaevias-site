@@ -123,9 +123,11 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema='claro']) {
     color-scheme: dark;
-    --fundo: #0b1a28;
+    /* três tons que se distinguem (F18): página mais funda que o azul da
+       marca (heróis, app, chamada) e a seção "branca" um degrau acima dele */
+    --fundo: #071420;
     --fundo-alt: #16324b;
-    --fundo-branco: #001c30;
+    --fundo-branco: #132b40;
     --superficie: #12263a;
     --superficie-alt: rgba(242, 241, 239, 0.06);
     --superficie-bege: rgba(191, 207, 153, 0.14);
@@ -156,9 +158,11 @@
 /* mesma lista do bloco acima, para quem escolheu o escuro no botão */
 :root[data-tema='escuro'] {
   color-scheme: dark;
-  --fundo: #0b1a28;
+  /* três tons que se distinguem (F18): página mais funda que o azul da
+     marca (heróis, app, chamada) e a seção "branca" um degrau acima dele */
+  --fundo: #071420;
   --fundo-alt: #16324b;
-  --fundo-branco: #001c30;
+  --fundo-branco: #132b40;
   --superficie: #12263a;
   --superficie-alt: rgba(242, 241, 239, 0.06);
   --superficie-bege: rgba(191, 207, 153, 0.14);
@@ -885,6 +889,12 @@ p, li { text-wrap: pretty; }
   background: var(--azul);
   color: var(--off-white);
 }
+/* tema escuro: a faixa azul ganha um fio em cima e embaixo para não se
+   fundir com a página, que lá também é azul (mais funda) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) .secao--escura { border-block: 1px solid var(--claro-08); }
+}
+:root[data-tema='escuro'] .secao--escura { border-block: 1px solid var(--claro-08); }
 .secao--estreita { padding-block: 2rem; }
 
 .cabeca-secao { margin-bottom: 2rem; max-width: 70ch; }
