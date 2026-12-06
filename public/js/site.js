@@ -497,23 +497,6 @@ recurso('pausar', () => {
   });
 });
 
-// ---------------------------------------- luz que segue o cursor nos cartões
-
-recurso('luz-cartoes', () => {
-  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  document.addEventListener(
-    'pointermove',
-    (evento) => {
-      const cartao = evento.target instanceof Element && evento.target.closest('.cartao, .recurso, .valor, .bloco-link');
-      if (!cartao) return;
-      const caixa = cartao.getBoundingClientRect();
-      cartao.style.setProperty('--mx', `${evento.clientX - caixa.left}px`);
-      cartao.style.setProperty('--my', `${evento.clientY - caixa.top}px`);
-    },
-    { passive: true }
-  );
-});
-
 // --------------------------------------------------------------- formulários
 
 // campo de identificacao do relato de integridade

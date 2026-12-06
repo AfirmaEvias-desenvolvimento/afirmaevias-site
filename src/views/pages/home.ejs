@@ -41,21 +41,20 @@
       <h2 class="titulo-secao" data-revelar>Serviços que transformam o seu projeto viário em <em>realidade</em>.</h2>
     </div>
 
-    <%# no celular os cartoes viram carrossel de arrastar (mesma barra de progresso da galeria) %>
-    <div class="grade-cartoes" data-galeria>
+    <%# Lista dos quatro servicos: no celular, linhas com fio (os quatro a
+        vista); do tablet para cima, colunas separadas por fio. A linha
+        inteira e o link; o nome dele e o titulo e o resumo vira descricao. %>
+    <ul class="lista-servicos" role="list">
       <% home.servicosResumo.forEach(function (servico, i) { %>
-        <a class="cartao" href="<%= servico.href %>" data-revelar>
-          <span class="cartao__topo" aria-hidden="true">
-            <span class="cartao__numero"><%= String(i + 1).padStart(2, '0') %></span>
-            <span class="cartao__marca"></span>
-          </span>
-          <h3 class="cartao__titulo"><%= servico.titulo %></h3>
-          <p class="cartao__texto"><%= servico.texto %></p>
-          <span class="cartao__mais" aria-hidden="true">Saiba mais <svg class="icone"><use href="#i-seta"/></svg></span>
-        </a>
+        <li>
+          <a class="lista-servicos__link" href="<%= servico.href %>" aria-labelledby="servico-resumo-<%= i %>" aria-describedby="servico-resumo-<%= i %>-texto">
+            <h3 class="lista-servicos__titulo" id="servico-resumo-<%= i %>"><%= servico.titulo %></h3>
+            <p class="lista-servicos__texto" id="servico-resumo-<%= i %>-texto"><%= servico.texto %></p>
+            <svg class="icone lista-servicos__seta" aria-hidden="true"><use href="#i-seta"/></svg>
+          </a>
+        </li>
       <% }); %>
-    </div>
-    <div class="galeria__progresso" aria-hidden="true"><span></span></div>
+    </ul>
 
     <a class="botao botao--escuro" href="/servicos" data-revelar>Ver todos os serviços</a>
   </div>

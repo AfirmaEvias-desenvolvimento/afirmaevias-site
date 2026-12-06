@@ -341,30 +341,25 @@ p, li { text-wrap: pretty; }
   border-radius: var(--raio-botao);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--transicao), color var(--transicao), border-color var(--transicao),
-    transform var(--transicao), box-shadow var(--transicao);
+  /* resposta curta (150 ms): o botão reage ao dedo e ao mouse sem atraso */
+  transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease),
+    transform 150ms var(--ease);
 }
-/* o traço do grafismo segue no botão e cresce no hover */
+/* o traço do grafismo segue no botão e cresce no hover. Cresce por
+   transform (scaleX a partir da esquerda), não por width: não mexe no
+   tamanho do botão nem força o navegador a refazer o layout. */
 .botao::after {
   content: '';
   width: 1.1rem; height: 2px;
   border-radius: 2px;
   background: currentColor;
   flex: none;
-  transition: width var(--transicao);
-}
-/* brilho que atravessa o botão no hover */
-.botao::before {
-  content: '';
-  position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
-  transform: translateX(-110%);
-  transition: transform 700ms var(--ease);
+  transform-origin: left;
+  transition: transform 150ms var(--ease);
 }
 @media (hover: hover) {
-  .botao:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -14px rgba(0, 35, 59, 0.6); }
-  .botao:hover::after { width: 1.8rem; }
-  .botao:hover::before { transform: translateX(110%); }
+  .botao:hover { transform: translateY(-1px); }
+  .botao:hover::after { transform: scaleX(1.6); }
 }
 .botao:active { transform: translateY(0) scale(0.98); }
 
@@ -913,97 +908,87 @@ p, li { text-wrap: pretty; }
   .indicadores .grade-indicadores { margin-top: -4.5rem; }
 }
 
-/* ------------------------------------------------------------- cartões */
+/* ---------------------------------------------------- serviços da home */
 
-/* no celular os quatro cartões empilhados ocupavam quase duas telas: viram
-   carrossel de arrastar, com a borda do próximo aparecendo como convite */
-.grade-cartoes {
-  display: flex;
-  gap: 1rem;
-  margin: 0 calc(var(--gutter) * -1);
-  padding: 0.5rem var(--gutter) 1.25rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--gutter);
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
+/* Os quatro serviços da home. No celular são linhas separadas por fio, as
+   quatro à vista (nada de carrossel de arrastar): a linha inteira é o link
+   e só a seta fica à direita. Do tablet para cima viram colunas separadas
+   por fio vertical, sem moldura de cartão. O nome do link é o título
+   (aria-labelledby no home.ejs); o resumo entra como descrição. */
+.lista-servicos {
+  list-style: none;
+  margin: 0 0 2rem;
+  padding: 0;
+  border-top: 1px solid var(--borda);
 }
-.grade-cartoes::-webkit-scrollbar { display: none; }
-.grade-cartoes > .cartao { flex: 0 0 78%; scroll-snap-align: start; }
-.grade-cartoes + .galeria__progresso { width: 100%; margin: 0 0 2rem; }
+.lista-servicos__link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1.25rem;
+  align-items: center;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--borda);
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.lista-servicos__titulo {
+  grid-column: 1;
+  margin: 0 0 0.3rem;
+  font-weight: 600; font-size: 1.05rem; line-height: 1.3;
+  transition: color 150ms var(--ease);
+}
+.lista-servicos__texto { grid-column: 1; margin: 0; font-size: 0.94rem; line-height: 1.55; color: var(--texto-suave); }
+.lista-servicos__seta {
+  grid-column: 2; grid-row: 1 / span 2;
+  width: 1.25rem; height: 1.25rem;
+  color: var(--acento);
+  transition: transform 150ms var(--ease);
+}
+@media (hover: hover) {
+  .lista-servicos__link:hover .lista-servicos__titulo { color: var(--acento); }
+  .lista-servicos__link:hover .lista-servicos__seta { transform: translateX(4px); }
+}
+
 @media (min-width: 600px) {
-  .grade-cartoes {
+  .lista-servicos {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
-    margin: 0 0 2.5rem;
-    padding: 0;
-    overflow: visible;
+    column-gap: 2rem;
+    margin-bottom: 2.5rem;
+    border-top: 0;
   }
-  .grade-cartoes + .galeria__progresso { display: none; }
+  .lista-servicos > li { border-top: 1px solid var(--borda); }
+  .lista-servicos__link {
+    display: flex; flex-direction: column; align-items: flex-start;
+    height: 100%;
+    padding: 1.5rem 0 1.75rem;
+    border-bottom: 0;
+  }
+  .lista-servicos__titulo { margin-bottom: 0.5rem; }
+  .lista-servicos__texto { margin-bottom: 1.25rem; }
+  .lista-servicos__seta { margin-top: auto; }
 }
-@media (min-width: 1100px) { .grade-cartoes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1100px) {
+  .lista-servicos { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 0; border-top: 1px solid var(--borda); }
+  .lista-servicos > li { border-top: 0; border-left: 1px solid var(--borda); }
+  .lista-servicos > li:first-child { border-left: 0; }
+  .lista-servicos__link { padding: 1.75rem 1.75rem 2rem; }
+  .lista-servicos > li:first-child .lista-servicos__link { padding-left: 0; }
+}
 
-/* Cartão, recurso, valor e bloco compartilham a mesma física: sobem no
-   hover, ganham a barra da marca no topo e uma luz que segue o cursor
-   (--mx/--my, escritos pelo site.js só onde existe mouse). */
-.cartao, .recurso, .valor, .bloco-link {
+/* ------------------------------------------------------------- cartões */
+
+/* Recurso, valor e bloco compartilham a mesma moldura: em repouso só a
+   borda de 1 px, sem sombra. Não são links, então não reagem ao mouse
+   (o botão de dentro tem o próprio hover); o realce no hover fica para o
+   que é clicável inteiro, como os endereços e as vagas. */
+.recurso, .valor, .bloco-link {
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
   background: var(--superficie);
   border: 1px solid var(--borda);
   border-radius: var(--raio);
-  box-shadow: var(--sombra-1);
-  transition: transform 500ms var(--ease-saida), box-shadow var(--transicao), border-color var(--transicao);
 }
-.cartao::before, .recurso::before, .valor::before, .bloco-link::before {
-  content: '';
-  position: absolute; inset: 0 0 auto;
-  height: 4px;
-  background: linear-gradient(90deg, var(--verde), var(--verde-claro));
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 650ms var(--ease-saida);
-}
-.cartao::after, .recurso::after, .valor::after, .bloco-link::after {
-  content: '';
-  position: absolute; inset: 0; z-index: -1;
-  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, -30%), var(--luz), transparent 62%);
-  opacity: 0;
-  transition: opacity var(--transicao);
-}
-@media (hover: hover) {
-  .cartao:hover, .recurso:hover, .valor:hover, .bloco-link:hover {
-    transform: translateY(-6px);
-    box-shadow: var(--sombra-2);
-    border-color: transparent;
-  }
-  .cartao:hover::before, .recurso:hover::before, .valor:hover::before, .bloco-link:hover::before { transform: scaleX(1); }
-  .cartao:hover::after, .recurso:hover::after, .valor:hover::after, .bloco-link:hover::after { opacity: 1; }
-}
-.cartao:focus-visible::before { transform: scaleX(1); }
-
-.cartao {
-  display: flex; flex-direction: column;
-  padding: 1.6rem 1.5rem 1.5rem;
-  color: inherit;
-  text-decoration: none;
-}
-.cartao__topo { display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1.4rem; }
-.cartao__numero { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; color: var(--acento); }
-.cartao__marca { display: block; width: 2rem; height: 3px; border-radius: 3px; background: var(--verde-claro); transition: width var(--transicao), background-color var(--transicao); }
-.cartao:hover .cartao__marca { width: 3rem; background: var(--acento); }
-.cartao__titulo { font-weight: 600; font-size: 1.08rem; line-height: 1.3; margin: 0 0 0.55rem; }
-.cartao__texto { margin: 0 0 1.4rem; font-size: 0.94rem; line-height: 1.6; color: var(--texto-suave); }
-.cartao__mais {
-  margin-top: auto;
-  display: inline-flex; align-items: center; gap: 0.5rem;
-  font-size: 0.74rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--acento);
-}
-.cartao__mais .icone { transition: transform var(--transicao); }
-.cartao:hover .cartao__mais .icone { transform: translateX(5px); }
 
 /* listas com o traço do grafismo no lugar do bullet */
 .lista-marcada { list-style: none; padding: 0; margin: 1.25rem 0; }
@@ -1541,8 +1526,6 @@ p, li { text-wrap: pretty; }
 .bloco-link .botao { margin-top: auto; }
 .bloco-link .botao:not(:first-child) { margin-top: 1rem; }
 @media (min-width: 900px) { .bloco-link { padding: 2.5rem 2.25rem; } }
-/* nos blocos de texto (missão e visão) não há link: sem barra nem elevação */
-.bloco-link:not(:has(a))::before { display: none; }
 
 .grade-figura {
   display: grid;
@@ -1719,20 +1702,20 @@ p, li { text-wrap: pretty; }
 .grade-enderecos--compacta { margin-top: 2rem; }
 @media (min-width: 600px) { .grade-enderecos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
+/* em repouso só a borda; a sombra curta entra no hover de quem é link */
 .endereco {
   display: flex; gap: 1rem; align-items: flex-start;
   padding: 1.25rem;
   background: var(--superficie);
   border: 1px solid var(--borda);
   border-radius: var(--raio);
-  box-shadow: var(--sombra-1);
 }
 .endereco--link {
   text-decoration: none;
-  transition: transform 500ms var(--ease-saida), box-shadow var(--transicao), border-color var(--transicao);
+  transition: box-shadow 150ms var(--ease), border-color 150ms var(--ease);
 }
 @media (hover: hover) {
-  .endereco--link:hover { transform: translateY(-4px); box-shadow: var(--sombra-2); border-color: transparent; }
+  .endereco--link:hover { box-shadow: var(--sombra-1); border-color: var(--borda-forte); }
   .endereco--link:hover .endereco__icone { background: var(--acento); color: var(--superficie); }
 }
 .endereco__icone {
@@ -1945,8 +1928,8 @@ body.cabecalho-escondido .indice { top: 0; }
   gap: 1.5rem;
   padding: 2rem 1.5rem;
   background: var(--superficie);
+  border: 1px solid var(--borda);
   border-radius: var(--raio-grande);
-  box-shadow: var(--sombra-1);
 }
 .faixa-fecho__texto {
   font-weight: 400;
@@ -2046,9 +2029,9 @@ body.cabecalho-escondido .indice { top: 0; }
 
 .aviso {
   background: var(--superficie);
+  border: 1px solid var(--borda);
   border-left: 4px solid var(--acento);
   border-radius: var(--raio);
-  box-shadow: var(--sombra-1);
   padding: 1.75rem 1.5rem;
   max-width: 78ch;
 }
@@ -2771,14 +2754,13 @@ main:has(.chamada__contatos) + .rodape .rodape__bloco--contato { display: none; 
   background: var(--superficie);
   border: 1px solid var(--borda);
   border-radius: var(--raio);
-  box-shadow: var(--sombra-1);
-  transition: border-color var(--transicao), transform 450ms var(--ease-saida), box-shadow var(--transicao);
+  transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
 }
 .vaga-item__link::before {
   content: ''; position: absolute; left: 0; top: 1rem; bottom: 1rem;
   width: 3px; border-radius: 0 3px 3px 0; background: var(--verde);
 }
-.vaga-item__link:hover { border-color: var(--verde-claro); transform: translateY(-2px); box-shadow: var(--sombra-2); }
+.vaga-item__link:hover { border-color: var(--borda-forte); box-shadow: var(--sombra-1); }
 .vaga-item__link:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
 .vaga-item__titulo { grid-area: titulo; font-weight: 600; font-size: 1.06rem; line-height: 1.3; }
 .vaga-item__meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; font-size: 0.86rem; color: var(--texto-suave); }
@@ -2846,7 +2828,6 @@ main:has(.chamada__contatos) + .rodape .rodape__bloco--contato { display: none; 
   background: var(--superficie);
   border: 1px solid var(--borda);
   border-radius: var(--raio-grande);
-  box-shadow: var(--sombra-1);
 }
 @media (min-width: 900px) { .vaga-resumo { position: sticky; top: calc(var(--altura-cabecalho) + 1.5rem); } }
 .vaga-resumo dl { margin: 0 0 1.25rem; display: grid; gap: 0.85rem; }
