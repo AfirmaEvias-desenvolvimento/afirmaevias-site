@@ -63,12 +63,12 @@
         <div class="identificacao" hidden>
           <div class="campo-duplo">
             <label class="campo">
-              <span class="campo__rotulo">Nome</span>
+              <span class="campo__rotulo">Nome <span class="campo__opcional">(opcional)</span></span>
               <input type="text" name="nome" autocomplete="given-name" maxlength="120" value="<%= valores.nome || '' %>">
             </label>
             <label class="campo">
               <span class="campo__rotulo">E-mail para retorno</span>
-              <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="200" value="<%= valores.email || '' %>">
+              <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="200" value="<%= valores.email || '' %>" data-obrigatorio-identificado>
             </label>
           </div>
         </div>

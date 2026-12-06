@@ -561,9 +561,13 @@ recurso('relato-anonimo', () => {
   const opcoesAnonimo = document.querySelectorAll('input[name="anonimo"]');
   const blocoIdentificacao = document.querySelector('.identificacao');
   if (opcoesAnonimo.length === 0 || !blocoIdentificacao) return;
+  // quem se identifica precisa deixar o e-mail de retorno (o servidor cobra o
+  // mesmo); anônimo, o campo fica escondido e não pode travar o envio
+  const emailRetorno = blocoIdentificacao.querySelector('[data-obrigatorio-identificado]');
   const alternar = () => {
     const querSeIdentificar = document.querySelector('input[name="anonimo"]:checked')?.value === 'nao';
     blocoIdentificacao.hidden = !querSeIdentificar;
+    if (emailRetorno) emailRetorno.required = querSeIdentificar;
   };
   opcoesAnonimo.forEach((opcao) => opcao.addEventListener('change', alternar));
   alternar();
@@ -609,6 +613,40 @@ recurso('protocolo', () => {
       evento.preventDefault();
       const codigo = formulario.elements.codigo.value.trim();
       if (codigo) window.location.href = `/protocolo/${encodeURIComponent(codigo)}`;
+    });
+  });
+});
+
+// Envio duplo: os formulários que vão direto ao servidor (contato, relato,
+// portal do titular) travam o botão no primeiro envio. O evento submit só
+// dispara depois da validação nativa, então um envio com campo faltando não
+// trava nada. A candidatura (data-candidatura) tem controle próprio em
+// carreiras.js.
+recurso('enviar-uma-vez', () => {
+  document.querySelectorAll('form.formulario[method="post"]:not([data-candidatura])').forEach((formulario) => {
+    const botao = formulario.querySelector('button[type="submit"]');
+    if (!botao) return;
+    const rotulo = botao.textContent;
+    formulario.addEventListener('submit', (evento) => {
+      if (formulario.dataset.enviando) {
+        evento.preventDefault();
+        return;
+      }
+      formulario.dataset.enviando = '1';
+      formulario.setAttribute('aria-busy', 'true');
+      botao.textContent = 'Enviando…';
+      // desligado já neste quadro, o botão deixaria de valer como quem enviou
+      setTimeout(() => {
+        botao.disabled = true;
+      }, 0);
+    });
+    // de volta pelo botão Voltar (página guardada no cache): destrava
+    window.addEventListener('pageshow', (evento) => {
+      if (!evento.persisted) return;
+      delete formulario.dataset.enviando;
+      formulario.removeAttribute('aria-busy');
+      botao.disabled = false;
+      botao.textContent = rotulo;
     });
   });
 });

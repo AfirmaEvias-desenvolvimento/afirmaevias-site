@@ -54,7 +54,7 @@
             <input type="text" name="nome" autocomplete="given-name" required maxlength="120" value="<%= valores.nome || '' %>">
           </label>
           <label class="campo">
-            <span class="campo__rotulo">Sobrenome</span>
+            <span class="campo__rotulo">Sobrenome <span class="campo__opcional">(opcional)</span></span>
             <input type="text" name="sobrenome" autocomplete="family-name" maxlength="120" value="<%= valores.sobrenome || '' %>">
           </label>
         </div>
@@ -65,24 +65,24 @@
             <input type="email" name="email" autocomplete="email" inputmode="email" required maxlength="200" value="<%= valores.email || '' %>">
           </label>
           <label class="campo">
-            <span class="campo__rotulo">Telefone</span>
+            <span class="campo__rotulo">Telefone <span class="campo__opcional">(opcional)</span></span>
             <input type="tel" name="telefone" autocomplete="tel" inputmode="tel" maxlength="40" value="<%= valores.telefone || '' %>">
           </label>
         </div>
 
         <div class="campo-duplo">
           <label class="campo">
-            <span class="campo__rotulo">Empresa ou órgão</span>
+            <span class="campo__rotulo">Empresa ou órgão <span class="campo__opcional">(opcional)</span></span>
             <input type="text" name="empresa" autocomplete="organization" maxlength="160" value="<%= valores.empresa || '' %>">
           </label>
           <label class="campo">
-            <span class="campo__rotulo">CNPJ (opcional)</span>
+            <span class="campo__rotulo">CNPJ <span class="campo__opcional">(opcional)</span></span>
             <input type="text" name="cnpj" inputmode="numeric" maxlength="24" value="<%= valores.cnpj || '' %>">
           </label>
         </div>
 
         <label class="campo">
-          <span class="campo__rotulo">Assunto</span>
+          <span class="campo__rotulo">Assunto <span class="campo__opcional">(opcional)</span></span>
           <input type="text" name="assunto" maxlength="160" value="<%= valores.assunto || '' %>">
         </label>
 

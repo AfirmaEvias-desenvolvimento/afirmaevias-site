@@ -2271,6 +2271,16 @@ body.cabecalho-escondido .indice { top: 0; }
 }
 .chamada__contatos--escuro a:hover { background: var(--superficie); border-color: var(--verde-claro); }
 
+/* Contorno dos campos: o preenchimento off-white sobre o cartão branco ficava
+   em 1,1:1 e o campo sumia. Este contorno fica acima de 3:1 contra o cartão
+   e contra o fundo da página nos dois temas (WCAG 1.4.11): azul a 50% dá
+   3,3:1 sobre o branco; off-white a 45% dá 3,9:1 sobre a superfície escura. */
+:root { --borda-campo: rgba(0, 35, 59, 0.5); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) { --borda-campo: rgba(242, 241, 239, 0.45); }
+}
+:root[data-tema='escuro'] { --borda-campo: rgba(242, 241, 239, 0.45); }
+
 /* Formulário: cartão branco em qualquer fundo. Campos em caixa com 16px de
    fonte — abaixo disso o Safari do iPhone dá zoom na página ao focar. */
 .formulario {
@@ -2316,13 +2326,13 @@ body.cabecalho-escondido .indice { top: 0; }
   font-family: 'Poppins', sans-serif; font-size: 1rem; font-weight: 400; line-height: 1.5;
   color: var(--texto);
   background: var(--superficie-alt);
-  border: 1.5px solid transparent;
+  border: 1.5px solid var(--borda-campo);
   border-radius: 12px;
   padding: 0.78rem 1rem;
   transition: border-color var(--transicao), background-color var(--transicao), box-shadow var(--transicao);
 }
 .campo input::placeholder, .campo textarea::placeholder { color: var(--texto-fraco); }
-.campo input:hover, .campo select:hover, .campo textarea:hover { border-color: var(--borda); }
+.campo input:hover, .campo select:hover, .campo textarea:hover { border-color: var(--texto-suave); }
 .campo input:focus, .campo select:focus, .campo textarea:focus {
   outline: none;
   background: var(--campo-foco);
@@ -2342,7 +2352,7 @@ body.cabecalho-escondido .indice { top: 0; }
   cursor: pointer;
 }
 .campo select option { color: var(--texto); background: var(--superficie); }
-.formulario--linha .campo input { background: var(--superficie); border-color: var(--borda); }
+.formulario--linha .campo input { background: var(--superficie); border-color: var(--borda-campo); }
 
 .campo--arquivo input[type='file'] { padding: 0.6rem; font-size: 0.9rem; cursor: pointer; }
 .campo input[type='file']::file-selector-button {
@@ -2767,7 +2777,7 @@ body.menu-aberto .cookies { visibility: hidden; }
 /* filtro: área e local; o botão só aparece sem JavaScript */
 .carreiras-filtro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin: 1.75rem 0 1rem; align-items: end; }
 @media (min-width: 600px) { .carreiras-filtro { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; } }
-.carreiras-filtro .campo select { background-color: var(--superficie); border-color: var(--borda); }
+.carreiras-filtro .campo select { background-color: var(--superficie); border-color: var(--borda-campo); }
 .carreiras-filtro.is-dinamico .carreiras-filtro__botao { display: none; }
 @media (min-width: 600px) { .carreiras-filtro.is-dinamico { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 44rem; } }
 .carreiras-contagem { margin: 0 0 1rem; font-size: 0.88rem; color: var(--texto-suave); }
