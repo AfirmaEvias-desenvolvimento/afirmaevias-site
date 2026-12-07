@@ -42,9 +42,9 @@ export async function rotasCarreiras(app: FastifyInstance, opcoes: { cliente: Cl
     };
     const vagas = filtrarVagas(dados.vagas, filtro);
     return reply.view('pages/carreiras', {
-      titulo: 'Trabalhe conosco | Afirma Evias',
+      titulo: 'Trabalhe Conosco: Vagas em Engenharia Viária | Afirma Evias',
       descricao:
-        'Vagas abertas na Afirma Evias em engenharia viária, supervisão de obras, laboratório e controle tecnológico. Candidate-se ou cadastre-se no banco de talentos.',
+        'Vagas em engenharia viária, supervisão de obras, laboratório e controle tecnológico. Candidate-se ou cadastre seu currículo no banco de talentos.',
       rotaAtual: '/trabalhe-conosco',
       ...base(dados),
       disponivel: dados.disponivel,

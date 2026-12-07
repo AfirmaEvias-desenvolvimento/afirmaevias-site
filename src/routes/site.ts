@@ -5,9 +5,9 @@ import { config } from '../config.js';
 export async function rotasSite(app: FastifyInstance, opcoes: { vagasNoAr?: () => Promise<string[]> } = {}) {
   app.get('/', async (_req, reply) =>
     reply.view('pages/home', {
-      titulo: 'Afirma Evias | Engenharia viária',
+      titulo: 'Ensaios de Asfalto e Solos, Controle Tecnológico | Afirma Evias',
       descricao:
-        'Estudos, projetos, supervisão e controle tecnológico de obras rodoviárias e urbanas. Mais de 20 anos de tradição e inovação.',
+        'Laboratório de ensaios de asfalto, solos, agregados e concreto. Controle tecnológico, supervisão e projetos BIM de rodovias. Curitiba/PR e Marília/SP.',
       rotaAtual: '/',
       home: conteudo.home,
       indicadores: conteudo.indicadores,
@@ -20,9 +20,9 @@ export async function rotasSite(app: FastifyInstance, opcoes: { vagasNoAr?: () =
 
   app.get('/afirma-evias', async (_req, reply) =>
     reply.view('pages/sobre', {
-      titulo: 'A empresa | Afirma Evias',
+      titulo: 'A Empresa: Engenharia Viária desde 2002 | Afirma Evias',
       descricao:
-        'A história da Afirma Evias: a união da Afirma Engenharia (2002) com a E-vias (2016), consolidada na fusão de 2024.',
+        'União da Afirma Engenharia (2002) com a E-vias (2016). 50 mil km de obras fiscalizadas e 700 contratos concluídos em controle tecnológico e projetos viários.',
       rotaAtual: '/afirma-evias',
       sobre: conteudo.sobre,
       indicadores: conteudo.indicadores
@@ -31,9 +31,9 @@ export async function rotasSite(app: FastifyInstance, opcoes: { vagasNoAr?: () =
 
   app.get('/servicos', async (_req, reply) =>
     reply.view('pages/servicos', {
-      titulo: 'Serviços | Afirma Evias',
+      titulo: 'Ensaios de Asfalto, Solos e Concreto, Sondagens | Afirma Evias',
       descricao:
-        'Supervisão e controle tecnológico, projetos em BIM, consultoria, laboratórios fixos e móveis, sondagens, ensaios e levantamentos.',
+        'Ensaios de asfalto (CAUQ, Marshall, Superpave, Hamburgo), solos, agregados, ligantes e concreto. Sondagens, laboratório móvel, FWD e projetos BIM.',
       rotaAtual: '/servicos',
       notaMarcas: conteudo.notaMarcas,
       servicos: conteudo.servicos
@@ -42,9 +42,9 @@ export async function rotasSite(app: FastifyInstance, opcoes: { vagasNoAr?: () =
 
   app.get('/aplicativo', async (_req, reply) =>
     reply.view('pages/aplicativo', {
-      titulo: 'Aplicativo | Afirma Evias',
+      titulo: 'Aplicativo de Controle Tecnológico de Obras | Afirma Evias',
       descricao:
-        'O app Afirma Evias conecta campo e escritório: ensaios georreferenciados, alertas de não conformidade e dashboards analíticos.',
+        'App que registra ensaios georreferenciados em campo, calcula dosagem de CBUQ e MRAF, emite alertas de não conformidade e gera relatórios em PDF e CSV.',
       rotaAtual: '/aplicativo',
       aplicativo: conteudo.aplicativo,
       telasVitrine: conteudo.telasVitrine
@@ -53,9 +53,9 @@ export async function rotasSite(app: FastifyInstance, opcoes: { vagasNoAr?: () =
 
   app.get('/acreditacao-e-certificacao', async (_req, reply) =>
     reply.view('pages/acreditacao', {
-      titulo: 'Acreditação e certificação | Afirma Evias',
+      titulo: 'Certificação ISO 9001 e Comunicado ISO/IEC 17025 | Afirma Evias',
       descricao:
-        'ISO 9001, política da qualidade, missão, visão, valores e comunicado sobre a acreditação ISO/IEC 17025.',
+        'Sistema de gestão da qualidade certificado ISO 9001, política da qualidade e comunicado sobre a acreditação ISO/IEC 17025 do laboratório de ensaios.',
       rotaAtual: '/acreditacao-e-certificacao',
       acreditacao: conteudo.acreditacao
     })
@@ -77,9 +77,9 @@ export async function rotasSite(app: FastifyInstance, opcoes: { vagasNoAr?: () =
 
   app.get('/contato', async (_req, reply) =>
     reply.view('pages/contato', {
-      titulo: 'Contato | Afirma Evias',
+      titulo: 'Orçamento de Ensaios: Curitiba e Marília | Afirma Evias',
       descricao:
-        'Fale com a Afirma Evias sobre controle tecnológico, projetos viários, sondagens ou laboratório. Escritórios em Curitiba/PR e Marília/SP, com atendimento por telefone, WhatsApp e formulário.',
+        'Peça orçamento de ensaios de asfalto e solos, controle tecnológico ou sondagem. (41) 3123-8550, WhatsApp (41) 98713-7780, comercial@afirmaevias.com.br.',
       rotaAtual: '/contato',
       enviado: false,
       erros: [],

@@ -11,6 +11,14 @@ function cep(linha: string) {
   return linha.match(/\d{5}-\d{3}/)?.[0];
 }
 
+// "(41) 3123-8550" -> "+55-41-3123-8550" (mesmo número do tel: da página de contato)
+function telefoneInternacional(numero: string) {
+  const d = numero.replace(/[^0-9]/g, '');
+  return `+55-${d.slice(0, 2)}-${d.slice(2, -4)}-${d.slice(-4)}`;
+}
+const telefoneFixo = telefoneInternacional(conteudo.empresa.telefoneFixo);
+const telefoneCelular = telefoneInternacional(conteudo.empresa.telefoneCelular);
+
 const enderecos = conteudo.empresa.enderecos.map((endereco) => ({
   '@type': 'PostalAddress',
   streetAddress: endereco.linha1,
@@ -26,11 +34,11 @@ const organizacao = {
   name: conteudo.empresa.nome,
   legalName: conteudo.empresa.razaoSocial,
   taxID: conteudo.empresa.cnpj,
-  url: base,
+  url: `${base}/`,
   logo: `${base}/img/logo-horizontal-escuro.png`,
   image: `${base}/img/og.jpg`,
   email: conteudo.empresa.email,
-  telephone: conteudo.empresa.telefoneFixo,
+  telephone: telefoneFixo,
   address: enderecos,
   sameAs: [conteudo.empresa.linkedin, conteudo.empresa.instagram],
   contactPoint: [
@@ -38,7 +46,7 @@ const organizacao = {
       '@type': 'ContactPoint',
       contactType: 'comercial',
       email: conteudo.empresa.email,
-      telephone: conteudo.empresa.telefoneFixo,
+      telephone: telefoneFixo,
       availableLanguage: 'pt-BR'
     },
     {
@@ -53,11 +61,176 @@ const organizacao = {
 const site = {
   '@type': 'WebSite',
   '@id': `${base}/#site`,
-  url: base,
+  url: `${base}/`,
   name: conteudo.empresa.nome,
   inLanguage: 'pt-BR',
   publisher: { '@id': `${base}/#organizacao` }
 };
+
+// Serviços do catálogo: nome e descrição saem do que o próprio site publica em /servicos (content.ts);
+// `url` aponta para a seção ou para a página própria do serviço.
+export const catalogoDeServicos: { nome: string; tipo: string; descricao: string; url: string }[] = [
+  {
+    nome: 'Ensaios de asfalto (misturas asfálticas)',
+    tipo: 'Ensaio de laboratório',
+    descricao:
+      'Projetos de CAUQ e MRAF, dosagem Marshall e Superpave, simulador de tráfego Hamburgo, módulo de resiliência, Flow Number e vida de fadiga.',
+    url: '/servicos#ensaios'
+  },
+  {
+    nome: 'Ensaios de ligantes asfálticos e emulsões',
+    tipo: 'Ensaio de laboratório',
+    descricao: 'Investigação de emulsões e ligantes asfálticos; extração e recuperação de ligante pelo evaporador rotativo (Abson).',
+    url: '/servicos#ensaios'
+  },
+  {
+    nome: 'Ensaios de solos e agregados',
+    tipo: 'Ensaio de laboratório',
+    descricao: 'Caracterização de solos e agregados e dosagem de camadas granulares de base e sub-base.',
+    url: '/servicos#ensaios'
+  },
+  {
+    nome: 'Ensaios de concreto',
+    tipo: 'Ensaio de laboratório',
+    descricao: 'Ensaios de resistência e dosagens de concreto.',
+    url: '/servicos#ensaios'
+  },
+  {
+    nome: 'Sondagens geotécnicas',
+    tipo: 'Sondagem',
+    descricao: 'Sondagem a trado e a percussão, poços de inspeção, prospecção de jazidas e ensaio de densidade in situ.',
+    url: '/servicos#sondagens'
+  },
+  {
+    nome: 'Supervisão e controle tecnológico de obras',
+    tipo: 'Controle tecnológico',
+    descricao:
+      'Planejamento e controle da execução, controle tecnológico e geométrico, ensaios geotécnicos e de materiais, assistência técnica, auditoria de obras e alertas de não conformidade.',
+    url: '/servicos#supervisao'
+  },
+  {
+    nome: 'Laboratórios fixos e móveis',
+    tipo: 'Laboratório de obra',
+    descricao:
+      'Laboratórios em usinas de asfalto e canteiros de obras e unidades móveis que acompanham as frentes de trabalho, com análises imediatas no local de aplicação.',
+    url: '/servicos#laboratorios'
+  },
+  {
+    nome: 'Levantamentos de pavimento',
+    tipo: 'Levantamento',
+    descricao:
+      'Fotogrametria georreferenciada, irregularidade longitudinal e ATR por perfilômetro a laser, FWD, pêndulo britânico e mancha de areia.',
+    url: '/servicos#levantamentos'
+  },
+  {
+    nome: 'Cadastro rodoviário georreferenciado',
+    tipo: 'Cadastro',
+    descricao:
+      'Cadastro georreferenciado de elementos viários, bancos de dados, sistemas de informação geográfica (SIG) e retrorrefletância da sinalização.',
+    url: '/servicos#cadastro'
+  },
+  {
+    nome: 'Projetos rodoviários em BIM',
+    tipo: 'Projeto de engenharia',
+    descricao:
+      'Estudos de viabilidade (EVTEA), estudos preliminares e projetos executivos rodoviários, urbanos e aeroportuários, do LOD 100 ao LOD 400.',
+    url: '/servicos#bim'
+  },
+  {
+    nome: 'Consultoria técnica em engenharia viária',
+    tipo: 'Consultoria',
+    descricao:
+      'Controle de qualidade de projetos (CQP), assistência técnica de obras (ATO), laudos, pareceres, auditorias técnicas e revisão de projetos.',
+    url: '/servicos#consultoria'
+  }
+];
+
+const conhecimentos = [
+  'ensaio de asfalto', 'ensaios de misturas asfálticas', 'CAUQ', 'CBUQ', 'MRAF', 'dosagem Marshall', 'dosagem Superpave',
+  'simulador de tráfego Hamburgo', 'módulo de resiliência', 'Flow Number', 'vida de fadiga', 'ensaio de ligante asfáltico',
+  'emulsão asfáltica', 'extração e recuperação de ligante Abson', 'ensaio de solos', 'caracterização de solos',
+  'ensaio de agregados', 'granulometria', 'base e sub-base granular', 'ensaio de concreto', 'sondagem a trado',
+  'sondagem a percussão', 'poço de inspeção', 'ensaio de densidade in situ', 'controle tecnológico de obras',
+  'supervisão de obras rodoviárias', 'laboratório móvel', 'irregularidade longitudinal', 'perfilômetro a laser',
+  'deflexão com FWD', 'pêndulo britânico', 'mancha de areia', 'fotogrametria', 'cadastro rodoviário', 'SIG',
+  'retrorrefletância', 'projeto rodoviário em BIM', 'EVTEA', 'restauração de pavimentos', 'engenharia viária'
+];
+
+// Só a home, /servicos e /contato levam o bloco completo (escritórios, catálogo e assuntos): nas demais o
+// Organization enxuto acima basta.
+const ROTAS_COM_BLOCO_COMPLETO = new Set(['/', '/servicos', '/contato']);
+
+function organizacaoCompleta() {
+  return {
+    ...organizacao,
+    alternateName: ['Afirma Evias Engenharia Viária', 'Afirma Engenharia', 'E-vias'],
+    description:
+      'Engenharia viária: ensaios de laboratório em asfalto, solos, agregados, ligantes e concreto, controle tecnológico e supervisão de obras rodoviárias e urbanas, sondagens, levantamentos de pavimento e projetos em BIM.',
+    foundingDate: '2002',
+    areaServed: { '@type': 'Country', name: 'Brasil' },
+    contactPoint: [
+      ...organizacao.contactPoint.slice(0, 1).map((p) => ({ ...p, contactType: 'sales', areaServed: 'BR' })),
+      {
+        '@type': 'ContactPoint',
+        contactType: 'customer service',
+        telephone: telefoneCelular,
+        url: `https://wa.me/${conteudo.empresa.whatsapp}`,
+        availableLanguage: 'pt-BR',
+        areaServed: 'BR'
+      },
+      organizacao.contactPoint[1]
+    ],
+    hasCredential: {
+      '@type': 'EducationalOccupationalCredential',
+      name: 'ISO 9001 - Sistema de Gestão da Qualidade',
+      credentialCategory: 'certificação'
+    },
+    department: conteudo.empresa.enderecos.map((e) => ({ '@id': `${base}/#${idDoEscritorio(e.cidade)}` })),
+    knowsAbout: conhecimentos,
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: 'Serviços da Afirma Evias',
+      itemListElement: catalogoDeServicos.map((s) => ({
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: s.nome,
+          serviceType: s.tipo,
+          description: s.descricao,
+          url: `${base}${s.url}`,
+          provider: { '@id': `${base}/#organizacao` }
+        }
+      }))
+    }
+  };
+}
+
+function idDoEscritorio(cidade: string) {
+  return cidade.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+// um ProfessionalService por escritório (Curitiba/PR e Marília/SP), com o endereço que a página de contato publica
+function escritorios() {
+  return conteudo.empresa.enderecos.map((e) => ({
+    '@type': 'ProfessionalService',
+    '@id': `${base}/#${idDoEscritorio(e.cidade)}`,
+    name: `${conteudo.empresa.nome} - ${e.cidade}/${e.uf}`,
+    parentOrganization: { '@id': `${base}/#organizacao` },
+    url: `${base}/contato`,
+    image: `${base}/img/og.jpg`,
+    telephone: telefoneFixo,
+    email: conteudo.empresa.email,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: `${e.linha1} - ${e.linha2.split(' — ')[0]}`,
+      addressLocality: e.cidade,
+      addressRegion: e.uf,
+      postalCode: cep(e.linha2),
+      addressCountry: 'BR'
+    },
+    areaServed: { '@type': 'Country', name: 'Brasil' }
+  }));
+}
 
 // </script> dentro do JSON fecharia a tag antes da hora
 // No código vão duas barras antes do u003c: com uma só, o JavaScript já lia o próprio "<" e nada era escapado.
@@ -88,7 +261,10 @@ function trilha(rotaAtual: string) {
 }
 
 export function dadosEstruturados(rotaAtual: string, titulo: string, descricao: string) {
-  const grafo: Record<string, unknown>[] = [organizacao, site];
+  const completo = ROTAS_COM_BLOCO_COMPLETO.has(rotaAtual);
+  const grafo: Record<string, unknown>[] = completo
+    ? [organizacaoCompleta(), ...escritorios(), site]
+    : [organizacao, site];
 
   grafo.push({
     '@type': 'WebPage',
