@@ -16,9 +16,9 @@
         <div class="painel-sucesso painel-sucesso--claro">
           <p class="painel-sucesso__etiqueta">Situação atual</p>
           <p class="painel-sucesso__protocolo painel-sucesso__protocolo--escuro"><%= registro.status %></p>
-          <p>Registrado em <%= new Date(registro.criado_em).toLocaleDateString('pt-BR') %>.
+          <p>Registrado em <%= formatarDataCurta(registro.criado_em) %>.
           <% if (tipo === 'lgpd' && registro.prazo_em) { %>
-            Prazo de resposta até <%= new Date(registro.prazo_em).toLocaleDateString('pt-BR') %>.
+            Prazo de resposta até <%= formatarDataCurta(registro.prazo_em) %>.
           <% } %></p>
         </div>
       <% } else { %>

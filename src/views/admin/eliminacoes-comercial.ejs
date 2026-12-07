@@ -35,7 +35,7 @@
         <% } %>
         <% pendencias.forEach(function (p) { %>
           <tr>
-            <td class="mono"><%= new Date(p.pedido_em).toLocaleString('pt-BR') %></td>
+            <td class="mono"><%= formatarData(p.pedido_em) %></td>
             <td class="mono"><%= p.lead_id %></td>
             <td><%= p.origem === 'painel' ? 'Exclusão pelo painel' : 'Retenção automática' %></td>
             <td><%= p.origem === 'painel' ? (p.registrado_por_nome || '—') : 'sistema' %></td>
@@ -43,7 +43,7 @@
               <% if (p.status === 'pendente') { %>
                 <span class="etiqueta etiqueta--acao">pendente</span>
               <% } else { %>
-                concluída em <%= new Date(p.concluida_em).toLocaleString('pt-BR') %><% if (p.concluida_por_nome) { %> por <%= p.concluida_por_nome %><% } %>
+                concluída em <%= formatarData(p.concluida_em) %><% if (p.concluida_por_nome) { %> por <%= p.concluida_por_nome %><% } %>
               <% } %>
             </td>
             <td>

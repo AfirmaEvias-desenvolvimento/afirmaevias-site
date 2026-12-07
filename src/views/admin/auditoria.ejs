@@ -21,7 +21,7 @@
         <% } %>
         <% registros.forEach(function (evento) { %>
           <tr>
-            <td class="mono"><%= new Date(evento.criado_em).toLocaleString('pt-BR') %></td>
+            <td class="mono"><%= formatarData(evento.criado_em) %></td>
             <td><%= evento.usuario_email || '—' %></td>
             <td><span class="etiqueta etiqueta--acao"><%= evento.acao %></span></td>
             <td class="mono"><%= evento.entidade || '—' %></td>

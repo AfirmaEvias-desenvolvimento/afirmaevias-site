@@ -5,7 +5,7 @@
     <p class="sobrancelha-admin">Painel</p>
     <h1 class="titulo-admin">Visão geral</h1>
   </div>
-  <p class="topo-conteudo__data"><%= new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }) %></p>
+  <p class="topo-conteudo__data"><%= new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' }) %></p>
 </header>
 
 <div class="corpo">
@@ -76,7 +76,7 @@
             <% ultimosContatos.forEach(function (contato) { %>
               <tr>
                 <td><a href="/admin/dados/contatos/<%= contato.id %>"><%= contato.nome %></a><br><span class="secundario"><%= contato.empresa || contato.email %></span></td>
-                <td class="celula-direita"><span class="etiqueta etiqueta--<%= contato.status.replace(/ /g, '-') %>"><%= contato.status %></span><br><span class="secundario"><%= new Date(contato.criado_em).toLocaleDateString('pt-BR') %></span></td>
+                <td class="celula-direita"><span class="etiqueta etiqueta--<%= contato.status.replace(/ /g, '-') %>"><%= contato.status %></span><br><span class="secundario"><%= formatarDataCurta(contato.criado_em) %></span></td>
               </tr>
             <% }); %>
           </tbody>
@@ -97,7 +97,7 @@
             <% ultimasLgpd.forEach(function (item) { %>
               <tr>
                 <td><a href="/admin/dados/lgpd/<%= item.id %>"><%= item.protocolo %></a><br><span class="secundario"><%= item.nome %> · <%= item.tipo %></span></td>
-                <td class="celula-direita"><span class="etiqueta etiqueta--<%= item.status.replace(/ /g, '-') %>"><%= item.status %></span><br><span class="secundario">prazo <%= new Date(item.prazo_em).toLocaleDateString('pt-BR') %></span></td>
+                <td class="celula-direita"><span class="etiqueta etiqueta--<%= item.status.replace(/ /g, '-') %>"><%= item.status %></span><br><span class="secundario">prazo <%= formatarDataCurta(item.prazo_em) %></span></td>
               </tr>
             <% }); %>
           </tbody>

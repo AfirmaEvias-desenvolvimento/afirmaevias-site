@@ -41,7 +41,7 @@
           <tr>
             <td><%= pessoa.nome %><br><span class="secundario"><%= pessoa.email %></span></td>
             <td><span class="etiqueta etiqueta--<%= pessoa.papel %>"><%= pessoa.papel %></span></td>
-            <td class="secundario"><%= pessoa.ultimo_acesso ? new Date(pessoa.ultimo_acesso).toLocaleString('pt-BR') : 'nunca entrou' %></td>
+            <td class="secundario"><%= pessoa.ultimo_acesso ? formatarData(pessoa.ultimo_acesso) : 'nunca entrou' %></td>
             <td><%= pessoa.ativo ? 'ativo' : 'desativado' %></td>
             <td class="celula-direita">
               <% if (usuario.papel === 'admin' && pessoa.id !== usuario.id) { %>

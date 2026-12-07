@@ -18,7 +18,7 @@ import { iniciarFilaAvisos } from './notificacoes.js';
 import { iniciarIntegracao } from './integracao-servidor.js';
 import { asset } from './assets.js';
 import { dadosEstruturados } from './seo.js';
-import { linhasDeTitulo } from './utils.js';
+import { formatarData, formatarDataCurta, linhasDeTitulo } from './utils.js';
 import { confiancaProxy, hostEscuta, rotasSaude } from './railway.js';
 import { rotaWallpaper } from './wallpaper.js';
 import { rotasSite } from './routes/site.js';
@@ -91,7 +91,9 @@ await app.register(view, {
     heroiPorRota: conteudo.heroiPorRota,
     asset,
     dadosEstruturados,
-    linhas: linhasDeTitulo
+    linhas: linhasDeTitulo,
+    formatarData,
+    formatarDataCurta
   }
 });
 

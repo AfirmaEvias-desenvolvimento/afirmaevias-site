@@ -23,7 +23,7 @@
             <% if (valor === null || valor === undefined || valor === '') { %>
               <span class="secundario">—</span>
             <% } else if (campo.tipo === 'data') { %>
-              <%= new Date(valor).toLocaleString('pt-BR') %>
+              <%= formatarData(valor) %>
             <% } else if (campo.tipo === 'bool' || typeof valor === 'boolean') { %>
               <%= valor ? 'sim' : 'não' %>
             <% } else if (campo.tipo === 'longo') { %>
