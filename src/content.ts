@@ -100,12 +100,12 @@ export const home = {
       alt: 'Vista aérea de um entroncamento rodoviário com viaduto e alças de acesso.'
     },
     {
-      arquivo: 'campo-ensaio.webp',
-      largura: 555,
-      altura: 469,
+      arquivo: 'campo-app-relatorio.webp',
+      largura: 832,
+      altura: 703,
       rotulo: 'Em campo',
       legenda: 'O ensaio é registrado no app no ponto de coleta.',
-      alt: 'Técnico registra no celular a leitura de uma amostra de asfalto apoiada na balança, durante ensaio em campo.'
+      alt: 'Laboratorista mostra no celular o relatório de ensaio do app, com a balança e a amostra ao fundo.'
     },
     {
       arquivo: 'laboratorio-ensaio.webp',
