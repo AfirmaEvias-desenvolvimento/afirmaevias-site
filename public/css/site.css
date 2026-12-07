@@ -735,6 +735,8 @@ p, li { text-wrap: pretty; }
 /* home: a fileira de baixo fica no vão entre as ações e o cartão de números,
    que sobe 3rem (4,5rem a partir de 900 px) por cima do herói */
 .heroi--inicio .heroi__faixa::after { bottom: calc(3rem + (4rem - var(--t) * 3.44) / 2); }
+/* no celular o grafismo ficava solto acima dos números: só do tablet para cima */
+.heroi--inicio .heroi__faixa { display: none; }
 
 .heroi__grade { display: grid; gap: 2.5rem; }
 .heroi__texto { max-width: 46rem; }
@@ -765,7 +767,9 @@ p, li { text-wrap: pretty; }
 /* home: o herói ocupa a primeira tela inteira e a faixa de números
    sobe por cima da borda de baixo */
 .heroi--inicio {
-  min-height: calc(100svh - var(--altura-cabecalho));
+  /* no celular a altura tem teto: em tela alta o texto ia para o pé e sobrava
+     um vazio de foto escura em cima */
+  min-height: min(calc(100svh - var(--altura-cabecalho)), 40rem);
   display: flex; flex-direction: column; justify-content: flex-end;
   /* embaixo: 3rem do cartão de números + 4rem de vão para a fileira do grafismo */
   padding-block: 6rem 7rem;
@@ -781,7 +785,7 @@ p, li { text-wrap: pretty; }
   .heroi { padding-block: 6rem 5rem; }
   .heroi--pagina { padding-block: 6.5rem 5.5rem; }
   .heroi--documento { padding-block: 5rem 4rem; }
-  .heroi--inicio { padding-block: 7rem 9.5rem; }
+  .heroi--inicio { padding-block: 7rem 9.5rem; min-height: calc(100svh - var(--altura-cabecalho)); }
   .heroi--inicio .heroi__apoio { display: block; }
 
   .heroi--imagem::before { background-position: center right; }
@@ -792,8 +796,18 @@ p, li { text-wrap: pretty; }
   }
   .heroi--imagem > .conteiner::before { content: none; }
   .heroi--pagina.heroi--imagem { padding-top: 6.5rem; }
+  .heroi--inicio .heroi__faixa { display: block; }
   .heroi--inicio .heroi__faixa::after { bottom: calc(4.5rem + (5rem - var(--t) * 3.44) / 2); }
 
+}
+
+/* Celular no "site para computador" (ou tablet): o navegador monta a página
+   com 980 px e encolhe tudo para caber, então 100svh vira uma altura de
+   2000 px em unidades da página. Em tela de toque o herói tem teto, e o
+   grafismo de fileiras, que ali ficava solto acima dos números, sai. */
+@media (hover: none) and (pointer: coarse) and (min-width: 900px) {
+  .heroi--inicio { min-height: min(calc(100svh - var(--altura-cabecalho)), 46rem); }
+  .heroi--inicio .heroi__faixa { display: none; }
 }
 
 /* entrada do herói: cada peça chega um pouco depois da anterior */
