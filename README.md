@@ -72,7 +72,7 @@ O roteiro abaixo é o do projeto Railway antigo (Nixpacks, `railway.json` da rai
 3. Configure as variáveis:
    - `SESSION_SECRET` — gere com `openssl rand -hex 32`
    - `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NOME` — cria o primeiro admin na primeira migration
-   - `SITE_URL` — `https://www.afirmaevias.com.br`
+   - `SITE_URL` — `https://afirmaevias.com.br` (canonical, sitemap e robots; o `www.` responde igual. O `institucional.afirmaevias.com.br` foi retirado em 07/12/2026)
    - `NODE_ENV=production`
 4. O `railway.json` já define `npm run migrate && npm start` como start command e `/health` como healthcheck.
 5. Aponte o domínio no Cloudflare para o serviço (CNAME para o host do Railway).

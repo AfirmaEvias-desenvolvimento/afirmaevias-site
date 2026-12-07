@@ -279,6 +279,19 @@ node dist/admin-inicial.js --email <e-mail da pessoa> --nome "<nome>" --designac
   desconhecida. Grava `usuario.criado` na trilha de auditoria com a designação (sem a senha).
 - Os demais usuários (admin/editor) são criados por esse admin em `/admin/usuarios`. A pessoa troca a senha em "Minha senha".
 
+## Domínio e endereços do WordPress antigo (07/12/2026)
+
+- Desde 07/12/2026 o site responde em `https://afirmaevias.com.br` e `https://www.afirmaevias.com.br` (antes: WordPress na KingHost), com
+  `SITE_URL=https://afirmaevias.com.br` (canonical, sitemap e `Sitemap:` do robots). O `institucional.afirmaevias.com.br` foi retirado.
+- `src/redirecionamentos.ts` (instalado no `server.ts` antes das rotas) trata os endereços do WordPress, só no que daria 404:
+  - barra no fim → **301** sem a barra, se a página existir (`/servicos/` → `/servicos`); não mexe em `/admin`, `/api`, estáticos nem POST;
+  - mapa fixo, com ou sem barra → **301**: `/trabalhe-com-a-gente` → `/trabalhe-conosco`; `/clientes-e-cases` → `/servicos`;
+    `/menu`, `/teste_menu`, `/sample-page`, `/2025/05/05/hello-world`, `/category/uncategorized`, `/feed`, `/comments/feed` → `/`;
+    `/wp-sitemap.xml`, `/sitemap_index.xml` → `/sitemap.xml`;
+  - `/wp-admin*`, `/wp-login.php`, `/xmlrpc.php`, `/wp-content/*`, `/wp-includes/*` → **410 Gone** (texto `Gone`);
+  - `/?p=N`, `/?page_id=N` (e `cat`, `tag`, `author`, `attachment_id`) na home → **301** para `/` sem a query.
+  Testes em `src/redirecionamentos.test.ts`. Para o Google trocar os resultados antigos, conferir no Search Console o sitemap novo.
+
 ## Pendências e decisões do dono
 
 1. **Quem é o primeiro admin** do painel do Site na Railway (comando acima). Sem isso, ninguém entra no `/admin`.
@@ -324,7 +337,7 @@ de talentos. Detalhes em `docs/arquitetura/05-terceiros-e-sistemas-relacionados.
   seção 10). Depois o `institucional` com `RH_PUBLICO_URL`. Se o site subir antes, o Trabalhe conosco mostra "Não conseguimos
   carregar as vagas agora" e esconde o formulário; o resto do site não muda.
 - **Endereços do site que o RH precisa liberar** (`RH_SITE_ORIGENS` no `rh`): `https://www.afirmaevias.com.br`,
-  `https://afirmaevias.com.br`, `https://institucional.afirmaevias.com.br`, `https://sae-institucional.up.railway.app`. Endereço
+  `https://afirmaevias.com.br`, `https://sae-institucional.up.railway.app`. O `https://institucional.afirmaevias.com.br` foi retirado em 07/12/2026 (pode sair da lista). Endereço
   fora da lista: a página abre, mas a candidatura dá 403.
 - **Conferência:** `/trabalhe-conosco` mostra o banco de talentos com as 8 áreas; publicada uma vaga no RH, ela aparece em até
   60 s (cache), com a página `/trabalhe-conosco/vagas/<n>`; a candidatura de teste (dados fictícios) aparece no RH em

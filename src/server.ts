@@ -27,6 +27,7 @@ import { rotasCarreiras, urlsDeVagas } from './routes/carreiras.js';
 import { criarClienteCarreiras } from './carreiras.js';
 import { rotasAdmin } from './routes/admin.js';
 import { naoEncontrado } from './nao-encontrado.js';
+import { instalarRedirecionamentosLegados } from './redirecionamentos.js';
 import { registrarEstaticos } from './estaticos.js';
 import { cabecalhosDeSeguranca } from './cabecalhos.js';
 
@@ -47,6 +48,9 @@ const app = Fastify({
   trustProxy,
   bodyLimit: config.uploadMaximoBytes + 1024 * 512
 });
+
+// Endereços do WordPress antigo (07/12/2026): 301/410 antes da 404. Vem antes de qualquer rota (o hook onRoute as coleta).
+instalarRedirecionamentosLegados(app, naoEncontrado);
 
 await app.register(cookie, { secret: config.sessionSecret });
 await app.register(formbody);
@@ -111,7 +115,7 @@ await app.register(rotasCarreiras, { cliente: clienteCarreiras, rhUrl: config.rh
 await app.register(rotasFormularios);
 await app.register(rotasAdmin, { prefix: '/admin' });
 
-app.setNotFoundHandler(naoEncontrado);
+// a 404 (com os redirecionamentos do WordPress antigo) foi instalada logo depois do Fastify()
 
 app.setErrorHandler((erro: any, request, reply) => {
   request.log.error(erro);

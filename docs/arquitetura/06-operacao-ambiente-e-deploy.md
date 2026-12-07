@@ -31,7 +31,7 @@ existência do arquivo `.env` não o carrega: não há `dotenv` na aplicação.
 | `NODE_ENV` | Padrão `development`; se ausente e houver indicador Railway, assume `production` |
 | `RAILWAY_ENVIRONMENT_NAME` / `RAILWAY_ENVIRONMENT` | Indicadores usados para inferir produção; não são credenciais |
 | `PORT` | Porta HTTP, padrão 3000 |
-| `SITE_URL` | Base de sitemap, SEO e links dos avisos; padrão `https://www.afirmaevias.com.br` |
+| `SITE_URL` | Base de sitemap, SEO e links dos avisos; padrão `https://afirmaevias.com.br` |
 | `SESSION_SECRET` | Assinatura do cookie; deve permanecer estável entre processos e deploys |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Criação inicial pela migration se ambos existirem e o e-mail não estiver cadastrado |
 | `ADMIN_NOME` | Nome inicial, padrão `Administrador` |

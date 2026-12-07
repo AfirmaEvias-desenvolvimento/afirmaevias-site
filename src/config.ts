@@ -46,7 +46,7 @@ export const config = {
   porta: Number(process.env.PORT ?? 3000),
   databaseUrl: requerido('DATABASE_URL'),
   sessionSecret: segredoSessao,
-  siteUrl: process.env.SITE_URL ?? 'https://www.afirmaevias.com.br',
+  siteUrl: process.env.SITE_URL ?? 'https://afirmaevias.com.br',
   // Trabalhe conosco (01/12/2026): endereço público do AEVIAS RH, de onde o site lê as vagas publicadas e as áreas do banco
   // de talentos (GET /api/publico/carreiras, do servidor do site) e para onde o NAVEGADOR do candidato envia a candidatura
   // (POST /api/publico/candidaturas, com CORS no RH só para os endereços do site). Também é a origem do aviso de privacidade
