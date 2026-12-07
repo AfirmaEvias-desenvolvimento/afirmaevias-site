@@ -1,0 +1,92 @@
+<%- include('../partials/topo') %>
+
+<section class="heroi heroi--pagina heroi--imagem">
+  <div class="heroi__faixa" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="conteiner">
+    <nav class="carreiras-trilha" aria-label="Você está em">
+      <a href="/servicos">Serviços</a> <span aria-hidden="true">/</span> <span aria-current="page"><%= pagina.nome %></span>
+    </nav>
+    <h1 class="titulo-display titulo-display--medio"><%- linhas(pagina.h1) %></h1>
+    <p class="heroi__chamada"><%= pagina.chamada %></p>
+    <div class="heroi__acoes heroi__acoes--compactas">
+      <a class="botao botao--claro" href="/contato">Pedir orçamento</a>
+      <a class="botao botao--fantasma" href="https://wa.me/<%= empresa.whatsapp %>" target="_blank" rel="noopener">Falar no WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<% if (pagina.grupos) { %>
+  <section class="secao">
+    <div class="conteiner">
+      <div class="cabeca-secao">
+        <h2 class="titulo-secao" data-revelar>Ensaios realizados e <em>normas</em>.</h2>
+      </div>
+      <div class="servico__grupos">
+        <% pagina.grupos.forEach(function (grupo) { %>
+          <div class="grupo" data-revelar>
+            <h3 class="grupo__titulo"><%= grupo.titulo %></h3>
+            <ul class="lista-marcada">
+              <% grupo.ensaios.forEach(function (ensaio) { %>
+                <li><span class="ensaio__nome"><%= ensaio.nome %></span><% if (ensaio.norma) { %><span class="ensaio__norma"><%= ensaio.norma %></span><% } %></li>
+              <% }); %>
+            </ul>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+<% } else { %>
+  <section class="secao">
+    <div class="conteiner">
+      <div class="cabeca-secao">
+        <h2 class="titulo-secao" data-revelar>O que <em>fazemos</em>.</h2>
+      </div>
+      <% if (pagina.itens) { %>
+        <ul class="lista-marcada" data-revelar>
+          <% pagina.itens.forEach(function (item) { %><li><%= item %></li><% }); %>
+        </ul>
+      <% } %>
+      <% if (pagina.gruposDeTexto) { %>
+        <div class="servico__grupos">
+          <% pagina.gruposDeTexto.forEach(function (grupo) { %>
+            <div class="grupo" data-revelar>
+              <h3 class="grupo__titulo"><%= grupo.titulo %></h3>
+              <ul class="lista-marcada">
+                <% grupo.itens.forEach(function (item) { %><li><%= item %></li><% }); %>
+              </ul>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+  </section>
+<% } %>
+
+<% if (pagina.onde || pagina.nota) { %>
+  <section class="secao secao--branca">
+    <div class="conteiner">
+      <% if (pagina.onde) { %>
+        <div class="cabeca-secao">
+          <h2 class="titulo-secao" data-revelar><%= pagina.onde.titulo %></h2>
+        </div>
+        <p class="servico__resumo" data-revelar><%= pagina.onde.texto %></p>
+      <% } %>
+      <% if (pagina.nota) { %><p class="servico__resumo" data-revelar><%= pagina.nota %></p><% } %>
+    </div>
+  </section>
+<% } %>
+
+<section class="secao">
+  <div class="conteiner">
+    <div class="cabeca-secao">
+      <h2 class="titulo-secao" data-revelar>Veja <em>também</em>.</h2>
+    </div>
+    <ul class="lista-marcada" data-revelar>
+      <% veja.forEach(function (outra) { %><li><a href="<%= outra.href %>"><%= outra.nome %></a></li><% }); %>
+      <li><a href="/servicos#<%= pagina.servicoId %>">Todos os serviços da Afirma Evias</a></li>
+    </ul>
+  </div>
+</section>
+
+<%- include('../partials/chamada-contato') %>
+<%- include('../partials/rodape') %>

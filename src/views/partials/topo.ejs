@@ -28,8 +28,9 @@
 <%# A imagem do heroi vem de background-image no CSS: sem este preload o
     navegador so a descobre depois de baixar e interpretar a folha inteira,
     e ela e justamente o maior elemento da tela. %>
-<% if (heroiPorRota[rotaAtual]) { %>
-<link rel="preload" href="<%= heroiPorRota[rotaAtual] %>" as="image" fetchpriority="high">
+<% var heroiDaRota = heroiPorRota[rotaAtual] || (rotaAtual.indexOf('/servicos/') === 0 ? heroiPorRota['/servicos'] : ''); %>
+<% if (heroiDaRota) { %>
+<link rel="preload" href="<%= heroiDaRota %>" as="image" fetchpriority="high">
 <% } %>
 <%# 400 e o texto corrido, 500 o titulo do heroi; 600 aparece na sobrancelha
     e no botao. Os tres estao acima da dobra em toda pagina. %>

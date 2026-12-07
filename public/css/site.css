@@ -1043,6 +1043,12 @@ p, li { text-wrap: pretty; }
 }
 .lista-marcada--clara li::before { background: var(--verde-claro); }
 .lista-marcada--clara li { color: var(--claro-70); }
+.lista-marcada a { color: var(--acento); text-decoration: underline; text-underline-offset: 0.2em; }
+.lista-marcada a:hover { text-decoration-thickness: 2px; }
+/* páginas de serviço (/servicos/...): nome do ensaio e, embaixo, a norma */
+.ensaio__nome { display: block; font-weight: 500; }
+.ensaio__norma { display: block; font-size: 0.88rem; line-height: 1.45; color: var(--texto-suave); }
+.grupo--paginas { margin-top: 1.5rem; }
 
 /* ---------------------------------------------------------- números do app */
 
@@ -3033,3 +3039,4 @@ body.menu-aberto .cookies { visibility: hidden; }
 body[data-rota="/"] .heroi--imagem { --heroi-imagem: url('/img/obra-viaduto.webp'); }
 body[data-rota="/afirma-evias"] .heroi--imagem { --heroi-imagem: url('/img/obra-entroncamento.webp'); }
 body[data-rota="/servicos"] .heroi--imagem { --heroi-imagem: url('/img/obra-pavimentacao.webp'); }
+body[data-rota^="/servicos/"] .heroi--imagem { --heroi-imagem: url('/img/obra-pavimentacao.webp'); }

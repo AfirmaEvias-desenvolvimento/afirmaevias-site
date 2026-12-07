@@ -3,6 +3,7 @@
 // que o Google usa para montar o painel de conhecimento e o resultado rico.
 import { config } from './config.js';
 import * as conteudo from './content.js';
+import { paginaDeServicoPorRota } from './servicos-paginas.js';
 
 const base = config.siteUrl.replace(/\/$/, '');
 
@@ -75,66 +76,66 @@ export const catalogoDeServicos: { nome: string; tipo: string; descricao: string
     tipo: 'Ensaio de laboratório',
     descricao:
       'Projetos de CAUQ e MRAF, dosagem Marshall e Superpave, simulador de tráfego Hamburgo, módulo de resiliência, Flow Number e vida de fadiga.',
-    url: '/servicos#ensaios'
+    url: '/servicos/ensaios-de-asfalto'
   },
   {
     nome: 'Ensaios de ligantes asfálticos e emulsões',
     tipo: 'Ensaio de laboratório',
     descricao: 'Investigação de emulsões e ligantes asfálticos; extração e recuperação de ligante pelo evaporador rotativo (Abson).',
-    url: '/servicos#ensaios'
+    url: '/servicos/ensaios-de-ligantes-asfalticos'
   },
   {
     nome: 'Ensaios de solos e agregados',
     tipo: 'Ensaio de laboratório',
     descricao: 'Caracterização de solos e agregados e dosagem de camadas granulares de base e sub-base.',
-    url: '/servicos#ensaios'
+    url: '/servicos/ensaios-de-solos-e-agregados'
   },
   {
     nome: 'Ensaios de concreto',
     tipo: 'Ensaio de laboratório',
     descricao: 'Ensaios de resistência e dosagens de concreto.',
-    url: '/servicos#ensaios'
+    url: '/servicos/ensaios-de-concreto'
   },
   {
     nome: 'Sondagens geotécnicas',
     tipo: 'Sondagem',
     descricao: 'Sondagem a trado e a percussão, poços de inspeção, prospecção de jazidas e ensaio de densidade in situ.',
-    url: '/servicos#sondagens'
+    url: '/servicos/sondagens'
   },
   {
     nome: 'Supervisão e controle tecnológico de obras',
     tipo: 'Controle tecnológico',
     descricao:
       'Planejamento e controle da execução, controle tecnológico e geométrico, ensaios geotécnicos e de materiais, assistência técnica, auditoria de obras e alertas de não conformidade.',
-    url: '/servicos#supervisao'
+    url: '/servicos/controle-tecnologico'
   },
   {
     nome: 'Laboratórios fixos e móveis',
     tipo: 'Laboratório de obra',
     descricao:
       'Laboratórios em usinas de asfalto e canteiros de obras e unidades móveis que acompanham as frentes de trabalho, com análises imediatas no local de aplicação.',
-    url: '/servicos#laboratorios'
+    url: '/servicos/laboratorio-movel'
   },
   {
     nome: 'Levantamentos de pavimento',
     tipo: 'Levantamento',
     descricao:
       'Fotogrametria georreferenciada, irregularidade longitudinal e ATR por perfilômetro a laser, FWD, pêndulo britânico e mancha de areia.',
-    url: '/servicos#levantamentos'
+    url: '/servicos/levantamentos-de-pavimento'
   },
   {
     nome: 'Cadastro rodoviário georreferenciado',
     tipo: 'Cadastro',
     descricao:
       'Cadastro georreferenciado de elementos viários, bancos de dados, sistemas de informação geográfica (SIG) e retrorrefletância da sinalização.',
-    url: '/servicos#cadastro'
+    url: '/servicos/cadastro-rodoviario'
   },
   {
     nome: 'Projetos rodoviários em BIM',
     tipo: 'Projeto de engenharia',
     descricao:
       'Estudos de viabilidade (EVTEA), estudos preliminares e projetos executivos rodoviários, urbanos e aeroportuários, do LOD 100 ao LOD 400.',
-    url: '/servicos#bim'
+    url: '/servicos/projetos-rodoviarios-bim'
   },
   {
     nome: 'Consultoria técnica em engenharia viária',
@@ -253,8 +254,12 @@ function trilha(rotaAtual: string) {
   const itens: Record<string, unknown>[] = [
     { '@type': 'ListItem', position: 1, name: 'Início', item: base }
   ];
+  const servico = paginaDeServicoPorRota(rotaAtual);
   const nome = NOMES[rotaAtual];
-  if (nome) {
+  if (servico) {
+    itens.push({ '@type': 'ListItem', position: 2, name: 'Serviços', item: `${base}/servicos` });
+    itens.push({ '@type': 'ListItem', position: 3, name: servico.nome, item: `${base}${rotaAtual}` });
+  } else if (nome) {
     itens.push({ '@type': 'ListItem', position: 2, name: nome, item: `${base}${rotaAtual}` });
   }
   return { '@type': 'BreadcrumbList', '@id': `${base}${rotaAtual}#trilha`, itemListElement: itens };
@@ -278,6 +283,23 @@ export function dadosEstruturados(rotaAtual: string, titulo: string, descricao: 
     primaryImageOfPage: `${base}/img/og.jpg`,
     breadcrumb: { '@id': `${base}${rotaAtual}#trilha` }
   });
+
+  // página de serviço: o serviço, oferecido pela Organization (a mesma do @graph, por @id)
+  const servico = paginaDeServicoPorRota(rotaAtual);
+  if (servico) {
+    grafo.push({
+      '@type': 'Service',
+      '@id': `${base}${rotaAtual}#servico`,
+      name: servico.h1,
+      serviceType: servico.tipo,
+      description: servico.descricao,
+      url: `${base}${rotaAtual}`,
+      inLanguage: 'pt-BR',
+      provider: { '@id': `${base}/#organizacao` },
+      areaServed: { '@type': 'Country', name: 'Brasil' },
+      mainEntityOfPage: { '@id': `${base}${rotaAtual}#pagina` }
+    });
+  }
 
   // a home nao tem trilha propria: ela e a raiz
   if (rotaAtual !== '/') grafo.push(trilha(rotaAtual));

@@ -60,6 +60,15 @@
                 <% }); %>
               </div>
             <% } %>
+
+            <% if (servico.paginas && servico.paginas.length) { %>
+              <div class="grupo grupo--paginas">
+                <h3 class="grupo__titulo">Veja em detalhe</h3>
+                <ul class="lista-marcada">
+                  <% servico.paginas.forEach(function (pagina) { %><li><a href="<%= pagina.href %>"><%= pagina.rotulo %></a></li><% }); %>
+                </ul>
+              </div>
+            <% } %>
           </div>
         </div>
       </div>

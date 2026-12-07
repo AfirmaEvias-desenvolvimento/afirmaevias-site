@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import * as conteudo from '../content.js';
 import { config } from '../config.js';
+import { paginasDeServico, paginasDoServico } from '../servicos-paginas.js';
 
 export async function rotasSite(app: FastifyInstance, opcoes: { vagasNoAr?: () => Promise<string[]> } = {}) {
   app.get('/', async (_req, reply) =>
@@ -36,9 +37,27 @@ export async function rotasSite(app: FastifyInstance, opcoes: { vagasNoAr?: () =
         'Ensaios de asfalto (CAUQ, Marshall, Superpave, Hamburgo), solos, agregados, ligantes e concreto. Sondagens, laboratório móvel, FWD e projetos BIM.',
       rotaAtual: '/servicos',
       notaMarcas: conteudo.notaMarcas,
-      servicos: conteudo.servicos
+      // cada bloco ganha os links das páginas de detalhe (src/servicos-paginas.ts)
+      servicos: conteudo.servicos.map((s) => ({ ...s, paginas: paginasDoServico(s.id) }))
     })
   );
+
+  // /servicos/<serviço>: uma página por serviço, com o texto de /servicos e a lista de ensaios do laboratório
+  for (const pagina of paginasDeServico) {
+    app.get(pagina.rota, async (_req, reply) =>
+      reply.view('pages/servico', {
+        titulo: pagina.titulo,
+        descricao: pagina.descricao,
+        rotaAtual: pagina.rota,
+        pagina,
+        veja: pagina.veja.map((slug) => {
+          const outra = paginasDeServico.find((p) => p.slug === slug);
+          if (!outra) throw new Error(`servicos-paginas: "${slug}" não existe (veja de ${pagina.slug})`);
+          return { nome: outra.nome, href: outra.rota };
+        })
+      })
+    );
+  }
 
   app.get('/aplicativo', async (_req, reply) =>
     reply.view('pages/aplicativo', {
@@ -155,6 +174,7 @@ export async function rotasSite(app: FastifyInstance, opcoes: { vagasNoAr?: () =
       '/',
       '/afirma-evias',
       '/servicos',
+      ...paginasDeServico.map((p) => p.rota),
       '/aplicativo',
       '/acreditacao-e-certificacao',
       '/programa-de-integridade',

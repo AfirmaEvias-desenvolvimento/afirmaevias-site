@@ -23,6 +23,7 @@ redes sociais e a relação do site com Ponto, Controle, Laboratório e `aevias-
 | `/` | Home |
 | `/afirma-evias` | A empresa (linha do tempo 2002 → 2016 → 2024 → hoje) |
 | `/servicos` | Serviços (8 áreas de atuação com índice fixo) |
+| `/servicos/<serviço>` | **novo (07/12/2026)** — 10 páginas de serviço para busca: `ensaios-de-asfalto`, `ensaios-de-solos-e-agregados`, `ensaios-de-ligantes-asfalticos`, `ensaios-de-concreto`, `sondagens`, `controle-tecnologico`, `laboratorio-movel`, `levantamentos-de-pavimento`, `projetos-rodoviarios-bim`, `cadastro-rodoviario`. Conteúdo em `src/servicos-paginas.ts` (só texto de `/servicos` e ensaios que o Lab emite, com a fonte de cada um); entram no sitemap e no JSON-LD |
 | `/aplicativo` | Aplicativo Afirma Evias |
 | `/acreditacao-e-certificacao` | ISO 9001, política da qualidade, missão/visão/valores, comunicado 17025 |
 | `/programa-de-integridade` | Compliance, canal externo e canal de relato direto |
