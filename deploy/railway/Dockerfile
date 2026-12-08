@@ -11,8 +11,12 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY tsconfig.json ./
 COPY src src
+COPY public public
+COPY scripts/minificar.mjs scripts/minificar.mjs
 # tsc + postbuild (copia src/views para dist/views); os testes compilados não vão para a imagem
 RUN npm run build && find dist -name '*.test.js' -delete && find dist -name '*.test.js.map' -delete
+# CSS e JS minificados na imagem (o repositório continua legível)
+RUN node scripts/minificar.mjs
 
 FROM node:26-bookworm-slim AS deps
 WORKDIR /app
@@ -29,7 +33,7 @@ COPY --from=deps /app/node_modules node_modules
 COPY package.json ./
 COPY --from=build /app/dist dist
 COPY db db
-COPY public public
+COPY --from=build /app/public public
 # pacote de contrato do AUTH (feed do RH), byte a byte: o SHA-256 é conferido na subida
 COPY contracts/vendor contracts/vendor
 # Currículos ficam no Postgres (bytea): nada é gravado em disco, então não há volume.

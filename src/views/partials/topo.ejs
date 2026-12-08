@@ -39,8 +39,14 @@
 <link rel="preload" href="/fontes/poppins-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fontes/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
 <%# antes da folha de estilo e sem defer: o tema salvo vale ja na primeira pintura %>
+<%# embutidos na página (src/embutidos.ts); o <link> e o src ficam para quem renderiza sem eles %>
+<% if (typeof embutido !== 'undefined') { %>
+<script><%- embutido.tema.texto %></script>
+<style><%- embutido.css.texto %></style>
+<% } else { %>
 <script src="<%= asset('/js/tema.js') %>"></script>
 <link rel="stylesheet" href="<%= asset('/css/site.css') %>">
+<% } %>
 <script type="application/ld+json"><%- dadosEstruturados(rotaAtual, titulo, descricao) %></script>
 </head>
 <body data-rota="<%= rotaAtual %>">

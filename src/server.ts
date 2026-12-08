@@ -5,6 +5,7 @@ import cookie from '@fastify/cookie';
 import formbody from '@fastify/formbody';
 import multipart from '@fastify/multipart';
 import compress from '@fastify/compress';
+import { embutidos } from './embutidos.js';
 import view from '@fastify/view';
 import rateLimit from '@fastify/rate-limit';
 import ejs from 'ejs';
@@ -79,6 +80,8 @@ await app.register(rateLimit, {
 // public/ sem sessão (365 dias de cache em produção), inclusive public/email/logo-afirma-evias.png dos e-mails dos sistemas
 await registrarEstaticos(app, producao);
 
+const embutido = embutidos();
+
 await app.register(view, {
   engine: { ejs },
   root: path.resolve(aqui, 'views'),
@@ -90,6 +93,7 @@ await app.register(view, {
     cookiesCategorias: conteudo.cookies.categorias,
     heroiPorRota: conteudo.heroiPorRota,
     asset,
+    embutido,
     dadosEstruturados,
     linhas: linhasDeTitulo,
     formatarData,
@@ -99,7 +103,7 @@ await app.register(view, {
 
 // nosniff, X-Frame-Options, COOP/CORP, CSP e HSTS (src/cabecalhos.ts); só as imagens de /email/ saem com CORP cross-origin.
 // As páginas do Trabalhe conosco liberam o RH em connect-src e form-action (a candidatura vai do navegador direto ao RH).
-cabecalhosDeSeguranca(app, producao, { origemRh: config.rhPublicoUrl });
+cabecalhosDeSeguranca(app, producao, { origemRh: config.rhPublicoUrl, hashes: { css: embutido.css.hash, tema: embutido.tema.hash } });
 
 // /health/live (processo de pé, healthcheck da Railway) e /health (confere o banco, como sempre)
 rotasSaude(app, () => pool.query('SELECT 1'));

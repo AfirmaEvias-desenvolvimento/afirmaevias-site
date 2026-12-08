@@ -8,6 +8,7 @@ import path from 'node:path';
 import Fastify from 'fastify';
 import { registrarEstaticos } from './estaticos.js';
 import { cabecalhosDeSeguranca } from './cabecalhos.js';
+import { embutidos } from './embutidos.js';
 
 const LOGO = '/email/logo-afirma-evias.png';
 const ASSINATURA_PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -83,6 +84,29 @@ test('em desenvolvimento a imagem também sai, sem cache', async () => {
     assert.match(String(r.headers['cache-control']), /max-age=0\b/);
     assert.equal(r.headers['cross-origin-resource-policy'], 'cross-origin');
     assert.equal(r.headers['strict-transport-security'], undefined);
+  } finally {
+    await a.close();
+  }
+});
+
+test('páginas: CSS e tema embutidos liberados por hash na CSP, e no-transform para a Cloudflare não injetar nada', async () => {
+  const { css, tema } = embutidos();
+  const a = Fastify();
+  await registrarEstaticos(a, true);
+  cabecalhosDeSeguranca(a, true, { hashes: { css: css.hash, tema: tema.hash } });
+  a.get('/pagina', async (_req, reply) => reply.type('text/html; charset=utf-8').send('<p>pagina</p>'));
+  try {
+    const r = await a.inject({ method: 'GET', url: '/pagina' });
+    const csp = String(r.headers['content-security-policy']);
+    assert.ok(csp.includes(`style-src 'self' ${css.hash};`), csp);
+    assert.ok(csp.includes(`script-src 'self' ${tema.hash}`), csp);
+    assert.ok(!csp.includes('unsafe-inline'));
+    assert.equal(r.headers['cache-control'], 'no-transform');
+    assert.ok(!css.texto.includes('\r') && !css.texto.includes('</style'));
+
+    // estáticos continuam com o cache de um ano, sem no-transform
+    const arquivo = await a.inject({ method: 'GET', url: '/css/site.css' });
+    assert.match(String(arquivo.headers['cache-control']), /^public, max-age=31536000$/);
   } finally {
     await a.close();
   }

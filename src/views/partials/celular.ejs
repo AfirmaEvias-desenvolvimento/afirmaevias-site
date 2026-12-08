@@ -3,7 +3,8 @@
     cima da faixa que o print ja traz no topo, na cor do cabecalho do app. %>
 <div class="celular">
   <div class="celular__tela">
-    <img src="/img/app/<%= tela.arquivo %>" width="640" height="1462" loading="lazy" decoding="async" alt="<%= tela.alt %>">
+    <img src="/img/app/<%= tela.arquivo %>" srcset="/img/app/<%= tela.arquivo.replace('.webp', '-360.webp') %> 360w, /img/app/<%= tela.arquivo %> 640w"
+         sizes="(min-width: 900px) 270px, 46vw" width="640" height="1462" loading="lazy" decoding="async" alt="<%= tela.alt %>">
     <div class="celular__status celular__status--<%= tela.barra %>" aria-hidden="true">
       <span class="celular__hora">9:41</span>
       <span class="celular__ilha"></span>

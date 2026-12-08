@@ -83,7 +83,8 @@
     <% home.galeria.forEach(function (foto) { %>
       <li class="galeria__item" data-revelar>
         <figure class="galeria__figura">
-          <img src="/img/<%= foto.arquivo %>" width="<%= foto.largura %>" height="<%= foto.altura %>"
+          <img src="/img/<%= foto.arquivo %>" srcset="/img/<%= foto.arquivo.replace('.webp', '-560.webp') %> 560w, /img/<%= foto.arquivo %> <%= foto.largura %>w"
+               sizes="(min-width: 1100px) 450px, (min-width: 600px) 70vw, 125vw" width="<%= foto.largura %>" height="<%= foto.altura %>"
                loading="lazy" decoding="async" alt="<%= foto.alt %>">
           <figcaption><span class="galeria__rotulo"><%= foto.rotulo %></span><%= foto.legenda %></figcaption>
         </figure>

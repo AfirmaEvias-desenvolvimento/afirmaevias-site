@@ -1251,7 +1251,7 @@ p, li { text-wrap: pretty; }
 .vitrine.is-pausada .vitrine__icone-pausa { display: none; }
 .vitrine.is-pausada .vitrine__icone-tocar { display: block; }
 
-.vitrine__tempo { list-style: none; display: flex; align-items: center; gap: 0.3rem; margin: 0; padding: 0 0.35rem; }
+.vitrine__tempo { list-style: none; display: flex; align-items: center; gap: 0; margin: 0; padding: 0 0.35rem; }
 .vitrine__marca {
   position: relative;
   display: block;
@@ -1264,7 +1264,7 @@ p, li { text-wrap: pretty; }
 .vitrine__marca::before,
 .vitrine__marca span {
   content: '';
-  position: absolute; left: 0; right: 0; top: 50%;
+  position: absolute; left: 3px; right: 3px; top: 50%;
   height: 4px; margin-top: -2px;
   border-radius: 4px;
 }
@@ -1273,7 +1273,7 @@ p, li { text-wrap: pretty; }
 .vitrine__marca span { background: var(--verde-claro); transform-origin: left; transform: scaleX(0); }
 .vitrine__marca.is-ativo { width: 1.9rem; }
 @media (min-width: 600px) {
-  .vitrine__marca { width: 1.1rem; }
+  .vitrine__marca { width: 1.5rem; } /* 24 px: alvo mínimo de toque; a barra desenhada fica com 18 */
   .vitrine__marca.is-ativo { width: 2.75rem; }
 }
 /* a barra da marca ativa é o relógio do disco: quando ela termina de
