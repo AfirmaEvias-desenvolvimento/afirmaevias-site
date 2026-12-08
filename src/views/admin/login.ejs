@@ -23,7 +23,8 @@
 
       <label class="campo-admin">
         <span>E-mail</span>
-        <input type="email" name="email" required autocomplete="username" value="<%= email %>" autofocus>
+        <%# C23: type="text" para aceitar só "nome.sobrenome" (type="email" faz o navegador barrar o envio sem @) %>
+        <input type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" name="email" required autocomplete="username" maxlength="254" value="<%= email %>" autofocus>
       </label>
 
       <label class="campo-admin">

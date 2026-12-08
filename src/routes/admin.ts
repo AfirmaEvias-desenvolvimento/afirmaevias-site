@@ -16,6 +16,7 @@ import { configComercial } from '../comercial-fila.js';
 import { transporteMtls } from '../comercial.js';
 import { concluirPendencia, contarPendenciasAbertas, excluirContatoPeloPainel, listarPendencias } from '../eliminacao-comercial.js';
 import { cabecalhoAnexo, emailValido, limpar, paraCsv } from '../utils.js';
+import { emailDeLogin } from '../login-identificador.js';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -265,7 +266,9 @@ export async function rotasAdmin(app: FastifyInstance) {
     { config: { rateLimit: { max: 10, timeWindow: '15 minutes' } } },
     async (request, reply) => {
       const corpo = request.body as Record<string, string>;
-      const email = limpar(corpo.email, 200);
+      const digitado = limpar(corpo.email, 200);
+      // C23: "gustavo.rocha" vale como gustavo.rocha@afirmaevias.com.br; o freio e a auditoria contam os dois jeitos juntos
+      const email = emailDeLogin(digitado);
       const senha = String(corpo.senha ?? '');
 
       const freada = await contaEstaFreada(email);
@@ -289,7 +292,7 @@ export async function rotasAdmin(app: FastifyInstance) {
           titulo: 'Entrar',
           erro: 'E-mail ou senha não conferem.',
           aviso: null,
-          email,
+          email: digitado,
           usuario: null
         });
       }
