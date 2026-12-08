@@ -250,18 +250,41 @@ const NOMES: Record<string, string> = {
   '/acessibilidade': 'Acessibilidade'
 };
 
-function trilha(rotaAtual: string) {
-  const itens: Record<string, unknown>[] = [
-    { '@type': 'ListItem', position: 1, name: 'Início', item: base }
-  ];
+const ROTA_DE_VAGA = /^\/trabalhe-conosco\/vagas\/\d+$/;
+const SUFIXO_TITULO_VAGA = ' | Trabalhe conosco | Afirma Evias';
+
+function itemDaTrilha(position: number, name: string, url: string) {
+  return { '@type': 'ListItem', position, name, item: url };
+}
+
+// Trilha real da página, ou null quando não há (a home é a raiz; 404, erro, protocolo e páginas de retorno não têm
+// trilha). O Google exige BreadcrumbList com itemListElement de pelo menos 2 itens (Início + a página): uma trilha
+// só com o "Início", ou uma referência `breadcrumb` a um nó que não existe no grafo (era o caso da home),
+// vira o erro crítico "O campo itemListElement não foi encontrado" no Search Console (08/12/2026).
+function trilha(rotaAtual: string, titulo: string) {
+  const inicio = itemDaTrilha(1, 'Início', `${base}/`);
   const servico = paginaDeServicoPorRota(rotaAtual);
-  const nome = NOMES[rotaAtual];
+  let itens: Record<string, unknown>[] | null = null;
   if (servico) {
-    itens.push({ '@type': 'ListItem', position: 2, name: 'Serviços', item: `${base}/servicos` });
-    itens.push({ '@type': 'ListItem', position: 3, name: servico.nome, item: `${base}${rotaAtual}` });
-  } else if (nome) {
-    itens.push({ '@type': 'ListItem', position: 2, name: nome, item: `${base}${rotaAtual}` });
+    itens = [
+      inicio,
+      itemDaTrilha(2, 'Serviços', `${base}/servicos`),
+      itemDaTrilha(3, servico.nome, `${base}${rotaAtual}`)
+    ];
+  } else if (ROTA_DE_VAGA.test(rotaAtual)) {
+    // o título da vaga vem do RH: "<vaga> | Trabalhe conosco | Afirma Evias"
+    const nomeDaVaga = titulo.endsWith(SUFIXO_TITULO_VAGA) ? titulo.slice(0, -SUFIXO_TITULO_VAGA.length).trim() : '';
+    if (nomeDaVaga) {
+      itens = [
+        inicio,
+        itemDaTrilha(2, 'Trabalhe conosco', `${base}/trabalhe-conosco`),
+        itemDaTrilha(3, nomeDaVaga, `${base}${rotaAtual}`)
+      ];
+    }
+  } else if (NOMES[rotaAtual]) {
+    itens = [inicio, itemDaTrilha(2, NOMES[rotaAtual], `${base}${rotaAtual}`)];
   }
+  if (!itens || itens.length < 2) return null;
   return { '@type': 'BreadcrumbList', '@id': `${base}${rotaAtual}#trilha`, itemListElement: itens };
 }
 
@@ -270,6 +293,9 @@ export function dadosEstruturados(rotaAtual: string, titulo: string, descricao: 
   const grafo: Record<string, unknown>[] = completo
     ? [organizacaoCompleta(), ...escritorios(), site]
     : [organizacao, site];
+
+  // a trilha só entra no grafo (e só é referenciada pela WebPage) quando existe de verdade
+  const trilhaDaPagina = trilha(rotaAtual, titulo);
 
   grafo.push({
     '@type': 'WebPage',
@@ -281,7 +307,7 @@ export function dadosEstruturados(rotaAtual: string, titulo: string, descricao: 
     isPartOf: { '@id': `${base}/#site` },
     about: { '@id': `${base}/#organizacao` },
     primaryImageOfPage: `${base}/img/og.jpg`,
-    breadcrumb: { '@id': `${base}${rotaAtual}#trilha` }
+    ...(trilhaDaPagina ? { breadcrumb: { '@id': trilhaDaPagina['@id'] } } : {})
   });
 
   // página de serviço: o serviço, oferecido pela Organization (a mesma do @graph, por @id)
@@ -301,8 +327,7 @@ export function dadosEstruturados(rotaAtual: string, titulo: string, descricao: 
     });
   }
 
-  // a home nao tem trilha propria: ela e a raiz
-  if (rotaAtual !== '/') grafo.push(trilha(rotaAtual));
+  if (trilhaDaPagina) grafo.push(trilhaDaPagina);
 
   return escapar(JSON.stringify({ '@context': 'https://schema.org', '@graph': grafo }));
 }

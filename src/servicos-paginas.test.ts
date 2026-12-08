@@ -150,7 +150,7 @@ test('JSON-LD de cada página de serviço: Service com provider na Organization 
       assert.deepEqual(
         trilha.itemListElement.map((i: any) => [i.position, i.name, i.item]),
         [
-          [1, 'Início', 'https://afirmaevias.com.br'],
+          [1, 'Início', 'https://afirmaevias.com.br/'],
           [2, 'Serviços', 'https://afirmaevias.com.br/servicos'],
           [3, p.nome, `https://afirmaevias.com.br${p.rota}`]
         ],
