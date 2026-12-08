@@ -16,4 +16,6 @@ dist
 *.p12
 *.pfx
 docs
-scripts
+# só o minificador entra: o Dockerfile o copia
+scripts/*
+!scripts/minificar.mjs

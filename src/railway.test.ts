@@ -321,3 +321,22 @@ test('banco real: migrate --runtime dá ao site_app só DML, e o site funciona c
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('deploy/railway: o que o Dockerfile copia do repositório não pode estar fora do contexto (.dockerignore)', () => {
+  const ler = (f: string) => fs.readFileSync(path.join(process.cwd(), f), 'utf8').split(/\r?\n/);
+  const regras = ler('deploy/railway/Dockerfile.dockerignore').filter((l) => l && !l.startsWith('#'));
+  const fora = (arquivo: string) =>
+    regras.reduce((ignorado, regra) => {
+      const nega = regra.startsWith('!');
+      const molde = new RegExp('^' + regra.slice(nega ? 1 : 0).split('**/').map((p) => p.replace(/[.]/g, '\.').replace(/\*/g, '[^/]*')).join('(?:.*/)?') + '(?:/|$)');
+      return molde.test(arquivo) ? !nega : ignorado;
+    }, false);
+  const origens = ler('deploy/railway/Dockerfile')
+    .filter((l) => l.startsWith('COPY ') && !l.includes('--from='))
+    .flatMap((l) => l.slice(5).trim().split(/\s+/).slice(0, -1));
+  assert.ok(origens.includes('scripts/minificar.mjs'));
+  for (const origem of origens) {
+    assert.ok(fs.existsSync(path.join(process.cwd(), origem)), `não existe: ${origem}`);
+    assert.equal(fora(origem), false, `ignorado no contexto da imagem: ${origem}`);
+  }
+});
