@@ -264,6 +264,8 @@ test('robots.txt aponta o sitemap do SITE_URL e favicon e ícones respondem', as
       ['/favicon.ico', /^image\//],
       ['/img/favicon.png', /^image\/png/],
       ['/img/favicon-32.png', /^image\/png/],
+      ['/img/favicon-96.png', /^image\/png/],
+      ['/img/favicon-192.png', /^image\/png/],
       ['/img/apple-touch-icon.png', /^image\/png/],
       ['/site.webmanifest', /./]
     ] as const) {
