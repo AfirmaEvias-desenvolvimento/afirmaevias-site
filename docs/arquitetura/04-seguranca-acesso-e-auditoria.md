@@ -79,9 +79,8 @@ um limite global. O limite do corpo HTTP é o tamanho máximo do upload mais 512
 O servidor define CSP, `nosniff`, `X-Frame-Options: SAMEORIGIN`, política de
 referência, isolamento de origens e bloqueio de câmera, microfone e geolocalização
 (`cabecalhosDeSeguranca` em `src/cabecalhos.ts`, ligado pelo `src/server.ts`).
-A CSP base restringe recursos, formulários e conexões à própria origem. A rota
-extra recebe exceções para o player do YouTube; detalhes no
-[mapa de terceiros](05-terceiros-e-sistemas-relacionados.md).
+A CSP base restringe recursos, formulários e conexões à própria origem, em todas as rotas;
+detalhes no [mapa de terceiros](05-terceiros-e-sistemas-relacionados.md).
 
 `Cross-Origin-Resource-Policy` é `same-origin` em tudo, menos nas imagens de
 `/email/` (`public/email/`, hoje só `logo-afirma-evias.png`), que saem com

@@ -22,7 +22,6 @@
 | `GET /termos-de-uso` | Termos publicados |
 | `GET /portal-do-titular` | Pedido de titular |
 | `GET /acessibilidade` | Declaração de acessibilidade |
-| `GET /bruno_magalhaes` | Página extra com YouTube; marcada como não indexável |
 | `GET /protocolo/:codigo` | Consulta limitada do andamento de um protocolo |
 | `GET /robots.txt` e `GET /sitemap.xml` | Orientação de rastreamento e mapa público |
 | `GET /health` | Executa `SELECT 1` e responde `{ ok: true }` |
@@ -34,7 +33,7 @@
 | `POST /api/consentimento` | Registra a escolha de cookies; retorna JSON |
 | `GET /api/wallpaper/usuarios` | Painel Infra: só números das contas do `/admin` (total ativo, ativas em 24 h, série por hora). Exige `Authorization: Bearer <WALLPAPER_STATS_TOKEN>`; sem a variável (ou com menos de 32 caracteres) responde sempre 401. Cache de 60 s, sem log de acesso e fora do limite por IP (`src/wallpaper.ts`) |
 
-O sitemap contém 12 páginas institucionais (com `/trabalhe-conosco` no lugar de `/trabalhe-com-a-gente`) e as vagas no ar; não inclui a página extra, o painel
+O sitemap contém 12 páginas institucionais (com `/trabalhe-conosco` no lugar de `/trabalhe-com-a-gente`) e as vagas no ar; não inclui o painel
 nem consultas de protocolo. `robots.txt` desautoriza `/admin`, mas não substitui
 a autenticação. Rotas inexistentes e erros recebem páginas próprias.
 

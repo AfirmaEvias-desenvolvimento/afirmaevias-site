@@ -48,7 +48,6 @@ coleção. Uma nova coleção exige conferir também permissões, schema e reten
 | Interações e animações | `public/js/site.js` |
 | Preferência visual | `public/js/tema.js` |
 | Escolha de cookies | `public/js/cookies.js` |
-| Página extra | `src/extra.ts`, `public/js/extra.js` e `public/css/extra.css` |
 
 As fontes Poppins, imagens e PDFs institucionais são locais. `src/assets.ts`
 acrescenta uma versão derivada do conteúdo às URLs usadas pelas views; o cache

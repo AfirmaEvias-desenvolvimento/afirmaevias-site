@@ -140,16 +140,6 @@ export async function rotasSite(app: FastifyInstance, opcoes: { vagasNoAr?: () =
     })
   );
 
-  app.get('/bruno_magalhaes', async (_req, reply) =>
-    reply.view('pages/extra', {
-      titulo: 'Bruno Magalhães | Afirma Evias',
-      descricao: '',
-      rotaAtual: '/bruno_magalhaes',
-      naoIndexar: true,
-      pecas: conteudo.pecas
-    })
-  );
-
   app.get('/acessibilidade', async (_req, reply) =>
     reply.view('pages/acessibilidade', {
       titulo: 'Declaração de acessibilidade | Afirma Evias',

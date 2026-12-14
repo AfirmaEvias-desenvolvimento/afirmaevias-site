@@ -44,22 +44,13 @@ export function cabecalhosDeSeguranca(app: FastifyInstance, producao: boolean, o
     // O site nao usa CDN, fonte externa nem analytics: da para fechar tudo.
     // Nenhum atributo style sobrou nos templates, entao style-src pode ficar em
     // 'self' puro: sem 'unsafe-inline' o navegador recusa qualquer estilo que um
-    // XSS tentasse injetar. Uma rota abre excecao para o player de video e recebe
-    // politica propria, em vez de afrouxar o cabecalho de todas as paginas.
+    // XSS tentasse injetar.
     const paraRh = rh && ehCarreiras(req.url) ? ` ${rh}` : '';
     const base =
       `default-src 'self'; style-src 'self'${estiloEmbutido}; ` +
       `font-src 'self'; connect-src 'self'${paraRh}; form-action 'self'${paraRh}; ` +
       "frame-ancestors 'self'; base-uri 'self'; object-src 'none'";
-    const comVideo = req.url.startsWith('/bruno_magalhaes');
-    reply.header(
-      'Content-Security-Policy',
-      comVideo
-        ? `${base}; script-src 'self'${scriptEmbutido} https://www.youtube.com https://s.ytimg.com; ` +
-          "img-src 'self' data: https://i.ytimg.com; " +
-          'frame-src https://www.youtube.com https://www.youtube-nocookie.com'
-        : `${base}; img-src 'self' data:; script-src 'self'${scriptEmbutido}`
-    );
+    reply.header('Content-Security-Policy', `${base}; img-src 'self' data:; script-src 'self'${scriptEmbutido}`);
     if (producao) reply.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     return payload;
   });

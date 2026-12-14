@@ -127,7 +127,6 @@ async function rotasGeradas(a: Awaited<ReturnType<typeof app>>) {
     '/trabalhe-conosco/vagas/999',
     '/trabalhe-conosco/retorno?r=ok&vaga=12',
     '/trabalhe-conosco/retorno',
-    '/bruno_magalhaes',
     '/trabalhe-com-a-gente',
     '/rota-que-nao-existe',
     '/servicos/pagina-que-nao-existe'
@@ -156,13 +155,13 @@ test('todas as rotas geradas: todo BreadcrumbList tem itemListElement válido e 
 test('home, 404, erro, protocolo e retorno não levam trilha nem referência a ela', async () => {
   const a = await app();
   try {
-    for (const rota of ['/', '/rota-que-nao-existe', '/trabalhe-conosco/vagas/999', '/trabalhe-conosco/retorno?r=ok', '/bruno_magalhaes']) {
+    for (const rota of ['/', '/rota-que-nao-existe', '/trabalhe-conosco/vagas/999', '/trabalhe-conosco/retorno?r=ok']) {
       const html = (await a.inject({ method: 'GET', url: rota })).body;
       const bruto = JSON.stringify(blocosJsonLd(html));
       assert.doesNotMatch(bruto, /BreadcrumbList|#trilha|"breadcrumb"/, rota);
     }
     // /protocolo/:codigo e a página de erro passam rotaAtual '' (consultam banco: aqui direto no gerador)
-    for (const rota of ['', '/', '/trabalhe-conosco/vagas', '/trabalhe-conosco/retorno', '/bruno_magalhaes', '/admin']) {
+    for (const rota of ['', '/', '/trabalhe-conosco/vagas', '/trabalhe-conosco/retorno', '/admin']) {
       const ld = JSON.parse(dadosEstruturados(rota, 'Título | Afirma Evias', 'x'));
       assert.doesNotMatch(JSON.stringify(ld), /BreadcrumbList|#trilha|"breadcrumb"/, `rota "${rota}"`);
       conferirTrilhas([ld], `rota "${rota}"`);

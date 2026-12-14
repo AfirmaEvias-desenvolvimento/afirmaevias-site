@@ -17,7 +17,7 @@ isso, carrega as obrigações de LGPD do sistema.
 
 O que o código implementa:
 
-- **Páginas públicas** (12 rotas indexáveis, mais `/bruno_magalhaes`, não indexável, com vídeo do YouTube).
+- **Páginas públicas** (12 rotas indexáveis).
 - **Formulário de contato** (`POST /contato`): vira registro em `contatos` e, com a integração ligada, lead no Comercial.
 - **Candidatura / envio de currículo**: desde 01/12/2026 (Trabalhe conosco) o formulário vai do navegador direto ao AEVIAS RH
   (`POST <RH_PUBLICO_URL>/api/publico/candidaturas`, PDF até 5 MB), e as vagas são lidas do RH (`GET /api/publico/carreiras`). O
@@ -191,7 +191,7 @@ verificado** se existe outro caminho além de SQL direto). A conta temporária d
 
 Rotas públicas (`src/routes/site.ts`): `/`, `/afirma-evias`, `/servicos`, `/aplicativo`, `/acreditacao-e-certificacao`,
 `/programa-de-integridade`, `/trabalhe-com-a-gente`, `/contato`, `/politica-de-privacidade`, `/termos-de-uso`,
-`/portal-do-titular`, `/acessibilidade`, `/bruno_magalhaes` (não indexável), `/robots.txt` (bloqueia `/admin`),
+`/portal-do-titular`, `/acessibilidade`, `/robots.txt` (bloqueia `/admin`),
 `/sitemap.xml` (12 rotas), `/health` (executa `SELECT 1`), 404 e página de erro. Há ainda `/protocolo/:codigo` e
 `/email/logo-afirma-evias.png` (estático de `public/email/`, o logotipo dos e-mails do AUTH e do Comercial; não renomear).
 
@@ -222,7 +222,7 @@ sequenceDiagram
 - **Protocolo**: mostra só protocolo, tipo/status e datas; é o único dado que o relator anônimo leva.
 
 Segurança de entrega: cabeçalhos (`X-Frame-Options`, `nosniff`, COOP/CORP, HSTS em produção) e CSP restritiva
-(`default-src 'self'`; só `/bruno_magalhaes` abre exceção para YouTube).
+(`default-src 'self'`).
 
 ## 7. Integrações
 
@@ -282,7 +282,7 @@ Conexão 1 do hipersistema, detalhada em [conexao-1-comercial.md](conexao-1-come
   conteúdo (só o tipo no assunto e o link do painel), remetente `EMAIL_FROM`. Sem `RESEND_API_KEY` ou `EMAIL_FROM` fica
   desligado e os avisos esperam na fila do banco (`avisos_email_fila`), com reenvio e recuo até 1 h.
 - **AUTH**: usado apenas pelo listener do feed (autorização do par). Não participa do login do `/admin`.
-- Terceiros (Railway, Cloudflare, GitHub, YouTube, canal externo de denúncias): ver `docs/arquitetura/05-terceiros-e-sistemas-relacionados.md`.
+- Terceiros (Railway, Cloudflare, GitHub, canal externo de denúncias): ver `docs/arquitetura/05-terceiros-e-sistemas-relacionados.md`.
 
 ## 8. Segurança e LGPD
 

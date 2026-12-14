@@ -1,9 +1,6 @@
 // O site promete na política que não carrega script de terceiros, e a CSP
 // só libera 'self'. Este teste cobra isso nos dois lugares onde um terceiro
 // poderia entrar sem ninguém notar: as views e os scripts do cliente.
-//
-// A única exceção declarada é a página extra /bruno_magalhaes (YouTube).
-// Está numa lista explícita: se ela sair, o teste passa a exigir zero.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -20,11 +17,6 @@ function arquivos(pasta: string, extensoes: string[]): string[] {
   }
   return saida;
 }
-
-// arquivos que, por decisão registrada, falam com terceiros
-const EXCECOES = new Set([
-  path.join('public', 'js', 'extra.js') // player do YouTube da página extra
-]);
 
 // qualquer URL absoluta http(s) que não seja link de navegação (<a href>)
 const URL_EXTERNA = /(?:src|srcset|data|poster)\s*=\s*["']https?:\/\/|@import\s+url\(\s*["']?https?:|\bimport\s*\(?\s*["']https?:|\bsrc\s*=\s*['"]https?:\/\//i;
@@ -47,9 +39,8 @@ test('os CSS do site não importam fonte nem imagem de outro domínio', () => {
   }
 });
 
-test('os scripts do cliente só falam com o próprio site, salvo a exceção declarada', () => {
+test('os scripts do cliente só falam com o próprio site', () => {
   for (const arq of arquivos(path.join('public', 'js'), ['.js'])) {
-    if (EXCECOES.has(arq)) continue;
     const texto = fs.readFileSync(path.join(raiz, arq), 'utf8');
     const externas = texto.match(/https?:\/\/(?!(?:www\.)?afirmaevias\.com\.br)[a-z0-9.-]+/gi) ?? [];
     assert.deepEqual(externas, [], `${arq} cita domínio externo: ${externas.join(', ')}`);
@@ -66,12 +57,11 @@ test('nenhum script de analytics ou pixel conhecido aparece no código', () => {
   }
 });
 
-test('a CSP só abre domínio externo na rota da página extra', () => {
+test('a CSP não abre domínio externo em rota nenhuma', () => {
   // a CSP saiu do server.ts para src/cabecalhos.ts (cabecalhosDeSeguranca)
   const fonte = fs.readFileSync(path.join(raiz, 'src', 'cabecalhos.ts'), 'utf8');
   const inicio = fonte.indexOf('const base =');
-  const fim = fonte.indexOf('const comVideo');
-  assert.ok(inicio >= 0 && fim > inicio, 'a política base da CSP não foi encontrada em src/cabecalhos.ts');
-  const base = fonte.slice(inicio, fim);
-  assert.ok(!/https?:\/\//.test(base), 'a política base da CSP não pode citar domínio externo');
+  const fim = fonte.indexOf("reply.header('Strict-Transport-Security'");
+  assert.ok(inicio >= 0 && fim > inicio, 'a política da CSP não foi encontrada em src/cabecalhos.ts');
+  assert.ok(!/https?:\/\//.test(fonte.slice(inicio, fim)), 'a CSP não pode citar domínio externo');
 });

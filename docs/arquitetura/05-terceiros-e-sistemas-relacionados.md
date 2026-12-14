@@ -7,9 +7,8 @@
 
 ## Fronteiras de comunicação
 
-Há quatro relações distintas: infraestrutura que hospeda o sistema; chamada
-do servidor à Resend; recurso YouTube carregado pelo navegador na página extra;
-e links que o visitante decide abrir. Pacotes npm são dependências de software,
+Há três relações distintas: infraestrutura que hospeda o sistema; chamada
+do servidor à Resend; e links que o visitante decide abrir. Pacotes npm são dependências de software,
 não evidência de envio dos formulários a seus mantenedores.
 
 ```mermaid
@@ -22,7 +21,6 @@ flowchart TB
   D[DNS Cloudflare descrito no README] -.->|Resolução do domínio| V
   S -->|POST /emails com chave| R[Resend]
   R --> M[Provedor da caixa da equipe]
-  V -->|Carregamento na página extra| Y[Google / YouTube]
   V -->|Links| L[Denúncias, WhatsApp, Maps, redes sociais e Ponto]
 ```
 
@@ -36,7 +34,6 @@ flowchart TB
 | Cloudflare | DNS orientado pelo README | Resolução do domínio; dados de tráfego HTTP somente se proxy estiver habilitado | Não há API/SDK Cloudflare no site; modo DNS/proxy a confirmar |
 | GitHub / GitHub Actions | Repositório e verificações de push/PR para `main` | Código e saídas da CI; workflow não configura acesso ao banco de produção | `.github/workflows/ci.yml`; vínculo de deploy na Railway a confirmar |
 | npm registry | Instalação das dependências do build e CI | Solicitações de pacotes e metadados técnicos de instalação | `package.json`, `package-lock.json`, `npm ci` |
-| Google / YouTube | Script e iframe na página `/bruno_magalhaes` | Requisições do navegador, IP e metadados técnicos; conteúdo conforme comportamento do provedor | `public/js/extra.js`, CSP em `src/cabecalhos.ts` |
 | Canal externo de denúncias | Link aberto por decisão do visitante | Navegação ao destino e dados preenchidos lá; o site não envia seu formulário direto a esse canal | `integridade.canal.url` em `src/content.ts`; hostname `denuncieonline.azurewebsites.net` |
 | WhatsApp / Meta | Links `wa.me` para atendimento | Navegação e conversa iniciada pelo visitante | Views e `empresa.whatsapp`; sem API de mensagens no servidor |
 | Google Maps | Link de busca dos endereços físicos | URL de busca e navegação do visitante | `empresa.enderecos[].mapsUrl`; sem mapa incorporado |
@@ -75,18 +72,6 @@ webhook de entrega nem confirmação de leitura: aceite do Resend não comprova 
 chegada na caixa. O painel é a fonte para acompanhar os recebimentos, inclusive
 quando um e-mail falha.
 
-## Exceção do YouTube
-
-`extra.js` injeta `https://www.youtube.com/iframe_api` ao executar na página
-extra e cria player com host `https://www.youtube-nocookie.com`. A CSP permite
-scripts de YouTube e `s.ytimg.com`, imagens de `i.ytimg.com` e os frames declarados.
-O carregamento não consulta a escolha de cookies. O bloqueio de autoplay pelo
-navegador não impede o pedido inicial ao provedor.
-
-O nome `nocookie` não significa ausência de comunicação com o Google. `noindex`
-também não impede acesso à página nem carregamento de recursos. As demais
-páginas usam recursos locais; os testes de terceiros mantêm a exceção explícita.
-
 ## Relação com os outros sistemas Afirma Evias
 
 | Sistema | Relação implementada neste site | Limite |
@@ -114,7 +99,6 @@ desse serviço. Autenticar no site não autentica automaticamente nos outros app
 | Resend / caixa da equipe | Registro permanece no banco; o aviso fica na fila e é retentado com recuo, mas pode não chegar |
 | DNS do domínio | O acesso pelo domínio depende da resolução; não existe fallback de DNS na aplicação |
 | Canal externo / WhatsApp / redes / Maps / Ponto | O destino do link pode falhar; não há dependência de API no site |
-| YouTube | Player da página extra pode falhar; páginas institucionais não dependem dele |
 | GitHub Actions / npm | Verificações ou novos builds podem falhar; o processo já em execução não os chama para atender páginas |
 
 ## Como manter o mapa

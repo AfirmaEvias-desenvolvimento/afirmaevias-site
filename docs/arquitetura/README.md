@@ -24,7 +24,6 @@ flowchart LR
   S -->|Aviso opcional| R[Resend]
   R --> C[Caixa de e-mail da equipe]
   V -->|Clique em link| X[Canal externo, redes sociais, mapas e Ponto]
-  V -->|Somente página extra| Y[YouTube]
 ```
 
 Railway é o destino de deploy previsto em `railway.json`. O README orienta DNS

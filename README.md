@@ -11,7 +11,7 @@ ao código. Foi organizada a partir dos documentos do repositório `aevias_contr
 e conferida com a implementação deste site em 21/10/2026.
 
 O [mapa de terceiros e sistemas relacionados](docs/arquitetura/05-terceiros-e-sistemas-relacionados.md)
-detalha Railway, Resend, Cloudflare, GitHub, YouTube, canal externo de denúncias,
+detalha Railway, Resend, Cloudflare, GitHub, canal externo de denúncias,
 redes sociais e a relação do site com Ponto, Controle, Laboratório e `aevias-auth`.
 
 ## Telas
@@ -35,7 +35,7 @@ redes sociais e a relação do site com Ponto, Controle, Laboratório e `aevias-
 | `/acessibilidade` | Declaração de acessibilidade |
 
 Mais `/protocolo/:codigo` (consulta pública), `/robots.txt`, `/sitemap.xml`, `/health`,
-a página extra `/bruno_magalhaes` (não indexável, com YouTube), 404 e página de erro.
+404 e página de erro.
 `/email/logo-afirma-evias.png` (arquivo de `public/email/`) é o logotipo que os e-mails do AUTH e do
 Comercial carregam deste site: público, cache longo e liberado para outra origem. Não renomear nem apagar.
 
