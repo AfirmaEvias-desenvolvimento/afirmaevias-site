@@ -32,6 +32,7 @@ import { naoEncontrado } from './nao-encontrado.js';
 import { instalarRedirecionamentosLegados } from './redirecionamentos.js';
 import { registrarEstaticos } from './estaticos.js';
 import { cabecalhosDeSeguranca } from './cabecalhos.js';
+import { exigirOrigemCloudflare } from './origem.js';
 
 const aqui = path.dirname(fileURLToPath(import.meta.url));
 
@@ -55,6 +56,9 @@ const app = Fastify({
 
 // Endereços do WordPress antigo (07/12/2026): 301/410 antes da 404. Vem antes de qualquer rota (o hook onRoute as coleta).
 instalarRedirecionamentosLegados(app, naoEncontrado);
+
+// Só a Cloudflare entra (ORIGEM_CF_SEGREDO + regra de cabeçalho na zona); sem a variável fica desligado (src/origem.ts).
+exigirOrigemCloudflare(app);
 
 await app.register(cookie, { secret: config.sessionSecret });
 await app.register(formbody);
