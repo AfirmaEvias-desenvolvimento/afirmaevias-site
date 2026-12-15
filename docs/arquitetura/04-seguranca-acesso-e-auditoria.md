@@ -84,6 +84,32 @@ de cookies permite 30 registros e a consulta de protocolo, 20, no mesmo período
 `global: false` no plugin significa que outras rotas não herdam automaticamente
 um limite global. O limite do corpo HTTP é o tamanho máximo do upload mais 512 KiB.
 
+## Antispam do formulário de contato
+
+O `POST /contato` (formulário da página /contato e da faixa de contato da home, origem `home`) é aberto e recebia spam
+(11 e 15/12/2026: texto em russo com `<a href>`, e um link solto com nome repetido). Sem captcha e sem serviço de terceiros
+(a CSP é fechada). Quem decide é o servidor (`src/antispam.ts`, `src/routes/forms.ts`); o navegador não tem nenhum script novo.
+
+| Regra | O que faz | Resposta |
+| --- | --- | --- |
+| Campo escondido `website` | Fora da tela (`.mel`), `aria-hidden="true"`, `tabindex="-1"`, `autocomplete="off"`: gente não o vê, leitor de tela não o lê. Preenchido = robô | descarte silencioso |
+| Ficha assinada | Campo `ficha` com a hora de montagem da página, assinada por HMAC (segredo de sessão do site, escopo `contato`). Aceita entre 3 s e 24 h após a montagem. HTML do site nunca é cacheado pela Cloudflare (`cf-cache-status: DYNAMIC`), então cada visita recebe a sua | erro visível, texto preservado ("foi rápido demais" ou "recarregue a página") |
+| HTML | tags comuns, `href=`, BBCode `[url=` em qualquer campo | descarte silencioso |
+| Alfabeto | cirílico, chinês, japonês, coreano, árabe, tailandês, hebraico, devanágari: 30% das letras do pedido, ou 50% de um campo (nome, sobrenome, empresa, assunto, mensagem). Latino com acento e grego (fórmulas) passam | descarte silencioso |
+| Links em campo curto | qualquer endereço (`http://`, `https://`, `www.`) em nome, sobrenome, empresa, telefone ou CNPJ | descarte silencioso |
+| Quantidade de links | até 2 no pedido (assunto + mensagem) passam: o site da empresa e mais uma pasta ou edital. 3 ou mais | descarte silencioso |
+| Nome repetido com link | nome = sobrenome e algum link (padrão do spam real de 11/12) | descarte silencioso |
+| Link no assunto, ou mensagem que é só um link | pode ser gente | erro visível, texto preservado |
+| Cota por IP | 5 envios aceitos por hora e 20 por dia por IP do visitante (`CF-Connecting-IP` só quando o salto é da Cloudflare, `src/ip-cliente.ts`). Erro de preenchimento não gasta a cota. Em memória, 1 réplica (com mais, vale por réplica). Soma-se ao freio de rajada do plugin (6 tentativas em 10 min) | HTTP 429 visível, com texto preservado e o pedido de falar por WhatsApp ou e-mail |
+
+Por que erro visível na cota e nos casos duvidosos: um escritório inteiro pode sair por um IP só, e quem é gente nunca pode
+achar que o pedido foi enviado. Só o que uma pessoa não escreve (HTML, outro alfabeto, link no nome, enxurrada de links)
+é descartado em silêncio.
+
+Log do descarte: só `evento` (`contato_descartado` ou `contato_recusado`) e `motivo` (`campo_escondido`, `html`, `alfabeto`,
+`link_em_campo_curto`, `muitos_links`, `nome_repetido_com_link`, `cota_ip`, `ficha_*`...). A data é a do próprio log. Sem nome,
+e-mail, texto nem IP. Para contar, filtre o log do serviço `institucional` por esses eventos.
+
 ## Cabeçalhos e origem
 
 O servidor define CSP, `nosniff`, `X-Frame-Options: SAMEORIGIN`, política de

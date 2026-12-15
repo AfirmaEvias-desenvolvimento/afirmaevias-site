@@ -215,7 +215,7 @@ sequenceDiagram
   participant DB as Postgres
   participant E as Resend
   P->>S: POST formulário (aceite obrigatório onde aplicável)
-  S->>S: limpa e valida; honeypot "website" no contato
+  S->>S: limpa e valida; antispam no contato (campo escondido "website", ficha, filtro, cota por IP)
   S->>DB: INSERT (contato também cria linha em leads_comercial se a integração está ligada)
   S-->>E: aviso sem conteúdo ("leia no painel"), sem esperar nem falhar
   S-->>P: página de confirmação (relato e LGPD mostram o protocolo)
@@ -303,7 +303,7 @@ Conexão 1 do hipersistema, detalhada em [conexao-1-comercial.md](conexao-1-come
   baixado, dados exportados, senha alterada, usuário criado/alternado, conclusão de pendência. Leitura simples não gera
   evento. Retenção de 12 meses.
 - **Portal do titular**: prazo de 15 dias calculado no banco; o painel alerta quando faltam menos de 5 dias.
-- **Defesas**: rate limit por rota, honeypot no contato, validação de assinatura de arquivo, CSP sem `unsafe-inline`, sem
+- **Defesas**: rate limit por rota, antispam do contato (campo escondido, ficha com tempo mínimo, filtro de conteúdo e cota por IP: `docs/arquitetura/04-seguranca-acesso-e-auditoria.md`), validação de assinatura de arquivo, CSP sem `unsafe-inline`, sem
   recurso externo (teste `terceiros.test.ts`), hash de espera contra enumeração de contas, `Sec-Fetch-Site` conferido na
   conclusão de eliminação, identificadores de SQL do painel validados ao subir.
 - **Gaps humanos** (do `README.md`): nome do Encarregado, existência da caixa do titular, registro no CREA, data do

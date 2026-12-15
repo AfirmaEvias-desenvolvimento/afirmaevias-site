@@ -55,8 +55,9 @@ sequenceDiagram
 ```
 
 Erros de validação retornam HTTP 400 com mensagens e valores para correção.
-O contato possui campo honeypot `website`; preenchido, o handler redireciona
-sem salvar o contato. Contato e candidatura exigem aceite; o pedido de titular
+O contato tem filtro antispam em camadas (`src/antispam.ts`, regras em
+`04-seguranca-acesso-e-auditoria.md`): campo escondido `website`, ficha assinada com tempo mínimo,
+conteúdo de robô e cota por IP. O descarte é silencioso (mesma página de sucesso, nada gravado). Contato e candidatura exigem aceite; o pedido de titular
 exige confirmação de titularidade. O relato direto permite anonimato e não
 grava nome ou e-mail quando a opção anônima está selecionada.
 
