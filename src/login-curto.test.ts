@@ -10,16 +10,15 @@ import view from '@fastify/view';
 import ejs from 'ejs';
 process.env.DATABASE_URL ??= 'postgres://sem-uso:sem-uso@127.0.0.1:1/sem-uso'; // config.ts exige a variável; nada conecta
 
-const chamadas = vi.hoisted(() => ({ autenticar: [] as string[], freio: [] as string[], falhas: [] as string[], limpas: [] as string[], auditoria: [] as unknown[], usuario: null as null | Record<string, unknown> }));
+const chamadas = vi.hoisted(() => ({ autenticar: [] as string[], freio: [] as string[], falhas: [] as string[], limpas: [] as string[], auditoria: [] as unknown[], usuario: null as null | Record<string, any> }));
+// O freio por conta fala com o banco (tentativas_login): aqui é substituído. A senha em si nunca é conferida no site: quem confere
+// é o autenticador (sistema central de contas), injetado abaixo como falso.
 vi.mock('./auth.js', () => ({
-  abrirSessao: async () => {},
-  autenticar: async (email: string) => { chamadas.autenticar.push(email); return chamadas.usuario; },
+  COOKIE_SESSAO: '__Host-sae_site_sessao',
+  autenticadorPadrao: () => { throw new Error('o teste injeta o autenticador'); },
   contaEstaFreada: async (email: string) => { chamadas.freio.push(email); return false; },
-  fecharSessao: async () => {},
-  gerarHashSenha: async () => 'x',
   limparTentativas: async (email: string) => { chamadas.limpas.push(email); },
-  registrarTentativaFalha: async (email: string) => { chamadas.falhas.push(email); },
-  usuarioDaRequisicao: async () => null
+  registrarTentativaFalha: async (email: string) => { chamadas.falhas.push(email); }
 }));
 vi.mock('./audit.js', () => ({ registrarAuditoria: async (o: unknown) => { chamadas.auditoria.push(o); } }));
 
@@ -43,7 +42,18 @@ async function app() {
     viewExt: 'ejs',
     defaultContext: { siteUrl: config.siteUrl, navegacao: conteudo.navegacao, empresa: conteudo.empresa, asset }
   });
-  await a.register(rotasAdmin, { prefix: '/admin' });
+  const autenticador = {
+    entrar: async (_req: unknown, _reply: unknown, email: string) => {
+      chamadas.autenticar.push(email);
+      return chamadas.usuario ? { ok: true as const, usuario: chamadas.usuario } : { ok: false as const, motivo: 'negado' as const };
+    },
+    sessao: async () => null,
+    usuario: async () => null,
+    sair: async () => null,
+    cookiePresente: () => false,
+    limparCookies: () => {}
+  };
+  await a.register(rotasAdmin, { prefix: '/admin', autenticador: autenticador as any });
   return a;
 }
 

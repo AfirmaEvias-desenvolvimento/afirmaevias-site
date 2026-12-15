@@ -14,7 +14,8 @@ import pg from 'pg';
 import rateLimit from '@fastify/rate-limit';
 import { confiancaProxy, hostEscuta, publicHttp, rotasSaude, saltosProxy } from './railway.js';
 import { aplicarRuntime, lerSql, pedeRuntime } from './migracao.js';
-import { conferirSenha, criarAdminInicial, lerPedido } from './admin-inicial.js';
+import * as adminInicial from './admin-inicial.js';
+import { criarAdminInicial, lerPedido } from './admin-inicial.js';
 
 async function ipEProtocolo(env: NodeJS.ProcessEnv, headers: Record<string, string>) {
   const app = Fastify({ trustProxy: confiancaProxy(env) });
@@ -158,15 +159,16 @@ test('migração: --runtime é opt-in e os dois SQL estão no pacote', () => {
   assert.doesNotMatch(runtime, /PASSWORD/i, 'nenhuma senha no SQL versionado');
 });
 
-test('admin-inicial: argumentos conferidos, senha nunca por argumento', () => {
+test('admin-inicial: argumentos conferidos, nenhuma senha (nem por argumento, nem pela entrada)', () => {
   const ok = lerPedido(['--email', 'pessoa@exemplo.test', '--nome', 'Pessoa Designada', '--designacao', 'designada pelo dono em 19/11/2026 por e-mail']);
   assert.deepEqual(ok, { email: 'pessoa@exemplo.test', nome: 'Pessoa Designada', designacao: 'designada pelo dono em 19/11/2026 por e-mail' });
   assert.throws(() => lerPedido(['--email', 'pessoa@exemplo.test', '--nome', 'P']), /--designacao/);
   assert.throws(() => lerPedido(['--email', 'x', '--nome', 'P', '--designacao', 'designação válida']), /--email/);
   assert.throws(() => lerPedido(['--senha', 'segredo123456']), /opção desconhecida/);
   assert.throws(() => lerPedido(['--email']), /sem valor/);
-  assert.throws(() => conferirSenha('curta12'), /8 caracteres/);
-  assert.equal(conferirSenha('01234567'), '01234567');
+  // o perfil nasce sem senha: a do SAE é conferida no sistema central, e este comando não lê nem grava nenhuma
+  assert.deepEqual(Object.keys(adminInicial).sort(), ['criarAdminInicial', 'lerPedido']);
+  assert.equal(adminInicial.criarAdminInicial.length, 2, 'só o banco e o pedido');
 });
 
 const EMBRULHO = (comando: string) =>
@@ -300,16 +302,14 @@ test('banco real: migrate --runtime dá ao site_app só DML, e o site funciona c
     await limparSessoesExpiradas();
 
     // primeiro admin pelo comando, com o papel do runtime; o segundo é recusado
-    const hash = async (s: string) => `hash-de-teste:${s.length}`;
-    const pedido = { email: 'designada@exemplo.test', nome: 'Pessoa Designada', designacao: 'designada pelo dono (teste)' };
-    const id = await criarAdminInicial(app as any, pedido, '0123456789', hash);
-    const [criado] = (await app.query('SELECT papel, ativo, senha_hash FROM admin_usuarios WHERE id = $1', [id])).rows;
-    assert.deepEqual(criado, { papel: 'admin', ativo: true, senha_hash: 'hash-de-teste:10' });
+    const pedido = { email: 'Designada@Exemplo.test', nome: 'Pessoa Designada', designacao: 'designada pelo dono (teste)' };
+    const id = await criarAdminInicial(app as any, pedido);
+    const [criado] = (await app.query('SELECT email, papel, ativo, senha_hash, auth_user_id FROM admin_usuarios WHERE id = $1', [id])).rows;
+    assert.deepEqual(criado, { email: 'designada@exemplo.test', papel: 'admin', ativo: true, senha_hash: null, auth_user_id: null }, 'só o perfil: sem senha e sem vínculo (o RH libera, o login vincula)');
     const [trilha] = (await app.query(`SELECT acao, detalhes FROM auditoria WHERE entidade_id = $1`, [id])).rows;
     assert.equal(trilha.acao, 'usuario.criado');
     assert.equal(trilha.detalhes.designacao, pedido.designacao);
-    assert.equal(JSON.stringify(trilha.detalhes).includes('0123456789'), false, 'senha fora da trilha');
-    await assert.rejects(criarAdminInicial(app as any, { ...pedido, email: 'outra@exemplo.test' }, '0123456789', hash), /Já existe administrador ativo/);
+    await assert.rejects(criarAdminInicial(app as any, { ...pedido, email: 'outra@exemplo.test' }), /Já existe administrador ativo/);
     assert.equal((await app.query(`SELECT count(*)::int AS n FROM admin_usuarios`)).rows[0].n, 1, 'a recusa não deixou nada');
   } finally {
     await app?.end().catch(() => {});

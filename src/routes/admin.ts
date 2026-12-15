@@ -1,16 +1,15 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { consultar, consultarUm, contar } from '../db.js';
 import {
-  abrirSessao,
-  autenticar,
+  autenticadorPadrao,
   contaEstaFreada,
-  fecharSessao,
-  gerarHashSenha,
   limparTentativas,
   registrarTentativaFalha,
-  type UsuarioAdmin,
-  usuarioDaRequisicao
+  type Autenticador,
+  type SessaoAdmin,
+  type UsuarioAdmin
 } from '../auth.js';
+import { ErroAuth } from '../auth-cliente.js';
 import { registrarAuditoria } from '../audit.js';
 import { configComercial } from '../comercial-fila.js';
 import { transporteMtls } from '../comercial.js';
@@ -21,6 +20,32 @@ import { emailDeLogin } from '../login-identificador.js';
 declare module 'fastify' {
   interface FastifyRequest {
     usuario?: UsuarioAdmin | null;
+    /** sessão reconhecida (as chaves do sistema central ficam no servidor; só a "Minha senha" as usa) */
+    sessaoAdmin?: SessaoAdmin;
+  }
+}
+
+const ERRO_ENTRADA = 'E-mail ou senha não conferem.';
+const ERRO_INDISPONIVEL = 'Não foi possível entrar agora. Tente de novo em instantes.';
+const ERRO_LIMITE = 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.';
+const AVISO_PERFIL_CRIADO = 'Perfil criado. O acesso ao painel é liberado pelo RH, na aba de sistemas da pessoa.';
+
+/**
+ * Proteção contra requisição forjada de outro site (CSRF) nos formulários do painel: o cookie é SameSite=Lax, e mesmo assim
+ * toda requisição que altera algo precisa vir da própria origem. O navegador informa a origem em Sec-Fetch-Site (a regra que
+ * a eliminação do Comercial já usava); sem esse cabeçalho (navegador antigo), vale o Origin comparado ao host atendido.
+ * Sem nenhum dos dois (ferramenta de linha de comando), segue: um navegador sempre manda um deles.
+ */
+export function origemPermitida(cabecalhos: Record<string, string | string[] | undefined>, host: string): boolean {
+  const fetchSite = cabecalhos['sec-fetch-site'];
+  if (typeof fetchSite === 'string' && fetchSite) return fetchSite === 'same-origin' || fetchSite === 'none';
+  const origem = cabecalhos['origin'];
+  if (typeof origem !== 'string' || !origem) return true;
+  try {
+    const semPadrao = (h: string) => h.toLowerCase().replace(/:(80|443)$/, '');
+    return semPadrao(new URL(origem).host) === semPadrao(host);
+  } catch {
+    return false;
   }
 }
 
@@ -244,18 +269,47 @@ async function colunasSemBinario(tabela: string) {
   return lista;
 }
 
-async function exigirLogin(request: FastifyRequest, reply: FastifyReply) {
-  const usuario = await usuarioDaRequisicao(request);
-  if (!usuario) {
-    return reply.redirect(`/admin/login?destino=${encodeURIComponent(request.url)}`);
-  }
-  request.usuario = usuario;
-}
+export type OpcoesAdmin = { autenticador?: Autenticador };
 
-export async function rotasAdmin(app: FastifyInstance) {
+export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {}) {
+  const auth = opcoes.autenticador ?? autenticadorPadrao();
+
+  // Toda requisição que altera algo vem da própria origem (ver origemPermitida): vale para o login e para o resto do painel.
+  app.addHook('onRequest', async (request, reply) => {
+    if (request.method === 'GET' || request.method === 'HEAD' || request.method === 'OPTIONS') return;
+    if (!origemPermitida(request.headers, request.host)) return reply.code(403).send('Origem da requisição inválida.');
+  });
+
+  // Sistema central fora do ar (ou sem configuração): 503 e acesso negado; nunca um login alternativo.
+  const indisponivel = (reply: FastifyReply, erro = ERRO_INDISPONIVEL) =>
+    reply.code(503).header('retry-after', '30').view('admin/login', { titulo: 'Entrar', erro, aviso: null, email: '', usuario: null });
+
+  async function exigirLogin(request: FastifyRequest, reply: FastifyReply) {
+    let sessao: SessaoAdmin | null;
+    try {
+      sessao = await auth.sessao(request);
+    } catch (e) {
+      if (e instanceof ErroAuth) return indisponivel(reply);
+      throw e;
+    }
+    if (!sessao) {
+      // cookie que não vale mais (sessão apagada, senha trocada, acesso retirado): sai do navegador junto
+      if (auth.cookiePresente(request)) auth.limparCookies(reply);
+      return reply.redirect(`/admin/login?destino=${encodeURIComponent(request.url)}`);
+    }
+    request.usuario = sessao.usuario;
+    request.sessaoAdmin = sessao;
+  }
+
   // ------------------------------------------------------------------ login
   app.get('/login', async (request, reply) => {
-    const usuario = await usuarioDaRequisicao(request);
+    let usuario: UsuarioAdmin | null = null;
+    try {
+      usuario = await auth.usuario(request);
+    } catch (e) {
+      // com o sistema central fora do ar a tela de entrada abre do mesmo jeito (o envio responde 503)
+      if (!(e instanceof ErroAuth)) throw e;
+    }
     if (usuario) return reply.redirect('/admin');
     const aviso = limpar((request.query as any)?.aviso, 120) || null;
     return reply.view('admin/login', { titulo: 'Entrar', erro: null, aviso, email: '', usuario: null });
@@ -265,51 +319,51 @@ export async function rotasAdmin(app: FastifyInstance) {
     '/login',
     { config: { rateLimit: { max: 10, timeWindow: '15 minutes' } } },
     async (request, reply) => {
-      const corpo = request.body as Record<string, string>;
+      const corpo = (request.body ?? {}) as Record<string, string>;
       const digitado = limpar(corpo.email, 200);
       // C23: "gustavo.rocha" vale como gustavo.rocha@afirmaevias.com.br; o freio e a auditoria contam os dois jeitos juntos
       const email = emailDeLogin(digitado);
       const senha = String(corpo.senha ?? '');
+      const tela = (status: number, erro: string) =>
+        reply.code(status).view('admin/login', { titulo: 'Entrar', erro, aviso: null, email: digitado, usuario: null });
 
+      // Conta freada: o sistema central nem é consultado (não gasta o limite dele nem entrega diferença de tempo entre contas
+      // que existem e que não existem: a decisão depende só do que foi digitado).
       const freada = await contaEstaFreada(email);
-      // Mesmo freada, a senha e conferida: parar antes economizaria os ~264ms
-      // do bcrypt e devolveria a diferenca de tempo que a enumeracao explora.
-      const usuario = await autenticar(email, senha);
+      const resultado = freada ? ({ ok: false, motivo: 'negado' } as const) : await auth.entrar(request, reply, email, senha);
 
-      if (freada || !usuario) {
-        // Enquanto freada nao registramos nova tentativa. Se registrasse, um
-        // ataque continuo empurraria a janela para sempre e o administrador
-        // legitimo nunca mais entraria - o freio viraria o proprio ataque.
-        if (!freada) await registrarTentativaFalha(email, request.ip);
-        await registrarAuditoria({
-          acao: freada ? 'login.freado' : 'login.falhou',
-          detalhes: { email },
-          ip: request.ip
-        });
-        // Mensagem identica nos dois casos: dizer "conta bloqueada" confirmaria
-        // que a conta existe.
-        return reply.code(401).view('admin/login', {
-          titulo: 'Entrar',
-          erro: 'E-mail ou senha não conferem.',
-          aviso: null,
-          email: digitado,
-          usuario: null
-        });
+      if (resultado.ok) {
+        await limparTentativas(email);
+        await registrarAuditoria({ usuario: resultado.usuario, acao: 'login.ok', ip: request.ip });
+        const destino = limpar((request.query as any)?.destino, 200);
+        return reply.redirect(destino.startsWith('/admin') ? destino : '/admin');
       }
+      if (resultado.motivo === 'indisponivel') {
+        request.log.warn({ evento: 'login_painel_indisponivel' });
+        reply.header('retry-after', '30');
+        return tela(503, ERRO_INDISPONIVEL);
+      }
+      if (resultado.motivo === 'limite') return tela(429, ERRO_LIMITE);
 
-      await limparTentativas(email);
-
-      await abrirSessao(reply, usuario, request.ip, String(request.headers['user-agent'] ?? ''));
-      await registrarAuditoria({ usuario, acao: 'login.ok', ip: request.ip });
-      const destino = limpar((request.query as any)?.destino, 200);
-      return reply.redirect(destino.startsWith('/admin') ? destino : '/admin');
+      // Enquanto freada nao registramos nova tentativa. Se registrasse, um
+      // ataque continuo empurraria a janela para sempre e o administrador
+      // legitimo nunca mais entraria - o freio viraria o proprio ataque.
+      if (!freada) await registrarTentativaFalha(email, request.ip);
+      await registrarAuditoria({
+        acao: freada ? 'login.freado' : 'login.falhou',
+        detalhes: { email },
+        ip: request.ip
+      });
+      // Mensagem identica para freada, senha errada, e-mail inexistente, conta sem acesso ao painel, perfil inativo ou
+      // inexistente: dizer qualquer coisa a mais confirmaria que a conta existe.
+      return tela(401, ERRO_ENTRADA);
     }
   );
 
   app.post('/sair', async (request, reply) => {
-    const usuario = await usuarioDaRequisicao(request);
+    // sem passar pelo sistema central: sair tem de funcionar mesmo com ele fora do ar (o lado local sai primeiro)
+    const usuario = await auth.sair(request, reply);
     if (usuario) await registrarAuditoria({ usuario, acao: 'logout', ip: request.ip });
-    await fecharSessao(request, reply);
     return reply.redirect('/admin/login');
   });
 
@@ -614,80 +668,74 @@ export async function rotasAdmin(app: FastifyInstance) {
     });
   });
 
-  // Nao havia como trocar a propria senha: a inicial vinha de ADMIN_PASSWORD e
-  // so mudava mexendo no banco. Exige a senha atual para que uma sessao roubada
-  // nao consiga tomar a conta.
-  app.post('/minha-senha', { preHandler: exigirLogin }, async (request, reply) => {
-    const corpo = request.body as Record<string, string>;
+  // Minha senha: a senha e a do SAE inteiro, conferida e trocada no sistema central (/v1/account/password) com a chave de
+  // acesso da sessao e a senha atual. Quem troca derruba as sessoes da pessoa em todos os sistemas, inclusive esta.
+  const telaUsuarios = async (request: FastifyRequest, reply: FastifyReply, status: number, erro: string | null) => {
+    const usuarios = await consultar(
+      'SELECT id, nome, email, papel, ativo, ultimo_acesso, criado_em FROM admin_usuarios ORDER BY criado_em'
+    );
+    return reply.code(status).view('admin/usuarios', {
+      titulo: 'Usuários do painel',
+      usuario: request.usuario,
+      rotaAtual: '/admin/usuarios',
+      usuarios,
+      erro,
+      aviso: null
+    });
+  };
+
+  app.post('/minha-senha', { preHandler: exigirLogin, config: { rateLimit: { max: 10, timeWindow: '15 minutes' } } }, async (request, reply) => {
+    const corpo = (request.body ?? {}) as Record<string, string>;
     const atual = String(corpo.senhaAtual ?? '');
     const nova = String(corpo.senhaNova ?? '');
     const repetida = String(corpo.senhaRepetida ?? '');
 
     let erro: string | null = null;
-    if (!(await autenticar(request.usuario!.email, atual))) erro = 'A senha atual não confere.';
+    if (!atual || atual.length > 1024) erro = 'A senha atual não confere.';
     else if (nova.length < 8) erro = 'A nova senha precisa de pelo menos 8 caracteres.';
+    else if (nova.length > 1024) erro = 'A nova senha é longa demais.';
     else if (nova !== repetida) erro = 'A confirmação não bate com a nova senha.';
     else if (nova === atual) erro = 'A nova senha precisa ser diferente da atual.';
+    if (erro) return telaUsuarios(request, reply, 400, erro);
 
-    if (erro) {
-      const usuarios = await consultar(
-        'SELECT id, nome, email, papel, ativo, ultimo_acesso, criado_em FROM admin_usuarios ORDER BY criado_em'
-      );
-      return reply.code(400).view('admin/usuarios', {
-        titulo: 'Usuários do painel',
-        usuario: request.usuario,
-        rotaAtual: '/admin/usuarios',
-        usuarios,
-        erro,
-        aviso: null
-      });
+    let resultado;
+    try {
+      resultado = await auth.trocarSenha(reply, request.sessaoAdmin!, atual, nova);
+    } catch (e) {
+      if (!(e instanceof ErroAuth)) throw e;
+      reply.header('retry-after', '30');
+      return telaUsuarios(request, reply, 503, 'Não foi possível alterar a senha agora. Tente de novo em instantes.');
     }
-
-    await consultar('UPDATE admin_usuarios SET senha_hash = $1 WHERE id = $2', [
-      await gerarHashSenha(nova),
-      request.usuario!.id
-    ]);
-    // derruba as outras sessoes: trocar a senha tem de expulsar quem estava dentro
-    await consultar('DELETE FROM admin_sessoes WHERE usuario_id = $1', [request.usuario!.id]);
+    if (resultado === 'senha_atual') return telaUsuarios(request, reply, 400, 'A senha atual não confere.');
+    if (resultado === 'recusada') return telaUsuarios(request, reply, 400, 'A nova senha não foi aceita. Escolha outra, com pelo menos 8 caracteres.');
+    if (resultado === 'limite') return telaUsuarios(request, reply, 429, ERRO_LIMITE);
+    if (resultado === 'sessao') return reply.redirect('/admin/login');
+    // as sessoes (locais e do sistema central) ja foram encerradas: so a trilha e o caminho de volta ao login
     await registrarAuditoria({ usuario: request.usuario!, acao: 'senha.alterada', ip: request.ip });
     return reply.redirect('/admin/login?aviso=Senha+alterada.+Entre+de+novo.');
   });
 
+  // Criar usuario do painel NAO grava senha: so o perfil (nome, e-mail, papel). Quem libera o acesso ao painel e o RH (aba de
+  // sistemas da pessoa); no primeiro login, o perfil e vinculado a conta pelo e-mail exato (src/auth.ts).
   app.post('/usuarios', { preHandler: exigirLogin }, async (request, reply) => {
     if (request.usuario?.papel !== 'admin') return reply.code(403).send('Só administradores podem criar usuários.');
-    const corpo = request.body as Record<string, string>;
+    const corpo = (request.body ?? {}) as Record<string, string>;
     const nome = limpar(corpo.nome, 120);
-    const email = limpar(corpo.email, 200);
-    const senha = String(corpo.senha ?? '');
+    const email = limpar(corpo.email, 200).toLowerCase();
     const papel = corpo.papel === 'admin' ? 'admin' : 'editor';
-
-    const usuarios = await consultar(
-      'SELECT id, nome, email, papel, ativo, ultimo_acesso, criado_em FROM admin_usuarios ORDER BY criado_em'
-    );
 
     let erro: string | null = null;
     if (!nome) erro = 'Escreva o nome.';
     else if (!emailValido(email)) erro = 'Confira o e-mail.';
-    else if (senha.length < 8) erro = 'A senha precisa de pelo menos 8 caracteres.';
+    else if (await consultarUm('SELECT 1 FROM admin_usuarios WHERE lower(email) = $1', [email])) erro = 'Esse e-mail já tem perfil no painel.';
+    if (erro) return telaUsuarios(request, reply, 400, erro);
 
-    if (erro) {
-      return reply.code(400).view('admin/usuarios', {
-        titulo: 'Usuários do painel',
-        usuario: request.usuario,
-        rotaAtual: '/admin/usuarios',
-        usuarios,
-        erro,
-        aviso: null
-      });
+    try {
+      await consultar('INSERT INTO admin_usuarios (nome, email, papel) VALUES ($1,$2,$3)', [nome, email, papel]);
+    } catch (e) {
+      if ((e as { code?: string }).code !== '23505') throw e;
+      return telaUsuarios(request, reply, 400, 'Esse e-mail já tem perfil no painel.');
     }
-
-    const hash = await gerarHashSenha(senha);
-    await consultar('INSERT INTO admin_usuarios (nome, email, senha_hash, papel) VALUES ($1,$2,$3,$4)', [
-      nome,
-      email,
-      hash,
-      papel
-    ]);
     await registrarAuditoria({
       usuario: request.usuario,
       acao: 'usuario.criado',
@@ -695,7 +743,7 @@ export async function rotasAdmin(app: FastifyInstance) {
       detalhes: { email, papel },
       ip: request.ip
     });
-    return reply.redirect('/admin/usuarios?aviso=Usuário criado');
+    return reply.redirect(`/admin/usuarios?aviso=${encodeURIComponent(AVISO_PERFIL_CRIADO)}`);
   });
 
   app.post('/usuarios/:id/alternar', { preHandler: exigirLogin }, async (request, reply) => {

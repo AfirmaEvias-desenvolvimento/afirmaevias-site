@@ -7,17 +7,17 @@
 // só recebem consultas de autorização. Pré-requisitos locais: AUTH em https://localhost:9446, RH em https://localhost:9545, o
 // repositório do Comercial HS ao lado (com node_modules) e o material do AUTH em <aevias-auth>/.local-v1/consumers/<app>/.
 //   npm run e2e:conexao-1
-// Variáveis: HS_DIR, AUTH_CONSUMERS_DIR, AUTH_INTERNAL_URL, RH_INTERNAL_URL, E2E_HS_PORT, E2E_SITE_PORT.
+// Variáveis: HS_DIR, AUTH_CONSUMERS_DIR, AUTH_INTERNAL_URL, RH_INTERNAL_URL, E2E_HS_PORT, E2E_SITE_PORT e, para a seção J (eliminação pelo
+// /admin), E2E_ADMIN_EMAIL + E2E_ADMIN_SENHA: uma conta REAL do AUTH local com acesso ao app `institucional` (o painel não guarda senha).
 // Saída: tabela de verificações no console e .data/e2e/resultado-conexao-1.json. Código de saída 1 se algo falhar.
 import { spawn, execSync } from 'node:child_process';
-import { createHash, randomBytes, randomUUID, X509Certificate } from 'node:crypto';
+import { createHash, randomUUID, X509Certificate } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import https from 'node:https';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import bcrypt from 'bcryptjs';
 import pg from 'pg';
 
 const raiz = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -125,8 +125,11 @@ async function enviarForm(porta, campos) {
 const EMAIL = `e2e-${randomUUID().slice(0, 8)}@exemplo.test`;
 const NOME = 'Maria E2E';
 const CNPJ_BASE = '11222333000181';
-const ADMIN_EMAIL = 'admin-e2e@exemplo.test';
-const ADMIN_SENHA = randomBytes(24).toString('base64url');
+// O login do /admin é conferido no sistema central de contas (AUTH real do ecossistema local): o site não guarda senha. A seção J precisa
+// de uma conta REAL dele com acesso ao app `institucional`; sem E2E_ADMIN_EMAIL e E2E_ADMIN_SENHA a seção é pulada (e dita como pulada).
+const ADMIN_EMAIL = (process.env.E2E_ADMIN_EMAIL ?? '').trim().toLowerCase();
+const ADMIN_SENHA = process.env.E2E_ADMIN_SENHA ?? '';
+const temAdmin = Boolean(ADMIN_EMAIL && ADMIN_SENHA);
 const form = (extra = {}) => ({ nome: NOME, sobrenome: 'Prova', email: EMAIL, telefone: '(41) 99999-0001', empresa: 'Construtora E2E Ltda', cnpj: '11.222.333/0001-81', assunto: 'Controle tecnológico', mensagem: 'Preciso de um orçamento para controle tecnológico de uma obra rodoviária.', consentimento: 'on', origem: 'contato', ...extra });
 
 try {
@@ -160,8 +163,8 @@ try {
   await cx.connect();
   await cx.query(readFileSync(join(raiz, 'db/schema.sql'), 'utf8'));
   const sq = async (sql, p) => (await cx.query(sql, p)).rows;
-  await sq("insert into admin_usuarios (nome, email, senha_hash, papel) values ('Admin E2E', $1, $2, 'admin')",
-    [ADMIN_EMAIL, await bcrypt.hash(ADMIN_SENHA, 4)]);
+  // só o perfil (sem senha): o vínculo com a conta central acontece no primeiro login
+  if (temAdmin) await sq("insert into admin_usuarios (nome, email, papel) values ('Admin E2E', $1, 'admin')", [ADMIN_EMAIL]);
   const sqlTabela = await sq(`select to_regclass('leads_comercial') t, (select count(*)::int from information_schema.columns where table_name = 'contatos' and column_name = 'cnpj') cnpj`);
   ok('schema do site aplicado (tabela leads_comercial e coluna contatos.cnpj)', !!sqlTabela[0].t && sqlTabela[0].cnpj === 1);
 
@@ -181,6 +184,8 @@ try {
   const siteOn = subirSite(portaSite, dbSite.url, {
     COMERCIAL_API_URL: HS, COMERCIAL_MTLS_CA: cert('institucional', 'ca.crt'), COMERCIAL_MTLS_CERT: cert('institucional', 'api.crt'), COMERCIAL_MTLS_KEY: cert('institucional', 'api.key'),
     COMERCIAL_FILA_INTERVALO_MS: '2000',
+    // o login do /admin vai ao AUTH real, com a mesma identidade institucional-api (COMERCIAL_MTLS_*)
+    AUTH_INTERNAL_URL: AUTH,
   });
   await ate('site ligado no ar', siteVivo(portaSite), { limite: 30_000 });
   const t0 = Date.now();
@@ -271,11 +276,14 @@ try {
   ok('CNPJ preenchido com tamanho errado: o site mostra o erro e NÃO grava', erroCnpj.status === 400 && /Confira o CNPJ/.test(erroCnpj.html), `HTTP ${erroCnpj.status}`);
 
   titulo('J. Eliminação confirmada pelo Comercial');
+  if (!temAdmin) console.log('PULADA: defina E2E_ADMIN_EMAIL e E2E_ADMIN_SENHA (conta real do AUTH local com acesso a `institucional`) para provar a eliminação pelo /admin.');
+  else {
   const origemSite = `http://127.0.0.1:${portaSite}`;
   const login = await fetch(origemSite + '/admin/login', {
     method: 'POST', body: new URLSearchParams({ email: ADMIN_EMAIL, senha: ADMIN_SENHA }), redirect: 'manual'
   });
-  const cookie = login.headers.getSetCookie()[0]?.split(';')[0];
+  // o cookie de sessão do painel é o __Host-sae_site_sessao (o ae_sessao antigo só vem para ser apagado)
+  const cookie = login.headers.getSetCookie().find((c) => c.startsWith('__Host-sae_site_sessao='))?.split(';')[0];
   if (!cookie) throw new Error('Sessão de admin do Site ausente no teste de eliminação (HTTP ' + login.status + ')');
   const postarAdmin = (path, cabecalhos = {}) => fetch(origemSite + '/admin' + path, {
     method: 'POST', headers: { cookie, ...cabecalhos }, redirect: 'manual'
@@ -318,6 +326,7 @@ try {
   ok('lead convertido preserva pendência e registro comercial', vinculada.headers.get('location')?.endsWith('resultado=vinculada') &&
     (await sq('select status from eliminacoes_comercial where id = $1', [pendenciaVinculada.id]))[0].status === 'pendente' &&
     (await hsq('select status from leads where id = $1', [f2.lead_id]))[0].status === 'convertida');
+  }
   void CNPJ_BASE;
 } catch (e) {
   ok(`execução interrompida: ${e.message}`, false);

@@ -23,8 +23,10 @@ original do guia do Chrome e entra agora com os serviços `site` e `site-migrate
 
 - Fastify 5 + EJS (SSR), Postgres próprio, sem build de front. Páginas públicas anônimas e formulários (contato, currículo,
   relato de integridade, portal do titular LGPD, consentimento de cookies).
-- **Painel `/admin` com login PRÓPRIO** (e-mail e senha bcrypt em `admin_usuarios`, sessão em `admin_sessoes`, cookie
-  `ae_sessao`). **Não usa o AUTH** para login; papéis `admin` e `editor`. Sem MFA.
+- **Painel `/admin` com login PRÓPRIO (C14)**: a tela é do site, mas a **senha é conferida no AUTH** (a mesma senha de todos os
+  sistemas; o site não guarda nem compara senha). `admin_usuarios` é só o perfil (nome, e-mail, papel `admin`/`editor`, vínculo
+  `auth_user_id`); a sessão fica em `admin_sessoes` (chaves do AUTH cifradas), cookie `__Host-sae_site_sessao`. O AUTH confirma
+  a sessão a cada requisição (`/v1/authorize`); AUTH fora do ar = 503 no painel (sem login alternativo). Sem MFA.
 - **Uploads:** currículos (PDF/DOC/DOCX até 5 MB) ficam no Postgres (`bytea`). **Nada é gravado em disco: sem volume.**
 - Não depende de AUTH nem de RH para servir páginas e formulários.
 
@@ -112,7 +114,9 @@ node dist/migrate.js --runtime
    `CREATEROLE`, replicação nem `BYPASSRLS` e não é dono de tabela; revoga `CREATE` no schema `public`; concede só
    `SELECT/INSERT/UPDATE/DELETE` nas tabelas, uso das sequences e `EXECUTE` nas funções. Tudo numa transação.
 3. Publica a versão do aviso de privacidade e as áreas de vaga (configuração do feed do RH).
-4. Sem `ADMIN_EMAIL`/`ADMIN_PASSWORD` (não crie essas variáveis na Railway), **não cria admin**.
+4. Sem `ADMIN_EMAIL` (não crie essa variável na Railway), **não cria perfil de admin**. `ADMIN_PASSWORD` não existe mais.
+5. A migração do login central é **aditiva** (`auth_user_id`, `senha_hash` opcional, colunas de sessão): não apaga nem altera nenhum
+   `senha_hash` existente, e a versão anterior do `site` continua funcionando se rodar depois dela.
 
 - Idempotente: pode rodar a cada deploy. Termina com código 0 ("schema aplicado" e "privilegios do site_app aplicados").
 - Sem o papel: para com "Papel site_app ausente" e código 1. A URL e a senha não aparecem no log.
@@ -145,6 +149,7 @@ node dist/migrate.js --runtime
 | `EMAIL_FROM` | `SAE <sae@afirmaevias.com.br>` (único remetente; sem padrão no código). Sem esta ou sem `RESEND_API_KEY`, os avisos ficam na fila do banco e tudo segue no `/admin` | não |
 | `EMAIL_CONTATO`, `EMAIL_RH`, `EMAIL_COMPLIANCE`, `EMAIL_ENCARREGADO` | opcionais: destinos dos avisos (padrão `comercial@` e, para LGPD, `privacidade@afirmaevias.com.br`) | não |
 | `RH_PUBLICO_URL` | **nova** (Trabalhe conosco, 01/12/2026): endereço público do AEVIAS RH, `https://rh.afirmaevias.com.br` (padrão em produção quando a variável não existe) ou `https://sae-rh.up.railway.app`. O servidor do site lê as vagas dali, e o navegador do candidato envia a candidatura para lá. Definida e vazia: o Trabalhe conosco mostra "vagas indisponíveis" e esconde o formulário. Ver "Trabalhe conosco" abaixo | não |
+| `AUTH_INTERNAL_URL` | **login do `/admin`**: `${{shared.AUTH_INTERNAL_URL}}` (`https://auth.railway.internal:9446`). Reserva: `INTEGRACAO_AUTH_URL`. Sem ela (ou com certificado/CA inválidos) o painel responde 503 e o log mostra "login do painel desligado". Usa a identidade `institucional-api` (`COMERCIAL_MTLS_CA/CERT/KEY`, ou `INTEGRACAO_MTLS_CA`/`INTEGRACAO_CLIENT_CERT/KEY` se existirem), então a conexão 1 e o login compartilham o mesmo certificado | não |
 | `WALLPAPER_STATS_TOKEN` | Painel Infra: o mesmo valor de todos os sistemas (gravado pelo coordenador); ver "Painel Infra" abaixo | não |
 
 O `site` **pode subir antes da Fase 4**: sem os arquivos `COMERCIAL_MTLS_*`, a conexão 1 fica desligada (um aviso
@@ -182,9 +187,11 @@ Com menos itens do que o necessário vale o mais à esquerda; sem o cabeçalho, 
 `Forwarded` nunca são lidos. `TRUST_PROXY_HOPS=1` volta ao comportamento antigo (só se a borda mudar). Fora do modo
 Railway (sem `PUBLIC_HTTP=1`) nada muda: `trustProxy: true`, como sempre. Código em `src/railway.ts` (`confiancaProxy`).
 
-Não crie no `site`: `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NOME` (senha de pessoa em variável), a credencial do dono
-(`${{pg-site.PGUSER}}`/`PGPASSWORD`), `AEVIAS_SENHA_PADRAO`, `AUTH_MFA`, `COOKIE_INSECURE`. `AUTH_ISSUER_URL`,
-`AUTH_INTERNAL_URL` e `RH_INTERNAL_URL` não são lidas pelo site (as compartilhadas do projeto não atrapalham).
+Não crie no `site`: `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NOME`, a credencial do dono
+(`${{pg-site.PGUSER}}`/`PGPASSWORD`), `AEVIAS_SENHA_PADRAO`, `AUTH_MFA`, `COOKIE_INSECURE`. `AUTH_INTERNAL_URL` **é lida** (login do
+painel, acima); `AUTH_ISSUER_URL` e `RH_INTERNAL_URL` não são lidas pelo site (as compartilhadas do projeto não atrapalham).
+`SESSION_SECRET` agora também protege as sessões do painel (cifra as chaves do AUTH na linha da sessão, por HKDF-SHA256): sem ela as
+sessões caem a cada deploy.
 
 ### `site-migrate`
 
@@ -229,12 +236,13 @@ O migrate do site lê `DATABASE_URL` (não `MIGRATION_DATABASE_URL`): no `site-m
 |---|---|---|---|---|
 | Site → Comercial (conexão 1) | `comercial.railway.internal:9555`, `POST/GET/DELETE /api/integracao/v1/comercial/leads` | HTTPS mTLS, cliente `institucional-api`; o Comercial confere no AUTH `comercial.lead.create/read/delete` | `COMERCIAL_API_URL`, `COMERCIAL_MTLS_*` | pronto no código; depende da Fase 4 (certificado `institucional-api` não existe na PKI) |
 | Site → AUTH | `auth.railway.internal:9446`, `POST /v1/service-authorize-peer` | HTTPS mTLS, cliente `institucional-api` | `INTEGRACAO_AUTH_URL` | só com o feed ligado |
+| Site → AUTH (login do `/admin`) | `auth.railway.internal:9446`: `/v1/login/password`, `/v1/authorize` (a cada requisição), `/v1/login/refresh`, `/v1/login/logout`, `/v1/account/password` | HTTPS mTLS, cliente `institucional-api` (`login.password` e `authorize` no app `institucional`) | `AUTH_INTERNAL_URL` (+ `COMERCIAL_MTLS_*`) | ligado com a variável; sem ela o painel dá 503 |
 | RH (`rh-collector`) → Site | `site.railway.internal:9557` (`/internal/capabilities`, `/api/integracao/v1/changes`, `snapshots`, `reconciliation`) | HTTPS mTLS; só a identidade `rh-collector` passa, e o AUTH confirma `feed.read`/`capabilities.read` no app `institucional` | `INTEGRACAO_*` | desligado (o RH não tem a fonte) |
 | Site → Resend | `api.resend.com` (SDK oficial, `src/email.ts`) | HTTPS (API key só de envio) | `RESEND_API_KEY`, `EMAIL_FROM`; destinos `EMAIL_CONTATO`/`EMAIL_RH`/`EMAIL_COMPLIANCE`/`EMAIL_ENCARREGADO` | desligado sem a chave ou sem `EMAIL_FROM` |
 | Site → Comercial (link) | — | — | — | retirado em 05/12/2026 a pedido do dono |
 
 E-mail só pela API do Resend. Não há NPS, S&L, Projetos, Laboratório nem Controle. O Site não chama o RH (o RH é que puxa o feed). Login do
-`/admin` é próprio (não passa pelo AUTH).
+`/admin`: tela própria (C14), senha conferida no AUTH (linha acima).
 
 ## O que o AUTH precisa emitir e registrar (Fase 4; o `aevias-auth` não foi alterado)
 
@@ -265,19 +273,21 @@ e verifica os servidores `comercial.railway.internal`/`auth.railway.internal`. R
 
 ## Primeiro administrador do painel
 
-Na Railway não existe `ADMIN_PASSWORD` (senha de pessoa em variável é proibida). Com o banco vazio ninguém entra no
-`/admin` até o dono **designar** a pessoa. Então, uma vez:
+O painel não tem senha própria (é a do SAE, no AUTH). Com o banco vazio ninguém entra no `/admin` até o dono **designar** a
+pessoa **e** o RH liberar o app `institucional` para ela (aba de sistemas da pessoa). Então, uma vez:
 
 ```sh
 railway ssh --service site
 node dist/admin-inicial.js --email <e-mail da pessoa> --nome "<nome>" --designacao "<quem designou, quando, por qual meio>"
-# a senha inicial é pedida no terminal, sem eco; mínimo de 8 caracteres
+# cria só o perfil (nome, e-mail, papel admin); nenhuma senha é pedida
 ```
 
-- Roda com o `DATABASE_URL` do runtime (`site_app`). A senha nunca vai em argumento, variável ou log.
+- Roda com o `DATABASE_URL` do runtime (`site_app`). Não existe senha neste comando. No primeiro login o perfil é ligado à
+  conta do AUTH pelo e-mail exato (`usuario.vinculado` na trilha).
 - Recusa se já houver qualquer admin ativo, se o e-mail já existir, sem `--designacao` (10 a 200 caracteres) ou com opção
   desconhecida. Grava `usuario.criado` na trilha de auditoria com a designação (sem a senha).
-- Os demais usuários (admin/editor) são criados por esse admin em `/admin/usuarios`. A pessoa troca a senha em "Minha senha".
+- Os demais perfis (admin/editor) são criados por esse admin em `/admin/usuarios` (só nome, e-mail e papel; o RH libera o acesso).
+  "Minha senha" troca a senha do SAE inteiro e encerra as sessões da pessoa em todos os sistemas.
 
 ## Domínio e endereços do WordPress antigo (07/12/2026)
 

@@ -32,8 +32,9 @@ existência do arquivo `.env` não o carrega: não há `dotenv` na aplicação.
 | `RAILWAY_ENVIRONMENT_NAME` / `RAILWAY_ENVIRONMENT` | Indicadores usados para inferir produção; não são credenciais |
 | `PORT` | Porta HTTP, padrão 3000 |
 | `SITE_URL` | Base de sitemap, SEO e links dos avisos; padrão `https://afirmaevias.com.br` |
-| `SESSION_SECRET` | Assinatura do cookie; deve permanecer estável entre processos e deploys |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Criação inicial pela migration se ambos existirem e o e-mail não estiver cadastrado |
+| `SESSION_SECRET` | Deriva (HKDF-SHA256) a chave que cifra as chaves do AUTH na sessão do painel; deve permanecer estável entre processos e deploys |
+| `AUTH_INTERNAL_URL` | URL https interna do AUTH (login do `/admin`; reserva `INTEGRACAO_AUTH_URL`); com a identidade `institucional-api` (`INTEGRACAO_MTLS_CA`/`INTEGRACAO_CLIENT_CERT`/`INTEGRACAO_CLIENT_KEY`, reserva `COMERCIAL_MTLS_*`). Sem isto o painel responde 503 |
+| `ADMIN_EMAIL` | Criação do perfil inicial de admin pela migration (sem senha) se o e-mail não estiver cadastrado |
 | `ADMIN_NOME` | Nome inicial, padrão `Administrador` |
 | `RESEND_API_KEY` | Chave só de envio do Resend (segredo). Com `EMAIL_FROM`, liga os avisos; sem uma das duas o envio fica desligado e os avisos ficam na fila do banco |
 | `EMAIL_FROM` | Único remetente de todo e-mail (`src/email.ts`), sem padrão no código; domínio verificado no Resend. No ecossistema: `SAE <sae@afirmaevias.com.br>` |
@@ -43,11 +44,11 @@ existência do arquivo `.env` não o carrega: não há `dotenv` na aplicação.
 
 Sem `SESSION_SECRET`, desenvolvimento usa valor fixo de desenvolvimento;
 produção gera segredo aleatório por inicialização e avisa no log. Reiniciar
-invalida cookies anteriores nesse caso; múltiplas réplicas também não conseguem
-validar entre si cookies assinados com segredos diferentes.
+invalida as sessões do painel nesse caso (as chaves cifradas deixam de decifrar e a pessoa entra de novo); múltiplas
+réplicas também não conseguem validar entre si sessões cifradas com segredos diferentes.
 
-`ADMIN_PASSWORD` não é mecanismo de redefinição: alterar a variável não muda
-a senha já persistida. A troca da própria senha ocorre pelo painel.
+Não existe `ADMIN_PASSWORD`: o painel não tem senha própria. A senha é a do SAE, trocada pelo painel ("Minha senha") ou em
+qualquer outro sistema.
 
 ## Build e Railway
 

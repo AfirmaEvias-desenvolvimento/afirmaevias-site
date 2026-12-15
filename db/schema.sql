@@ -8,22 +8,41 @@ CREATE TABLE IF NOT EXISTS admin_usuarios (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   nome            TEXT        NOT NULL,
   email           TEXT        NOT NULL UNIQUE,
-  senha_hash      TEXT        NOT NULL,
+  -- LEGADO: o login do painel agora é conferido no sistema central de contas (senha única do SAE); nada lê nem grava esta
+  -- coluna. Ela fica (nula nas contas novas) só até a limpeza dos hashes antigos, que é um passo de dados separado.
+  senha_hash      TEXT,
+  -- id da conta no sistema central (vínculo feito no primeiro login bem-sucedido, pelo e-mail exato); único quando existe
+  auth_user_id    UUID,
   papel           TEXT        NOT NULL DEFAULT 'editor',
   ativo           BOOLEAN     NOT NULL DEFAULT TRUE,
   ultimo_acesso   TIMESTAMPTZ,
   criado_em       TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Migração aditiva (bancos criados antes do login central): não apaga nem anula nenhum senha_hash existente.
+ALTER TABLE admin_usuarios ADD COLUMN IF NOT EXISTS auth_user_id UUID;
+ALTER TABLE admin_usuarios ALTER COLUMN senha_hash DROP NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS admin_usuarios_auth_user_id_uq ON admin_usuarios (auth_user_id) WHERE auth_user_id IS NOT NULL;
+
+-- Sessão do painel: `token` guarda o SHA-256 (hex) do identificador aleatório do cookie, nunca o identificador. As chaves de
+-- acesso/renovação do sistema central ficam cifradas (AES-256-GCM) em tokens_enc; expira_em nunca passa de 24 h nem do fim
+-- da sessão central (auth_expira_em). Linhas antigas (sem tokens_enc) não valem e saem na limpeza horária.
 CREATE TABLE IF NOT EXISTS admin_sessoes (
   token           TEXT PRIMARY KEY,
   usuario_id      UUID        NOT NULL REFERENCES admin_usuarios(id) ON DELETE CASCADE,
   ip              TEXT,
   user_agent      TEXT,
   expira_em       TIMESTAMPTZ NOT NULL,
-  criado_em       TIMESTAMPTZ NOT NULL DEFAULT now()
+  criado_em       TIMESTAMPTZ NOT NULL DEFAULT now(),
+  tokens_enc      TEXT,
+  auth_user_id    UUID,
+  auth_expira_em  TIMESTAMPTZ
 );
+ALTER TABLE admin_sessoes ADD COLUMN IF NOT EXISTS tokens_enc TEXT;
+ALTER TABLE admin_sessoes ADD COLUMN IF NOT EXISTS auth_user_id UUID;
+ALTER TABLE admin_sessoes ADD COLUMN IF NOT EXISTS auth_expira_em TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS idx_sessoes_expira ON admin_sessoes (expira_em);
+CREATE INDEX IF NOT EXISTS idx_sessoes_usuario ON admin_sessoes (usuario_id);
 
 -- ------------------------------------------------------------- formularios
 CREATE TABLE IF NOT EXISTS contatos (

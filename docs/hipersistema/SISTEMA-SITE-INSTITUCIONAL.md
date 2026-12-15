@@ -42,7 +42,7 @@ AUTH (login único) para o `/admin`**: o painel tem usuários e sessões própri
 | Servidor | Fastify 5 + `@fastify/{cookie,formbody,multipart,compress,static,view,rate-limit}` |
 | Views | EJS, renderizado no servidor; sem build de frontend (`public/` servido como estático) |
 | Banco | PostgreSQL via `pg` (pool de 8), extensão `pgcrypto` |
-| Senhas | `bcryptjs` (custo 12) |
+| Senhas | nenhuma no site: conferidas no AUTH por mTLS (C14) |
 | Validação do contrato do feed | `ajv` + `ajv-formats` |
 | Hospedagem original | Railway (`railway.json`: `npm run migrate && npm start`, healthcheck `/health`) |
 
@@ -103,11 +103,15 @@ código é preciso `npm run build` antes de reiniciar o site-app** (o ecossistem
 
 **`site.env`**: fica em `aevias-auth/.local-v1/ecossistema/site.env` (fora do repositório do site; permissão 0600). É
 criado automaticamente na primeira subida por `prepararSite()` com `NODE_ENV`, `PORT`, `HOST`, `DB_SENHA`, `DATABASE_URL`,
-`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `SITE_URL`, `PORTAL_CLIENTE_URL` (esta não é mais lida desde 05/12/2026). Conferido por nome de chave (sem ler
+`ADMIN_EMAIL`, `ADMIN_PASSWORD` (não é mais lida), `SESSION_SECRET`, `SITE_URL`, `PORTAL_CLIENTE_URL` (esta não é mais lida desde 05/12/2026). Conferido por nome de chave (sem ler
 valores), o arquivo atual também contém o bloco "Conexões locais do ecossistema": `COMERCIAL_API_URL`,
 `COMERCIAL_MTLS_CA/CERT/KEY` e `INTEGRACAO_PORT/HOST/TLS_CERT/TLS_KEY/MTLS_CA/AUTH_URL`. Esse bloco não é gerado por
 `prepararSite()`; quem o escreveu não foi verificado (existe uma cópia `site.env.antes-integracoes-...` de 12/11).
 Valores nunca devem ser copiados para documentos ou commits.
+
+**Login do `/admin` no ecossistema local (desde o login central):** `ADMIN_PASSWORD` do `site.env` não é mais lida; o painel confere a senha no AUTH local com a
+identidade `institucional-api` (`AUTH_INTERNAL_URL`, ou `INTEGRACAO_AUTH_URL` que o bloco de conexões já traz). Para entrar, a conta precisa ter
+acesso ao app `institucional` no AUTH/RH, e o e-mail do perfil em `admin_usuarios` tem de ser o da conta.
 
 Desenvolvimento sem ecossistema (do `README.md`/`docs/arquitetura/06`): `Copy-Item .env.example .env`, `npm ci`,
 `node --env-file=.env --import tsx src/migrate.ts`, `node --env-file=.env --import tsx --watch src/server.ts` (porta
@@ -159,17 +163,19 @@ exige alterar `regras-retencao.ts`, o texto da política e o teste.
 
 ## 5. Login do painel administrativo e permissões
 
-- **Autenticação própria do site**, não é o AUTH. `POST /admin/login` confere e-mail e senha em `admin_usuarios`
-  (`bcrypt`, hash de espera para igualar o tempo quando o e-mail não existe). Não há MFA/dois fatores (decisão do dono de
-  04/11/2026 para o ecossistema; este login simplesmente não o tem).
-- **Sessão**: token aleatório em `admin_sessoes`, cookie `ae_sessao` assinado, `httpOnly`, `sameSite=lax`, `secure` em
-  produção, validade 12 h.
+- **Tela própria (C14), senha no AUTH.** `POST /admin/login` envia e-mail e senha ao AUTH por mTLS (`institucional-api`,
+  `/v1/login/password`); o site não guarda nem compara senha (a de todos os sistemas do SAE). `admin_usuarios` é só o perfil
+  (papel `admin`/`editor`, autoria e auditoria), ligado à conta pelo e-mail exato no primeiro login; o acesso ao painel é liberado
+  pelo RH (app `institucional`). Não há MFA/dois fatores (decisão do dono de 04/11/2026 para o ecossistema).
+- **Sessão**: BFF. Cookie `__Host-sae_site_sessao` (identificador aleatório de 256 bits, `httpOnly`, `secure`, `sameSite=lax`),
+  só o SHA-256 em `admin_sessoes`, chaves do AUTH cifradas (AES-256-GCM); validade máxima 24 h e nunca além da sessão central;
+  `/v1/authorize` a cada requisição (AUTH fora do ar = 503).
 - **Freios**: rate limit de 10 tentativas por 15 min por IP na rota; freio por conta de 8 falhas em 15 min por e-mail
   digitado (janela expira sozinha, sem bloqueio permanente). A mensagem de erro é igual em todos os casos.
-- **Primeiro admin**: criado pela migration se `ADMIN_EMAIL` e `ADMIN_PASSWORD` existirem e o e-mail não estiver cadastrado.
-  Alterar a variável depois não muda a senha.
-- **Senhas**: mínimo de 8 caracteres; a troca da própria senha (`POST /admin/minha-senha`) exige a senha atual e derruba as
-  sessões do usuário.
+- **Primeiro admin**: perfil (sem senha) criado pela migration se `ADMIN_EMAIL` existir e o e-mail não estiver cadastrado, ou por
+  `dist/admin-inicial.js`; o RH libera o acesso ao painel.
+- **Senhas**: a troca da própria senha (`POST /admin/minha-senha`) vai ao AUTH (`/v1/account/password`, senha atual exigida, mínimo
+  de 8 caracteres) e derruba as sessões da pessoa em todos os sistemas.
 
 Permissões (conferidas em `src/routes/admin.ts`). Só há dois papéis, `admin` e `editor`:
 

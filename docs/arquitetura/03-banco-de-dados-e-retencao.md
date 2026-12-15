@@ -22,8 +22,8 @@ já criadas.
 
 | Tabela | Conteúdo principal | Relação / observação |
 |---|---|---|
-| `admin_usuarios` | Nome, e-mail, bcrypt, papel e ativo | Contas exclusivas do painel |
-| `admin_sessoes` | Token, usuário, IP, navegador e expiração | FK para usuário; exclusão em cascata |
+| `admin_usuarios` | Nome, e-mail, papel, ativo, `auth_user_id` (vínculo com a conta central) e `senha_hash` legado (não usado, a ser limpo) | Perfis exclusivos do painel; sem senha |
+| `admin_sessoes` | SHA-256 do identificador do cookie, usuário, chaves do AUTH cifradas, IP, navegador e expiração | FK para usuário; exclusão em cascata |
 | `tentativas_login` | E-mail digitado, IP e data | Freio temporário por conta |
 | `contatos` | Identificação, mensagem, origem, aceite, status, observação e dados técnicos | Sem vínculo com contas externas |
 | `leads_comercial` | Estado de entrega do contato ao Comercial (chave, tentativas, `lead_id` devolvido) | Só com a integração ligada; sem cópia dos dados do contato; cascata com `contatos` (ver `docs/hipersistema/conexao-1-comercial.md`) |

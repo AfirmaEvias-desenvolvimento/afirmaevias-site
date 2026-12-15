@@ -1,14 +1,14 @@
-// Primeiro administrador do painel SEM senha em variável de ambiente (Railway). Localmente nada muda: o ecossistema
-// continua criando o admin pela migração com ADMIN_EMAIL/ADMIN_PASSWORD, que só existem no site.env deste PC.
+// Primeiro administrador do painel: SÓ O PERFIL (nome, e-mail e papel admin), sem senha. A senha de cada pessoa é a do SAE e é
+// conferida no sistema central de contas (src/auth.ts); o painel nunca recebe, grava nem compara senha. O acesso ao painel é
+// liberado pelo RH (aba de sistemas da pessoa, app Institucional) e, no primeiro login, o perfil é vinculado à conta pelo
+// e-mail exato.
 //
-// Na Railway a senha de uma pessoa não pode ficar em variável. Este comando roda dentro do contêiner do `site`
-// (`railway ssh --service site`), com o DATABASE_URL do runtime (site_app), e só depois que o dono DESIGNAR a pessoa:
+// Roda dentro do contêiner do `site` (`railway ssh --service site`), com o DATABASE_URL do runtime (site_app), e só depois que
+// o dono DESIGNAR a pessoa:
 //
 //   node dist/admin-inicial.js --email <e-mail> --nome "<nome>" --designacao "<referência da designação do dono>"
 //
-// A senha é lida da entrada padrão (sem eco no terminal), nunca de argumento, variável ou arquivo. O comando recusa se já
-// existir qualquer administrador ativo, grava a criação na trilha de auditoria com a designação e não imprime a senha.
-// A pessoa troca a senha depois em /admin/usuarios ("Minha senha").
+// O comando recusa se já existir qualquer administrador ativo e grava a criação na trilha de auditoria com a designação.
 import { pathToFileURL } from 'node:url';
 import { emailValido, limpar } from './utils.js';
 
@@ -37,19 +37,11 @@ export function lerPedido(argv: readonly string[]): PedidoAdmin {
   return { email, nome, designacao };
 }
 
-/** Mesma regra do painel (/admin/usuarios). */
-export function conferirSenha(senha: string) {
-  if (senha.length < 8) throw new Error('A senha precisa de pelo menos 8 caracteres.');
-  return senha;
-}
-
 /**
- * Cria o admin numa transação: recusa se já houver admin ativo ou se o e-mail já existir; grava a trilha.
- * `gerarHash` é o bcrypt do painel (src/auth.ts), injetado para o teste.
+ * Cria o perfil do admin numa transação: recusa se já houver admin ativo ou se o e-mail já existir; grava a trilha.
+ * Não recebe nem grava senha.
  */
-export async function criarAdminInicial(banco: Banco, pedido: PedidoAdmin, senha: string, gerarHash: (s: string) => Promise<string>) {
-  conferirSenha(senha);
-  const hash = await gerarHash(senha);
+export async function criarAdminInicial(banco: Banco, pedido: PedidoAdmin) {
   await banco.query('BEGIN');
   try {
     // trava a tabela contra duas execuções simultâneas (as duas veriam "nenhum admin" e criariam dois)
@@ -59,12 +51,12 @@ export async function criarAdminInicial(banco: Banco, pedido: PedidoAdmin, senha
     const mesmo = await banco.query('SELECT 1 FROM admin_usuarios WHERE lower(email) = lower($1)', [pedido.email]);
     if (mesmo.rows.length) throw new Error('Esse e-mail já tem conta no painel: nada foi criado.');
     const criado = await banco.query(
-      `INSERT INTO admin_usuarios (nome, email, senha_hash, papel) VALUES ($1,$2,$3,'admin') RETURNING id`,
-      [pedido.nome, pedido.email, hash]
+      `INSERT INTO admin_usuarios (nome, email, papel) VALUES ($1, lower($2), 'admin') RETURNING id`,
+      [pedido.nome, pedido.email]
     );
     await banco.query(
       `INSERT INTO auditoria (usuario_id, usuario_email, acao, entidade, entidade_id, detalhes, ip) VALUES (NULL, NULL, 'usuario.criado', 'admin_usuarios', $1, $2, NULL)`,
-      [criado.rows[0].id, JSON.stringify({ email: pedido.email, papel: 'admin', origem: 'admin-inicial', designacao: pedido.designacao })]
+      [criado.rows[0].id, JSON.stringify({ email: pedido.email.toLowerCase(), papel: 'admin', origem: 'admin-inicial', designacao: pedido.designacao })]
     );
     await banco.query('COMMIT');
     return criado.rows[0].id as string;
@@ -74,48 +66,13 @@ export async function criarAdminInicial(banco: Banco, pedido: PedidoAdmin, senha
   }
 }
 
-/** Lê uma linha da entrada padrão; num terminal, sem eco. */
-async function lerSenha(): Promise<string> {
-  const entrada = process.stdin;
-  if (!entrada.isTTY) {
-    const partes: Buffer[] = [];
-    for await (const parte of entrada) partes.push(parte as Buffer);
-    return Buffer.concat(partes).toString('utf8').replace(/\r?\n$/, '');
-  }
-  process.stderr.write('Senha inicial (não aparece na tela): ');
-  entrada.setRawMode(true);
-  entrada.resume();
-  return new Promise((resolver, rejeitar) => {
-    let senha = '';
-    const aoLer = (bytes: Buffer) => {
-      for (const c of bytes.toString('utf8')) {
-        if (c === '\r' || c === '\n') return fim(null);
-        if (c === '\u0003') return fim(new Error('cancelado'));
-        if (c === '\u007f' || c === '\b') senha = senha.slice(0, -1);
-        else senha += c;
-      }
-    };
-    const fim = (falha: Error | null) => {
-      entrada.off('data', aoLer);
-      entrada.setRawMode(false);
-      entrada.pause();
-      process.stderr.write('\n');
-      if (falha) rejeitar(falha);
-      else resolver(senha);
-    };
-    entrada.on('data', aoLer);
-  });
-}
-
 async function principal() {
   const pedido = lerPedido(process.argv.slice(2));
-  const senha = conferirSenha(await lerSenha());
   const { pool } = await import('./db.js');
-  const { gerarHashSenha } = await import('./auth.js');
   const cliente = await pool.connect();
   try {
-    await criarAdminInicial(cliente, pedido, senha, gerarHashSenha);
-    console.log('administrador inicial criado (a designação ficou na trilha de auditoria)');
+    await criarAdminInicial(cliente, pedido);
+    console.log('perfil do administrador inicial criado (a designação ficou na trilha de auditoria); o RH libera o acesso ao painel');
   } finally {
     cliente.release();
     await pool.end();

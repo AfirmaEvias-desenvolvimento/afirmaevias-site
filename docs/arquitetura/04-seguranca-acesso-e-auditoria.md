@@ -10,31 +10,41 @@ sequenceDiagram
   participant E as Equipe
   participant S as Site
   participant B as PostgreSQL
+  participant C as Contas centrais (mTLS)
   E->>S: POST /admin/login (e-mail e senha)
-  S->>B: Consulta conta e tentativas
-  S->>S: Compara bcrypt, confere ativo e freio
-  S->>B: Grava sessão e atualiza último acesso
-  S-->>E: Cookie ae_sessao assinado
+  S->>B: Confere o freio por conta
+  S->>C: /v1/login/password (a senha só vai até aqui)
+  S->>C: /v1/authorize
+  S->>B: Vincula o perfil (1º login), grava sessão cifrada
+  S-->>E: Cookie __Host-sae_site_sessao (identificador aleatório)
   E->>S: Requisição com cookie
-  S->>B: Valida sessão, expiração e conta ativa
+  S->>C: renova a chave, se perto de vencer, e /v1/authorize (sem cache)
+  S->>B: Perfil local ativo (papel admin ou editor)
 ```
 
-A autenticação é local ao site, sem JWT nem chamadas a `aevias-auth`. O token
-tem 32 bytes aleatórios, é salvo em `admin_sessoes` e tem duração fixa de 12 horas.
-O cookie é assinado com `SESSION_SECRET`, `HttpOnly`, `SameSite=Lax`, caminho `/`
-e `Secure` em produção. A assinatura não cifra o conteúdo do cookie.
+**A senha não é conferida no site.** O login é o "login próprio C14": o backend envia e-mail e senha ao AUTH por mTLS
+(identidade `institucional-api`, `src/auth-cliente.ts`) e a senha existe só em memória durante a chamada (nunca em log, banco,
+auditoria, mensagem de erro nem resposta). É a mesma senha de todos os sistemas do SAE. As chaves de acesso e de renovação que o
+AUTH devolve ficam no servidor, cifradas (AES-256-GCM, chave derivada por HKDF-SHA256 do `SESSION_SECRET`) em
+`admin_sessoes.tokens_enc`; o navegador recebe só um identificador aleatório de 256 bits no cookie `__Host-sae_site_sessao`
+(host-only, `HttpOnly`, `Secure`, `SameSite=Lax`), e o banco guarda apenas o SHA-256 dele. A sessão vale no máximo 24 horas e nunca
+além do fim da sessão central. A cada requisição o site renova a chave (se faltar menos de 30 s), chama `/v1/authorize` (sem cache
+positivo) e só então consulta o perfil local: 4xx do AUTH apaga a sessão local; AUTH fora do ar responde 503 e nega o acesso (não há
+login alternativo). Trocar a senha em qualquer sistema derruba a sessão do painel na próxima requisição.
 
-Senhas usam bcrypt com custo 12. Criação pelo painel e troca de senha exigem
-pelo menos oito caracteres; a criação inicial pela migration não passa por essa
-validação do painel. A troca exige senha atual, confirma a nova e remove todas
-as sessões da conta. Desativar a conta impede seu uso na próxima requisição.
+`admin_usuarios` é só o perfil (nome, e-mail, papel `admin`/`editor`, `ativo`, `auth_user_id`). O acesso ao painel é liberado pelo RH
+(aba de sistemas da pessoa, app `institucional`); no primeiro login bem-sucedido o perfil ATIVO e ainda sem vínculo é ligado à conta
+pelo e-mail exato (`usuario.vinculado` na trilha). Perfil inativo, sem perfil ou sem acesso ao app recebem a mesma resposta genérica
+(e a sessão recém-aberta no AUTH é encerrada). A coluna legada `senha_hash` não é lida nem gravada. "Minha senha" chama
+`/v1/account/password` com a chave da sessão e a senha atual; o AUTH revoga todas as sessões da pessoa e o painel apaga as locais.
+Toda requisição que altera algo só vale da própria origem (`Sec-Fetch-Site`, com `Origin` como reserva).
 
 O login recebe limite de dez requisições por IP em 15 minutos. Há ainda freio
-após oito falhas por e-mail em 15 minutos, persistido no banco. A resposta de
-falha é genérica, e contas ausentes/inativas também passam por comparação bcrypt.
+após oito falhas por e-mail em 15 minutos, persistido no banco (com a conta freada o AUTH nem é consultado), e o AUTH limita por
+conta e por IP. A resposta de falha é genérica para freio, senha errada, e-mail inexistente e conta sem acesso.
 O plugin de limite por IP usa armazenamento padrão em memória do processo.
 
-Painel Infra: quando a sessão é reconhecida (`usuarioDaRequisicao`) e no login,
+Painel Infra: quando a sessão é reconhecida (`autenticador.sessao`) e no login,
 `src/auth.ts` marca a conta como ativa na hora corrente em `atividade_usuario_hora`
 (id da conta e hora; uma gravação por conta e hora, sem segurar a resposta). A rota
 `GET /api/wallpaper/usuarios` não usa sessão: só o Bearer `WALLPAPER_STATS_TOKEN`,

@@ -194,12 +194,35 @@ test(
       // ---------------------------------------------------------------- gancho: sessão reconhecida grava a hora atual
       process.env.DATABASE_URL = urlApp.toString();
       process.env.NODE_ENV = 'development';
-      const { usuarioDaRequisicao } = await import('./auth.js');
-      const token = 'token-de-teste-' + Math.random().toString(36).slice(2);
-      await app.query(`INSERT INTO admin_sessoes (token, usuario_id, expira_em) VALUES ($1, $2, now() + interval '1 hour')`, [token, u2]);
-      const requisicao = (valor: string) => ({ cookies: { ae_sessao: 'assinado' }, unsignCookie: () => ({ valid: true, value: valor }) }) as any;
-      assert.equal(await usuarioDaRequisicao(requisicao('token-inexistente')), null);
-      const reconhecido = await usuarioDaRequisicao(requisicao(token));
+      // sessão do painel no modelo do login central: identificador do cookie (no banco, só o SHA-256), chaves cifradas e o
+      // sistema central (falso) confirmando a cada requisição
+      const { criarAutenticador, COOKIE_SESSAO } = await import('./auth.js');
+      const { pool: poolApp } = await import('./db.js');
+      const { cifrar, novoIdSessao, sha256, subchaveSessao } = await import('./auth-sessao.js');
+      const chave = subchaveSessao('segredo-de-teste-do-painel-infra-0123456789abcdef');
+      const authUserId = '7f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b';
+      await app.query(`UPDATE admin_usuarios SET auth_user_id = $1 WHERE id = $2`, [authUserId, u2]);
+      const id = novoIdSessao();
+      const fim = new Date(Date.now() + 3_600_000).toISOString();
+      const estado = { auth_user_id: authUserId, email: 'u2@exemplo.test', auth_time: new Date().toISOString(), access_key: 'a'.repeat(32), access_expires_at: new Date(Date.now() + 240_000).toISOString(), refresh_key: 'r'.repeat(32), session_expires_at: fim };
+      await app.query(
+        `INSERT INTO admin_sessoes (token, usuario_id, auth_user_id, tokens_enc, expira_em) VALUES ($1, $2, $3, $4, now() + interval '1 hour')`,
+        [sha256(id), u2, authUserId, cifrar(chave, estado)]
+      );
+      const autenticador = criarAutenticador({
+        banco: poolApp,
+        chave,
+        servicos: {
+          autorizar: async (k) => ({ allowed: true, subject: { auth_user_id: authUserId, session_id: 's', auth_time: estado.auth_time, amr: ['pwd'] }, app_code: 'institucional', request_id: k, access_version: 1 }),
+          senha: async () => { throw new Error('não usado'); },
+          renovar: async () => { throw new Error('não usado'); },
+          sair: async () => {},
+          trocarSenha: async () => {}
+        }
+      });
+      const requisicao = (valor: string) => ({ cookies: { [COOKIE_SESSAO]: valor } }) as any;
+      assert.equal(await autenticador.usuario(requisicao(novoIdSessao())), null);
+      const reconhecido = await autenticador.usuario(requisicao(id));
       assert.equal(reconhecido?.id, u2);
       let gravada = 0;
       for (let i = 0; i < 50 && !gravada; i++) {

@@ -72,7 +72,8 @@ O roteiro abaixo é o do projeto Railway antigo (Nixpacks, `railway.json` da rai
 2. Adicione o plugin **PostgreSQL** no mesmo projeto — ele injeta `DATABASE_URL` sozinho.
 3. Configure as variáveis:
    - `SESSION_SECRET` — gere com `openssl rand -hex 32`
-   - `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NOME` — cria o primeiro admin na primeira migration
+   - `ADMIN_EMAIL`, `ADMIN_NOME` — cria o primeiro perfil de admin na primeira migration (sem senha: o painel confere a senha no AUTH; o RH libera o acesso)
+   - `AUTH_INTERNAL_URL` e a identidade mTLS `institucional-api` (`COMERCIAL_MTLS_*` ou `INTEGRACAO_*`) — login do `/admin`; sem elas o painel responde 503
    - `SITE_URL` — `https://afirmaevias.com.br` (canonical, sitemap e robots; o `www.` responde igual. O `institucional.afirmaevias.com.br` foi retirado em 07/12/2026)
    - `NODE_ENV=production`
 4. O `railway.json` já define `npm run migrate && npm start` como start command e `/health` como healthcheck.

@@ -79,7 +79,7 @@ quando um e-mail falha.
 | Ponto | Link para `https://aevias-ponto.up.railway.app/login` e sua política `/privacidade` no rodapé | Navegação sem token, credencial ou parâmetro de retorno; não há chamada à API do Ponto |
 | Controle | Apresentação comercial e capturas locais na vitrine | Não há cliente da API, consulta a ensaios, sincronização ou link operacional em `sistemasInternos` |
 | Laboratório | Apresentação comercial e capturas locais na vitrine | Não há cliente da API, banco compartilhado ou link operacional em `sistemasInternos` |
-| `aevias-auth` | Nenhuma integração de autenticação encontrada | `/admin` usa `admin_usuarios`, bcrypt e cookie próprio; não recebe JWT ou claim de apps |
+| `aevias-auth` | Login do `/admin` (C14, mTLS `institucional-api`) e feed do RH | Senha conferida no AUTH (`/v1/login/password`), sessão confirmada a cada requisição (`/v1/authorize`); `admin_usuarios` guarda só o perfil; não recebe JWT nem claim de apps |
 
 `src/content.ts` orienta adicionar a `sistemasInternos` somente URLs de produção
 das telas de entrada dos apps. O site aponta para cada aplicação; a autenticação

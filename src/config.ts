@@ -54,9 +54,9 @@ export const config = {
   // desenvolvimento fica sem (a página mostra que as vagas estão indisponíveis). Variável definida e vazia desliga. Só https,
   // exceto http://localhost fora de produção (RH local).
   rhPublicoUrl: origemRh(process.env.RH_PUBLICO_URL, ambiente === 'production'),
+  // Primeiro perfil do painel (migração local): só e-mail e nome. Não existe senha de painel: o login é conferido no sistema central.
   admin: {
     email: process.env.ADMIN_EMAIL ?? '',
-    senha: process.env.ADMIN_PASSWORD ?? '',
     nome: process.env.ADMIN_NOME ?? 'Administrador'
   },
   // Versão do aviso de privacidade aceito (AAAA-MM-DD, = data de content.ts privacidade.atualizadoEm). Vai como

@@ -24,7 +24,7 @@
         <span>Repita a nova senha</span>
         <input type="password" name="senhaRepetida" required minlength="8" autocomplete="new-password">
       </label>
-      <p class="secundario">Mínimo de 8 caracteres. Trocar a senha encerra as outras sessões abertas.</p>
+      <p class="secundario">Mínimo de 8 caracteres. É a mesma senha que você usa nos outros sistemas: trocar aqui vale em todos e encerra todas as sessões abertas, inclusive esta.</p>
       <button type="submit" class="botao-admin">Alterar senha</button>
     </form>
   </section>
@@ -60,16 +60,12 @@
   <% if (usuario.papel === 'admin') { %>
     <section class="cartao-admin">
       <h2 class="cartao-admin__titulo">Adicionar pessoa</h2>
+      <p class="secundario">Aqui se cadastra só o perfil (nome, e-mail e papel). A senha é a de cada pessoa nos sistemas do SAE, e o acesso ao painel é liberado pelo RH, na aba de sistemas da pessoa. No primeiro acesso o perfil é ligado à conta pelo e-mail.</p>
       <form method="post" action="/admin/usuarios" class="formulario-admin">
         <% if (erro) { %><p class="alerta-admin" role="alert"><%= erro %></p><% } %>
 
         <label class="campo-admin"><span>Nome</span><input type="text" name="nome" required maxlength="120"></label>
         <label class="campo-admin"><span>E-mail</span><input type="email" name="email" required maxlength="200"></label>
-        <label class="campo-admin">
-          <span>Senha provisória</span>
-          <input type="text" name="senha" required minlength="8" autocomplete="new-password">
-          <small>Mínimo de 8 caracteres. Peça para a pessoa trocar depois.</small>
-        </label>
         <label class="campo-admin">
           <span>Papel</span>
           <select name="papel">
@@ -78,7 +74,7 @@
           </select>
         </label>
 
-        <button type="submit" class="botao-admin botao-admin--verde">Criar acesso</button>
+        <button type="submit" class="botao-admin botao-admin--verde">Criar perfil</button>
       </form>
     </section>
   <% } %>

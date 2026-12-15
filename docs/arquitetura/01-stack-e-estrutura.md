@@ -12,7 +12,7 @@
 | HTTP | Fastify ^5.2.1 | Rotas, plugins, logs e tratamento de erros |
 | Templates | EJS ^3.1.10 e `@fastify/view` | HTML renderizado no servidor |
 | Banco | PostgreSQL via `pg` ^8.13.1 | Persistência, sessões e auditoria |
-| Senhas | bcryptjs ^2.4.3 | Hash com custo 12 |
+| Senhas | (nenhuma no site) | Conferidas no AUTH por mTLS (`src/auth-cliente.ts`); sessão com chaves cifradas em `src/auth-sessao.ts` |
 | Formulários | `@fastify/formbody` e `@fastify/multipart` | Campos e um arquivo de até 5 MiB |
 | Sessão | `@fastify/cookie` | Cookie assinado, sessão persistida no banco |
 | Estáticos | `@fastify/static` e `@fastify/compress` | Arquivos locais, Brotli e gzip |
@@ -67,7 +67,7 @@ no JSON-LD não é uma chamada de API nem um recurso remoto carregado pelo site.
 | `ae_cookies` | localStorage | Escolha das categorias e data |
 | `ae_visitante` | localStorage | Identificador aleatório da prova de escolha |
 | `ae_tema` | localStorage | Preferência de tema |
-| `ae_sessao` | Cookie HttpOnly assinado | Identifica a sessão do painel |
+| `__Host-sae_site_sessao` | Cookie HttpOnly, Secure, host-only, com identificador aleatório de 256 bits (no banco, só o SHA-256) | Identifica a sessão do painel (o antigo `ae_sessao` não vale mais) |
 
 As preferências locais permanecem até limpeza pelo navegador ou pelo usuário.
 A sessão do painel tem validade de 12 horas. Não existe fila offline de envios;

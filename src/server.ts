@@ -150,6 +150,8 @@ app.setErrorHandler((erro: any, request, reply) => {
 setInterval(() => {
   limparSessoesExpiradas().catch(() => {});
 }, 60 * 60 * 1000).unref();
+// sessões de antes do login central (token em claro, sem chaves cifradas) não valem: saem já na subida
+limparSessoesExpiradas().catch(() => {});
 
 // descarte pelos prazos da politica: uma vez por dia, e uma vez ao subir
 setInterval(() => {
