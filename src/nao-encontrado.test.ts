@@ -37,14 +37,14 @@ async function app() {
   return a;
 }
 
-test('rota inexistente do painel devolve 404 com a página do painel, sem sessão e sem 500', async () => {
+test('rota inexistente do painel devolve a 404 genérica do site (sem o menu do painel), sem sessão e sem 500', async () => {
   const a = await app();
   try {
     for (const url of ['/admin/contatos', '/admin/qualquer/coisa']) {
       const r = await a.inject({ method: 'GET', url });
       assert.equal(r.statusCode, 404, `${url}: ${r.body.slice(0, 200)}`);
-      assert.match(r.body, /Essa tela não existe/);
-      assert.doesNotMatch(r.body, /action="\/admin\/sair"/, 'sem usuário, sem o formulário de sair');
+      assert.doesNotMatch(r.body, /Essa tela não existe/);
+      assert.doesNotMatch(r.body, /\/admin\/(dados|usuarios|auditoria|sair)/, 'a 404 não revela as rotas do painel');
     }
   } finally {
     await a.close();
@@ -60,7 +60,6 @@ test('OPTIONS (preflight CORS) em rota do painel devolve 404, sem 500 e sem Acce
       headers: { origin: 'https://origem-estranha.example', 'access-control-request-method': 'POST' }
     });
     assert.equal(r.statusCode, 404);
-    assert.match(r.body, /Essa tela não existe/);
     assert.equal(r.headers['access-control-allow-origin'], undefined);
   } finally {
     await a.close();

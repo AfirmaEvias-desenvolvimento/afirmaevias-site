@@ -45,6 +45,7 @@
           </div>
         <% } %>
         <input type="hidden" name="origem" value="contato">
+        <input type="hidden" name="ficha" value="<%= typeof fichaContato === 'function' ? fichaContato() : '' %>">
         <p class="mel"><label>Deixe em branco<input type="text" name="website" autocomplete="off" tabindex="-1"></label></p>
 
         <div class="campo-duplo">

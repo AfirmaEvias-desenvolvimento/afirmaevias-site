@@ -20,6 +20,7 @@ import { registrarAuditoria } from './audit.js';
 import { criarRegistroAtividade } from './wallpaper.js';
 import { ErroAuth, chamadorMtls, criarServicosAuth, ipParaAuth, lerConfigAuth, mapearFalha, type ServicosAuth } from './auth-cliente.js';
 import { ID_SESSAO, SESSAO_MAX_S, cifrar, decifrar, novoIdSessao, sha256, subchaveSessao, type EstadoSessao } from './auth-sessao.js';
+import { ipDe } from './ip-cliente.js';
 
 /** Cookie de sessão (prefixo __Host-: só HTTPS, sem Domain, Path=/). Substitui o antigo `ae_sessao`, que deixa de valer. */
 export const COOKIE_SESSAO = '__Host-sae_site_sessao';
@@ -208,7 +209,7 @@ export function criarAutenticador(opcoes: OpcoesAutenticador) {
     if (!senha || senha.length > 1024 || !email || email.length > 254) return { ok: false, motivo: 'negado' };
     let r;
     try {
-      r = await servicos.senha(email, senha, ipParaAuth(req.ip));
+      r = await servicos.senha(email, senha, ipParaAuth(ipDe(req)));
     } catch (e) {
       const erro = mapearFalha(e);
       if (erro.status === 429) return { ok: false, motivo: 'limite' };
@@ -246,7 +247,7 @@ export function criarAutenticador(opcoes: OpcoesAutenticador) {
           `INSERT INTO admin_sessoes (token, usuario_id, auth_user_id, tokens_enc, auth_expira_em, ip, user_agent, expira_em)
            VALUES ($1, $2, $3, $4, $5, $6, $7, LEAST($5::timestamptz, now() + make_interval(secs => $8)))
         RETURNING extract(epoch FROM expira_em - now()) AS segundos`,
-          [sha256(id), usuario.id, r.auth_user_id, cifrar(chave, estado), r.session_expires_at, req.ip, String(req.headers['user-agent'] ?? '').slice(0, 400), SESSAO_MAX_S]
+          [sha256(id), usuario.id, r.auth_user_id, cifrar(chave, estado), r.session_expires_at, ipDe(req), String(req.headers['user-agent'] ?? '').slice(0, 400), SESSAO_MAX_S]
         );
         segundos = Number(nova.rows[0].segundos);
         await cx.query('UPDATE admin_usuarios SET ultimo_acesso = now() WHERE id = $1', [usuario.id]);

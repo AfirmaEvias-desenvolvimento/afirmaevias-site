@@ -61,8 +61,7 @@ export const config = {
   },
   // Versão do aviso de privacidade aceito (AAAA-MM-DD, = data de content.ts privacidade.atualizadoEm). Vai como
   // privacy_version no lead do Comercial e na prova de consentimento de cookies.
-  versaoPolitica: '2026-12-01',
-  uploadMaximoBytes: 5 * 1024 * 1024
+  versaoPolitica: '2026-12-01'
 };
 
 export const producao = ambiente === 'production';

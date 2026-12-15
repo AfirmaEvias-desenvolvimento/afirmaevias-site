@@ -3,7 +3,6 @@ import { fileURLToPath } from 'node:url';
 import Fastify from 'fastify';
 import cookie from '@fastify/cookie';
 import formbody from '@fastify/formbody';
-import multipart from '@fastify/multipart';
 import compress from '@fastify/compress';
 import { embutidos } from './embutidos.js';
 import view from '@fastify/view';
@@ -12,6 +11,8 @@ import ejs from 'ejs';
 import { config, producao } from './config.js';
 import * as conteudo from './content.js';
 import { pool } from './db.js';
+import { ESCOPO_FICHA_CONTATO, emitirFicha } from './antispam.js';
+import { ipDe } from './ip-cliente.js';
 import { limparSessoesExpiradas } from './auth.js';
 import { aplicarRetencao } from './retencao.js';
 import { iniciarFilaComercial } from './comercial-fila.js';
@@ -47,7 +48,9 @@ try {
 const app = Fastify({
   logger: producao ? true : { transport: undefined },
   trustProxy,
-  bodyLimit: config.uploadMaximoBytes + 1024 * 512
+  // Os formulários do site são texto (o maior é o relato de integridade, 8.000 caracteres): 128 KB sobram. O limite de 5,5 MB
+  // era do tempo do envio de currículo, que hoje vai direto ao RH; deixava qualquer um mandar corpo gigante a toda rota.
+  bodyLimit: 128 * 1024
 });
 
 // Endereços do WordPress antigo (07/12/2026): 301/410 antes da 404. Vem antes de qualquer rota (o hook onRoute as coleta).
@@ -57,7 +60,6 @@ await app.register(cookie, { secret: config.sessionSecret });
 await app.register(formbody);
 // texto ia sem compressao nenhuma: o CSS cai de 43 KB para 8 KB em brotli
 await app.register(compress, { encodings: ['br', 'gzip'], threshold: 1024 });
-await app.register(multipart, { limits: { fileSize: config.uploadMaximoBytes, files: 1 } });
 // O plugin responde 429 sozinho, sem passar pelo setErrorHandler, entao a
 // pagina de erro do site nao chega a ser renderizada aqui - o corpo e JSON.
 // O que da para fazer e devolver uma mensagem util e em portugues: o campo
@@ -67,6 +69,8 @@ await app.register(rateLimit, {
   global: false,
   max: 20,
   timeWindow: '10 minutes',
+  // por IP do visitante, não da Cloudflare (src/ip-cliente.ts)
+  keyGenerator: (req) => ipDe(req),
   errorResponseBuilder: (_req, contexto) => {
     const minutos = Math.max(1, Math.ceil((contexto.ttl ?? 0) / 60000));
     return {
@@ -93,6 +97,8 @@ await app.register(view, {
     cookiesCategorias: conteudo.cookies.categorias,
     heroiPorRota: conteudo.heroiPorRota,
     asset,
+    // ficha assinada do formulário de contato, nova a cada página montada (src/antispam.ts)
+    fichaContato: () => emitirFicha(config.sessionSecret, ESCOPO_FICHA_CONTATO),
     embutido,
     dadosEstruturados,
     linhas: linhasDeTitulo,

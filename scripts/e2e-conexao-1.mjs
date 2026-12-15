@@ -118,6 +118,12 @@ function subirSite(porta, dbUrl, extra = {}) {
 }
 const siteVivo = (porta) => async () => { try { return (await fetch(`http://127.0.0.1:${porta}/health`)).ok; } catch { return false; } };
 async function enviarForm(porta, campos) {
+  // a ficha assinada nasce na página do formulário e só vale depois de 3 s (src/antispam.ts): pega, espera e envia
+  if (campos.ficha === undefined) {
+    const pagina = await (await fetch(`http://127.0.0.1:${porta}/contato`)).text();
+    campos = { ...campos, ficha: /name="ficha" value="([^"]+)"/.exec(pagina)?.[1] ?? '' };
+    await new Promise((resolver) => setTimeout(resolver, 3300));
+  }
   const r = await fetch(`http://127.0.0.1:${porta}/contato`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(campos), redirect: 'manual' });
   return { status: r.status, html: await r.text() };
 }

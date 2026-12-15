@@ -16,6 +16,7 @@ import { transporteMtls } from '../comercial.js';
 import { concluirPendencia, contarPendenciasAbertas, excluirContatoPeloPainel, listarPendencias } from '../eliminacao-comercial.js';
 import { cabecalhoAnexo, emailValido, limpar, paraCsv } from '../utils.js';
 import { emailDeLogin } from '../login-identificador.js';
+import { ipDe } from '../ip-cliente.js';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -334,7 +335,7 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
 
       if (resultado.ok) {
         await limparTentativas(email);
-        await registrarAuditoria({ usuario: resultado.usuario, acao: 'login.ok', ip: request.ip });
+        await registrarAuditoria({ usuario: resultado.usuario, acao: 'login.ok', ip: ipDe(request) });
         const destino = limpar((request.query as any)?.destino, 200);
         return reply.redirect(destino.startsWith('/admin') ? destino : '/admin');
       }
@@ -348,11 +349,11 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
       // Enquanto freada nao registramos nova tentativa. Se registrasse, um
       // ataque continuo empurraria a janela para sempre e o administrador
       // legitimo nunca mais entraria - o freio viraria o proprio ataque.
-      if (!freada) await registrarTentativaFalha(email, request.ip);
+      if (!freada) await registrarTentativaFalha(email, ipDe(request));
       await registrarAuditoria({
         acao: freada ? 'login.freado' : 'login.falhou',
         detalhes: { email },
-        ip: request.ip
+        ip: ipDe(request)
       });
       // Mensagem identica para freada, senha errada, e-mail inexistente, conta sem acesso ao painel, perfil inativo ou
       // inexistente: dizer qualquer coisa a mais confirmaria que a conta existe.
@@ -363,7 +364,7 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
   app.post('/sair', async (request, reply) => {
     // sem passar pelo sistema central: sair tem de funcionar mesmo com ele fora do ar (o lado local sai primeiro)
     const usuario = await auth.sair(request, reply);
-    if (usuario) await registrarAuditoria({ usuario, acao: 'logout', ip: request.ip });
+    if (usuario) await registrarAuditoria({ usuario, acao: 'logout', ip: ipDe(request) });
     return reply.redirect('/admin/login');
   });
 
@@ -533,7 +534,7 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
         entidade: colecao.tabela,
         entidadeId: id,
         detalhes: { status: novoStatus },
-        ip: request.ip
+        ip: ipDe(request)
       });
     }
 
@@ -561,7 +562,7 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
       entidade: colecao.tabela,
       entidadeId: id,
       detalhes: leadEntregue ? { pendenciaEliminacaoComercial: true } : undefined,
-      ip: request.ip
+      ip: ipDe(request)
     });
     if (leadEntregue) return reply.redirect('/admin/eliminacoes-comercial?novo=1');
     return reply.redirect(`/admin/dados/${chave}`);
@@ -581,7 +582,7 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
       acao: 'curriculo.baixado',
       entidade: 'candidaturas',
       entidadeId: id,
-      ip: request.ip
+      ip: ipDe(request)
     });
 
     reply.header('Content-Type', registro.arquivo_tipo || 'application/octet-stream');
@@ -603,7 +604,7 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
       acao: 'dados.exportados',
       entidade: colecao.tabela,
       detalhes: { linhas: linhas.length },
-      ip: request.ip
+      ip: ipDe(request)
     });
 
     reply.header('Content-Type', 'text/csv; charset=utf-8');
@@ -630,7 +631,7 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
     if (origem && origem !== 'same-origin' && origem !== 'none') return reply.code(403).send('Origem da requisição inválida.');
     const { id } = request.params as { id: string };
     const cfg = configComercial();
-    const resultado = await concluirPendencia(id, request.usuario, cfg ? transporteMtls(cfg) : undefined, request.ip);
+    const resultado = await concluirPendencia(id, request.usuario, cfg ? transporteMtls(cfg) : undefined, ipDe(request));
     if (resultado === 'nao_encontrada') return reply.callNotFound();
     return reply.redirect('/admin/eliminacoes-comercial?resultado=' + resultado);
   });
@@ -711,7 +712,7 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
     if (resultado === 'limite') return telaUsuarios(request, reply, 429, ERRO_LIMITE);
     if (resultado === 'sessao') return reply.redirect('/admin/login');
     // as sessoes (locais e do sistema central) ja foram encerradas: so a trilha e o caminho de volta ao login
-    await registrarAuditoria({ usuario: request.usuario!, acao: 'senha.alterada', ip: request.ip });
+    await registrarAuditoria({ usuario: request.usuario!, acao: 'senha.alterada', ip: ipDe(request) });
     return reply.redirect('/admin/login?aviso=Senha+alterada.+Entre+de+novo.');
   });
 
@@ -741,7 +742,7 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
       acao: 'usuario.criado',
       entidade: 'admin_usuarios',
       detalhes: { email, papel },
-      ip: request.ip
+      ip: ipDe(request)
     });
     return reply.redirect(`/admin/usuarios?aviso=${encodeURIComponent(AVISO_PERFIL_CRIADO)}`);
   });
@@ -756,7 +757,7 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
       acao: 'usuario.alternado',
       entidade: 'admin_usuarios',
       entidadeId: id,
-      ip: request.ip
+      ip: ipDe(request)
     });
     return reply.redirect('/admin/usuarios?aviso=Acesso atualizado');
   });

@@ -5,8 +5,11 @@ import * as conteudo from '../content.js';
 import { emailValido, gerarProtocolo, hashIp, limpar } from '../utils.js';
 import { registrarAuditoria } from '../audit.js';
 import { chaveDoContato, comercialLigado, processarFilaComercial } from '../comercial-fila.js';
+import { ESCOPO_FICHA_CONTATO, avaliarContato, conferirFicha } from '../antispam.js';
+import { ipDe } from '../ip-cliente.js';
 
-const limite = { config: { rateLimit: { max: 8, timeWindow: '10 minutes' } } };
+
+const limite = { config: { rateLimit: { max: 6, timeWindow: '10 minutes' } } };
 
 export async function rotasFormularios(app: FastifyInstance) {
   // ------------------------------------------------------------- contato
@@ -28,6 +31,21 @@ export async function rotasFormularios(app: FastifyInstance) {
     // campo escondido: se veio preenchido, e robo
     if (limpar(corpo.website, 100)) return reply.redirect('/contato?ok=1');
 
+    // Descarte em silêncio (HTML, alfabeto estrangeiro, enxurrada de links): a mesma página de sucesso, sem gravar nem avisar
+    // ninguém. Só o motivo vai ao log, sem dado pessoal. Os casos duvidosos viram erro visível mais abaixo.
+    const veredito = avaliarContato(valores);
+    if (veredito.acao === 'descartar') {
+      request.log.warn({ evento: 'contato_descartado', motivo: veredito.motivo, ip_hash: hashIp(ipDe(request)) });
+      return reply.view('pages/contato', {
+        titulo: 'Mensagem enviada | Afirma Evias',
+        descricao: 'Fale com a Afirma Evias.',
+        rotaAtual: '/contato',
+        enviado: true,
+        erros: [],
+        valores: {}
+      });
+    }
+
     // todos os erros de uma vez: a cascata de else-if obrigava um envio por defeito
     const erros: string[] = [];
     if (!valores.nome) erros.push('Escreva seu nome.');
@@ -36,6 +54,15 @@ export async function rotasFormularios(app: FastifyInstance) {
     // CNPJ é opcional; se preenchido, precisa ter os 14 dígitos (a conferência dos dígitos verificadores é do Comercial)
     if (valores.cnpj && valores.cnpj.replace(/\D/g, '').length !== 14) erros.push('Confira o CNPJ: são 14 números.');
     if (!consentimento) erros.push('Marque o aceite da Política de Privacidade para enviarmos sua mensagem.');
+    if (veredito.acao === 'recusar') erros.push(veredito.erro);
+    // ficha assinada do formulário: ausente, adulterada, velha ou preenchida mais rápido que uma pessoa
+    const ficha = conferirFicha(config.sessionSecret, ESCOPO_FICHA_CONTATO, corpo.ficha);
+    if (ficha === 'rapida') erros.push('Foi rápido demais. Confira os dados e envie de novo.');
+    else if (ficha !== 'ok') erros.push('Não foi possível confirmar o envio. Recarregue a página e envie de novo (o que você escreveu foi mantido).');
+    if (ficha !== 'ok' || veredito.acao === 'recusar') {
+      const motivo = veredito.acao === 'recusar' ? veredito.motivo : `ficha_${ficha}`;
+      request.log.warn({ evento: 'contato_recusado', motivo, ip_hash: hashIp(ipDe(request)) });
+    }
 
     const pagina = origem === 'home' ? 'pages/contato' : 'pages/contato';
 
@@ -73,7 +100,7 @@ export async function rotasFormularios(app: FastifyInstance) {
         valores.mensagem,
         origem,
         consentimento,
-        request.ip,
+        ipDe(request),
         String(request.headers['user-agent'] ?? '').slice(0, 400),
         chaveDoContato(''),
         config.versaoPolitica,
@@ -184,7 +211,7 @@ export async function rotasFormularios(app: FastifyInstance) {
     await consultar(
       `INSERT INTO solicitacoes_lgpd (protocolo, tipo, nome, email, documento, detalhes, ip)
        VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-      [protocolo, valores.tipo, valores.nome, valores.email, valores.documento, valores.detalhes, request.ip]
+      [protocolo, valores.tipo, valores.nome, valores.email, valores.documento, valores.detalhes, ipDe(request)]
     );
 
 
@@ -203,7 +230,9 @@ export async function rotasFormularios(app: FastifyInstance) {
   // ------------------------------------------------- consentimento cookies
   app.post('/api/consentimento', { config: { rateLimit: { max: 30, timeWindow: '10 minutes' } } }, async (request, reply) => {
     const corpo = request.body as Record<string, any>;
-    const visitanteId = limpar(corpo.visitanteId, 64) || hashIp(request.ip + Date.now());
+    const enviado = limpar(corpo.visitanteId, 64);
+    // o id vem do navegador: só letras, números, _ e - (8 a 64); qualquer outra coisa vira um id novo
+    const visitanteId = /^[A-Za-z0-9_-]{8,64}$/.test(enviado) ? enviado : hashIp(ipDe(request) + Date.now());
     await consultar(
       `INSERT INTO consentimentos_cookies (visitante_id, necessarios, analiticos, marketing, versao_politica, ip_hash, user_agent)
        VALUES ($1, TRUE, $2, $3, $4, $5, $6)`,
@@ -212,7 +241,7 @@ export async function rotasFormularios(app: FastifyInstance) {
         Boolean(corpo.analiticos),
         Boolean(corpo.marketing),
         config.versaoPolitica,
-        hashIp(request.ip),
+        hashIp(ipDe(request)),
         String(request.headers['user-agent'] ?? '').slice(0, 400)
       ]
     );
@@ -244,6 +273,9 @@ export async function rotasFormularios(app: FastifyInstance) {
       tipo = 'integridade';
     }
 
+    // consulta de protocolo nunca vai para buscador; protocolo que não existe responde 404 (não 200)
+    reply.header('X-Robots-Tag', 'noindex');
+    if (!registro) reply.code(404);
     return reply.view('pages/protocolo', {
       titulo: `Protocolo ${codigo} | Afirma Evias`,
       descricao: 'Acompanhe o andamento do seu protocolo.',
