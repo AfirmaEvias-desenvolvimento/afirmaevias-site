@@ -278,3 +278,18 @@ test('robots.txt aponta o sitemap do SITE_URL e favicon e ícones respondem', as
     await a.close();
   }
 });
+
+test('security.txt (RFC 9116): contato, validade, idioma e endereço canônico, em texto puro', async () => {
+  const a = await app();
+  try {
+    const r = await a.inject({ method: 'GET', url: '/.well-known/security.txt' });
+    assert.equal(r.statusCode, 200);
+    assert.match(String(r.headers['content-type']), /^text\/plain/);
+    assert.match(r.body, /^Contact: mailto:privacidade@afirmaevias\.com\.br$/m);
+    assert.match(r.body, /^Expires: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/m);
+    assert.match(r.body, /^Canonical: https:\/\/afirmaevias\.com\.br\/\.well-known\/security\.txt$/m);
+    assert.match(r.body, /^Preferred-Languages: pt-BR, en$/m);
+  } finally {
+    await a.close();
+  }
+});

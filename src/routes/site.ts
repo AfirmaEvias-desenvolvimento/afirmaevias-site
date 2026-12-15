@@ -157,6 +157,21 @@ export async function rotasSite(app: FastifyInstance, opcoes: { vagasNoAr?: () =
     }/sitemap.xml\n`;
   });
 
+  // RFC 9116: para quem achar uma falha saber a quem avisar. O contato é o e-mail do Encarregado (o mesmo da política de
+  // privacidade); renovar o Expires até a data abaixo (hoje: 15/12/2027).
+  app.get('/.well-known/security.txt', async (_req, reply) => {
+    const base = config.siteUrl.replace(/\/$/, '');
+    reply.type('text/plain; charset=utf-8').header('Cache-Control', 'public, max-age=86400');
+    return [
+      `Contact: mailto:${conteudo.empresa.emailEncarregado}`,
+      'Expires: 2027-12-15T12:00:00.000Z',
+      'Preferred-Languages: pt-BR, en',
+      `Canonical: ${base}/.well-known/security.txt`,
+      `Policy: ${base}/politica-de-privacidade`,
+      ''
+    ].join('\n');
+  });
+
   app.get('/sitemap.xml', async (_req, reply) => {
     // vagas no ar do Trabalhe conosco (lidas do RH, com cache); sem o RH, só as páginas fixas
     const vagas = opcoes.vagasNoAr ? await opcoes.vagasNoAr().catch(() => [] as string[]) : [];
