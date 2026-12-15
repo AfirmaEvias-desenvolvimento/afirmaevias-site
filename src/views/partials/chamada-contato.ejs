@@ -13,7 +13,7 @@
     <form class="formulario" method="post" action="/contato" data-revelar="direita">
       <input type="hidden" name="origem" value="<%= rotaAtual === '/' ? 'home' : rotaAtual.replace('/', '') %>">
       <input type="hidden" name="ficha" value="<%= typeof fichaContato === 'function' ? fichaContato() : '' %>">
-      <p class="mel"><label>Deixe em branco<input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
+      <p class="mel" aria-hidden="true"><label>Deixe em branco<input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
 
       <div class="campo-duplo">
         <label class="campo">
