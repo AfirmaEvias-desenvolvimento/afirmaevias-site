@@ -5,7 +5,7 @@ import * as conteudo from '../content.js';
 import { emailValido, gerarProtocolo, hashIp, limpar } from '../utils.js';
 import { registrarAuditoria } from '../audit.js';
 import { chaveDoContato, comercialLigado, processarFilaComercial } from '../comercial-fila.js';
-import { ESCOPO_FICHA_CONTATO, avaliarContato, conferirFicha } from '../antispam.js';
+import { ESCOPO_FICHA_CONTATO, avaliarContato, conferirFicha, cotaContato } from '../antispam.js';
 import { ipDe } from '../ip-cliente.js';
 
 
@@ -28,15 +28,9 @@ export async function rotasFormularios(app: FastifyInstance) {
     const consentimento = corpo.consentimento === 'on' || corpo.consentimento === 'true';
     const origem = limpar(corpo.origem, 40) || 'contato';
 
-    // campo escondido: se veio preenchido, e robo
-    if (limpar(corpo.website, 100)) return reply.redirect('/contato?ok=1');
-
-    // Descarte em silêncio (HTML, alfabeto estrangeiro, enxurrada de links): a mesma página de sucesso, sem gravar nem avisar
-    // ninguém. Só o motivo vai ao log, sem dado pessoal. Os casos duvidosos viram erro visível mais abaixo.
-    const veredito = avaliarContato(valores);
-    if (veredito.acao === 'descartar') {
-      request.log.warn({ evento: 'contato_descartado', motivo: veredito.motivo, ip_hash: hashIp(ipDe(request)) });
-      return reply.view('pages/contato', {
+    // A mesma página de sucesso do envio de verdade, para o robô não perceber o descarte e não mudar de tática.
+    const paginaDeSucesso = () =>
+      reply.view('pages/contato', {
         titulo: 'Mensagem enviada | Afirma Evias',
         descricao: 'Fale com a Afirma Evias.',
         rotaAtual: '/contato',
@@ -44,6 +38,20 @@ export async function rotasFormularios(app: FastifyInstance) {
         erros: [],
         valores: {}
       });
+
+    // Descarte em silêncio: nada é gravado nem avisado a ninguém. O log leva só o evento e o motivo (a data é a do próprio
+    // log), sem nome, e-mail, texto nem IP.
+    // campo escondido (honeypot): gente não o vê nem o preenche; veio preenchido, é robô
+    if (limpar(corpo.website, 100)) {
+      request.log.warn({ evento: 'contato_descartado', motivo: 'campo_escondido' });
+      return paginaDeSucesso();
+    }
+    // HTML, alfabeto estrangeiro, link em campo curto, enxurrada de links, nome repetido com link. Os casos duvidosos viram erro
+    // visível mais abaixo.
+    const veredito = avaliarContato(valores);
+    if (veredito.acao === 'descartar') {
+      request.log.warn({ evento: 'contato_descartado', motivo: veredito.motivo });
+      return paginaDeSucesso();
     }
 
     // todos os erros de uma vez: a cascata de else-if obrigava um envio por defeito
@@ -61,10 +69,25 @@ export async function rotasFormularios(app: FastifyInstance) {
     else if (ficha !== 'ok') erros.push('Não foi possível confirmar o envio. Recarregue a página e envie de novo (o que você escreveu foi mantido).');
     if (ficha !== 'ok' || veredito.acao === 'recusar') {
       const motivo = veredito.acao === 'recusar' ? veredito.motivo : `ficha_${ficha}`;
-      request.log.warn({ evento: 'contato_recusado', motivo, ip_hash: hashIp(ipDe(request)) });
+      request.log.warn({ evento: 'contato_recusado', motivo });
     }
 
-    const pagina = origem === 'home' ? 'pages/contato' : 'pages/contato';
+    const pagina = 'pages/contato';
+
+    // Cota por IP de envios aceitos (5 por hora, 20 por dia). Aviso VISÍVEL, com os canais diretos: quem é gente e passou do
+    // limite (escritório inteiro atrás do mesmo IP) não pode achar que o pedido foi enviado.
+    if (erros.length === 0 && !cotaContato.permitido(ipDe(request))) {
+      request.log.warn({ evento: 'contato_recusado', motivo: 'cota_ip' });
+      erros.push('Recebemos muitos envios deste endereço em pouco tempo. Tente de novo mais tarde ou fale direto com a gente pelo WhatsApp ou pelo e-mail desta página.');
+      return reply.code(429).view(pagina, {
+        titulo: 'Contato | Afirma Evias',
+        descricao: 'Fale com a Afirma Evias.',
+        rotaAtual: '/contato',
+        enviado: false,
+        erros,
+        valores
+      });
+    }
 
     if (erros.length > 0) {
       return reply.code(400).view(pagina, {
@@ -107,6 +130,7 @@ export async function rotasFormularios(app: FastifyInstance) {
         ligado
       ]
     );
+    cotaContato.registrar(ipDe(request));
     if (ligado) void processarFilaComercial();
 
 

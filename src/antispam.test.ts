@@ -6,7 +6,7 @@ import Fastify from 'fastify';
 import rateLimit from '@fastify/rate-limit';
 import formbody from '@fastify/formbody';
 import {
-  ESCOPO_FICHA_CONTATO, ESPERA_MINIMA_S, VALIDADE_MAXIMA_S, avaliarContato, conferirFicha, emitirFicha, type CamposContato
+  ESCOPO_FICHA_CONTATO, ESPERA_MINIMA_S, VALIDADE_MAXIMA_S, CotaDeEnvios, avaliarContato, conferirFicha, emitirFicha, type CamposContato
 } from './antispam.js';
 import { ehIpDaCloudflare, ipDoCliente } from './ip-cliente.js';
 
@@ -58,19 +58,68 @@ test('spam só em russo, sem HTML, também é descartado', () => {
   assert.deepEqual(v, { acao: 'descartar', motivo: 'alfabeto' });
 });
 
-test('mensagem que é só um link (11/12) é recusada com erro visível, não descartada', () => {
+test('o spam de um link só (11/12: nome repetido, empresa Google) é descartado em silêncio', () => {
   const v = avaliarContato(campos({ nome: 'Jamespeats', sobrenome: 'Jamespeats', empresa: 'Google', assunto: '', mensagem: 'https://jerezlecam.com/' }));
+  assert.deepEqual(v, { acao: 'descartar', motivo: 'nome_repetido_com_link' });
+});
+
+test('mensagem que é só um link, com nome normal, é recusada com erro visível (pode ser gente)', () => {
+  const v = avaliarContato(campos({ assunto: '', mensagem: 'https://www.minhaempresa.com.br/' }));
   assert.equal(v.acao, 'recusar');
   assert.equal(v.acao === 'recusar' && v.motivo, 'so_link');
 });
 
-test('enxurrada de links e BBCode são descartados; nome repetido com link é recusado', () => {
+test('links: 1 e 2 passam com texto em volta; 3 ou mais, BBCode e nome repetido com link são descartados', () => {
+  assert.deepEqual(avaliarContato(campos({ mensagem: 'Somos a Alfa (http://alfa.com.br) e o edital está em https://gov.br/edital/9, preciso cotar sondagem.' })), { acao: 'aceitar' });
   assert.deepEqual(avaliarContato(campos({ mensagem: 'veja http://a.com e http://b.com e http://c.com agora mesmo' })), { acao: 'descartar', motivo: 'muitos_links' });
+  // o limite vale para a soma de assunto e mensagem
+  assert.deepEqual(avaliarContato(campos({ assunto: 'http://a.com', mensagem: 'veja http://b.com e http://c.com agora mesmo' })), { acao: 'descartar', motivo: 'muitos_links' });
   assert.equal(avaliarContato(campos({ mensagem: '[url=http://a.com]clique aqui para ver[/url]' })).acao, 'descartar');
   const v = avaliarContato(campos({ nome: 'Ana', sobrenome: 'ANA', mensagem: 'Preciso de orçamento, veja http://obra.com.br para detalhes da obra.' }));
-  assert.equal(v.acao === 'recusar' && v.motivo, 'nome_repetido');
+  assert.deepEqual(v, { acao: 'descartar', motivo: 'nome_repetido_com_link' });
   // nome repetido sem link é só um nome esquisito: aceita
   assert.deepEqual(avaliarContato(campos({ nome: 'Ana', sobrenome: 'Ana' })), { acao: 'aceitar' });
+});
+
+test('link em nome, sobrenome, empresa, telefone ou CNPJ é descartado; link no assunto é recusado com erro visível', () => {
+  for (const campo of ['nome', 'sobrenome', 'empresa', 'telefone', 'cnpj'] as const) {
+    assert.deepEqual(avaliarContato(campos({ [campo]: 'visite www.promo-barata.biz' })), { acao: 'descartar', motivo: 'link_em_campo_curto' }, campo);
+  }
+  const v = avaliarContato(campos({ assunto: 'Veja https://minhaempresa.com.br' }));
+  assert.equal(v.acao === 'recusar' && v.motivo, 'link_no_assunto');
+});
+
+test('HTML em qualquer campo de texto é descartado, inclusive nome e empresa', () => {
+  for (const campo of ['nome', 'sobrenome', 'empresa', 'assunto', 'mensagem'] as const) {
+    assert.deepEqual(avaliarContato(campos({ [campo]: 'oi <script>alert(1)</script>' })), { acao: 'descartar', motivo: 'html' }, campo);
+  }
+  assert.equal(avaliarContato(campos({ mensagem: '<a href="http://x.com">clique</a>' })).acao, 'descartar');
+});
+
+test('texto majoritariamente em outro alfabeto (cirílico, chinês, árabe) é descartado em nome, empresa e mensagem', () => {
+  assert.equal(avaliarContato(campos({ nome: 'Дмитрий', sobrenome: 'Иванов' })).acao, 'descartar');
+  assert.equal(avaliarContato(campos({ empresa: '北京建筑工程有限公司' })).acao, 'descartar');
+  assert.equal(avaliarContato(campos({ mensagem: 'مرحبا أحتاج إلى عرض سعر لخدمات الاختبار في موقع البناء' })).acao, 'descartar');
+});
+
+test('português legítimo: acentos, til, cedilha, travessão, número, mensagem de 2.000 caracteres', () => {
+  const longa = 'Precisamos de orçamento para ensaios de compactação, granulometria e módulo de resiliência da obra da Rodovia PR-151, trecho Ponta Grossa – Castro. '.repeat(14).slice(0, 2000);
+  assert.equal(longa.length, 2000);
+  assert.deepEqual(avaliarContato(campos({ nome: 'João Antônio', sobrenome: 'D’Ávila Gonçalves', empresa: 'Concreteira São José Ltda.', assunto: 'Cotação de ensaios – 2027', mensagem: longa, telefone: '(41) 99999-0000', cnpj: '12.345.678/0001-90' })), { acao: 'aceitar' });
+});
+
+test('cota por IP: 5 por hora e 20 por dia, por IP, e as janelas andam', () => {
+  const cota = new CotaDeEnvios();
+  const t = Date.UTC(2026, 11, 15, 12, 0, 0);
+  for (let i = 0; i < 5; i++) { assert.equal(cota.permitido('1.1.1.1', t + i), true); cota.registrar('1.1.1.1', t + i); }
+  assert.equal(cota.permitido('1.1.1.1', t + 10), false);
+  assert.equal(cota.permitido('2.2.2.2', t + 10), true, 'outro IP não é afetado');
+  assert.equal(cota.permitido('1.1.1.1', t + 3600_000 + 10), true, 'passada 1 hora, volta');
+  // 20 no dia: 4 por hora durante 5 horas (nunca 5 na mesma hora) e o 21º do dia é barrado
+  const c2 = new CotaDeEnvios();
+  for (let h = 0; h < 5; h++) for (let k = 0; k < 4; k++) { const quando = t + h * 3600_000 + k * 1000; assert.equal(c2.permitido('3.3.3.3', quando), true); c2.registrar('3.3.3.3', quando); }
+  assert.equal(c2.permitido('3.3.3.3', t + 5 * 3600_000), false);
+  assert.equal(c2.permitido('3.3.3.3', t + 24 * 3600_000 + 5000), true, 'passado 1 dia, volta');
 });
 
 test('Cloudflare: faixas publicadas reconhecidas, IP de visitante não', () => {
