@@ -79,6 +79,22 @@ test('envio legítimo com a ficha grava e mostra o sucesso', async () => {
   await a.close();
 });
 
+test('CNPJ com letras (Receita, 07/2026) é aceito e gravado com as letras; formato errado mostra o erro novo', async () => {
+  gravados.length = 0;
+  const a = await app();
+  const ok = await enviar(a, { ...base, ficha: fichaVelha(), cnpj: '12.abc.345/01de-35' });
+  assert.equal(ok.statusCode, 200);
+  assert.equal(gravados[0][5], '12ABC34501DE35');
+  const numerico = await enviar(a, { ...base, ficha: fichaVelha(), cnpj: '11.222.333/0001-81' });
+  assert.equal(numerico.statusCode, 200);
+  assert.equal(gravados[1][5], '11222333000181');
+  const ruim = await enviar(a, { ...base, ficha: fichaVelha(), cnpj: '12.ABC.345/01DE-3X' });
+  assert.equal(ruim.statusCode, 400);
+  assert.match(ruim.body, /14 caracteres, letras e números/);
+  assert.equal(gravados.length, 2);
+  await a.close();
+});
+
 test('sem ficha, ficha adulterada ou preenchido rápido demais: erro visível, nada gravado, texto preservado', async () => {
   gravados.length = 0;
   const a = await app();
