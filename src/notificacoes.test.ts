@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import pg from 'pg';
 import type { EnviarEmail } from './email.js';
 process.env.DATABASE_URL ??= 'postgres://fixture:fixture@127.0.0.1:1/fixture';
-const { processarFilaAvisos } = await import('./notificacoes.js');
+const { processarFilaAvisos, destinoDoAviso } = await import('./notificacoes.js');
 
 const hs = path.resolve(process.env.HS_DIR ?? path.join(process.cwd(), '..', '..', 'aevias_comercial_HS'));
 const script = path.join(hs, 'scripts', 'pg-embutido.mjs');
@@ -74,4 +74,13 @@ test('fila persiste com formulário, espera sem RESEND_API_KEY/EMAIL_FROM, reten
     await banco.end(); await server.stop();
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('relato de integridade: EMAIL_COMPLIANCE quando existe; sem ela vai à caixa de privacidade, nunca à do Comercial', () => {
+  assert.equal(destinoDoAviso('relato', {}), 'privacidade@afirmaevias.com.br');
+  assert.equal(destinoDoAviso('relato', { EMAIL_COMPLIANCE: '  ' }), 'privacidade@afirmaevias.com.br');
+  assert.equal(destinoDoAviso('relato', { EMAIL_COMPLIANCE: 'comite@exemplo.test' }), 'comite@exemplo.test');
+  assert.notEqual(destinoDoAviso('relato', { EMAIL_CONTATO: 'comercial@afirmaevias.com.br' }), 'comercial@afirmaevias.com.br');
+  assert.equal(destinoDoAviso('contato', {}), 'comercial@afirmaevias.com.br');
+  assert.equal(destinoDoAviso('lgpd', {}), 'privacidade@afirmaevias.com.br');
 });

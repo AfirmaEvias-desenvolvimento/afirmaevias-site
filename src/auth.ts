@@ -35,6 +35,9 @@ export type UsuarioAdmin = {
   email: string;
   papel: string;
   ativo: boolean;
+  /** preenchidos por requisição no painel (routes/admin.ts, `acessosDoPainel`): o que este papel pode abrir */
+  verDados?: boolean;
+  verRelatos?: boolean;
 };
 
 /** Sessão reconhecida na requisição: o perfil local e o estado cifrado (as chaves do sistema central ficam no servidor). */

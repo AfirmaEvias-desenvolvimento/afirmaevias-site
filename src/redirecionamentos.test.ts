@@ -293,3 +293,30 @@ test('security.txt (RFC 9116): contato, validade, idioma e endereço canônico, 
     await a.close();
   }
 });
+
+test('PDFs do WordPress (ISO 9001, comunicado 17025, Código de Ética): 301 para o documento atual em vez de 410', async () => {
+  const a = await app();
+  try {
+    const casos: [string, string][] = [
+      ['/wp-content/uploads/2025/07/Certificado-ISO-9001.pdf', '/documentos/certificado-iso-9001.pdf'],
+      ['/wp-content/uploads/2025/07/Certificado-ISO_IEC-17025.pdf', '/acreditacao-e-certificacao#comunicado-17025'],
+      ['/wp-content/uploads/2025/10/Codigo-de-Etica-e-Conduta-AE.pdf', '/documentos/codigo-de-etica-e-conduta.pdf']
+    ];
+    for (const [antigo, atual] of casos) {
+      for (const method of ['GET', 'HEAD'] as const) {
+        const r = await a.inject({ method, url: antigo });
+        assert.equal(r.statusCode, 301, `${method} ${antigo}`);
+        assert.equal(r.headers.location, atual);
+      }
+      // o destino existe (200), sem novo redirecionamento
+      const destino = await a.inject({ method: 'GET', url: atual.split('#')[0] });
+      assert.equal(destino.statusCode, 200, atual);
+      // POST continua 410, como o resto do /wp-content/
+      assert.equal((await a.inject({ method: 'POST', url: antigo })).statusCode, 410);
+    }
+    // outro arquivo do mesmo mês segue 410
+    assert.equal((await a.inject({ method: 'GET', url: '/wp-content/uploads/2025/07/outro.pdf' })).statusCode, 410);
+  } finally {
+    await a.close();
+  }
+});

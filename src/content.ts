@@ -601,6 +601,8 @@ export const carreiras = {
 // Versão 1.4 (01/12/2026, Trabalhe conosco, pedido do dono): a candidatura e o currículo deixam de ser gravados neste site e
 // vão do navegador direto ao sistema de RH da própria Afirma Evias (AEVIAS RH), com o aviso de privacidade próprio dos
 // candidatos; os currículos já recebidos aqui seguem até o descarte de 12 meses.
+// Correção de 17/12/2026, sem nova versão (nenhuma regra de tratamento mudou): a frase sobre o aviso de relato de integridade
+// passa a dizer o que o e-mail realmente leva (só que há registro novo, sem protocolo nem categoria) e quem lê no painel.
 export const privacidade = {
   atualizadoEm: '1 de dezembro de 2026',
   versao: '1.4',
@@ -638,7 +640,7 @@ export const privacidade = {
       titulo: 'Dados de terceiros citados em relatos de integridade',
       paragrafos: [
         'Um relato de integridade quase sempre menciona outra pessoa além de quem relata. Essa pessoa também é titular de dados, e o tratamento dessas informações se apoia no legítimo interesse de manter o programa de compliance e apurar o que foi noticiado (art. 7º, IX), além do cumprimento da Lei 14.457/2022 quanto ao canal de denúncias.',
-        'O conteúdo de um relato não circula por e-mail nem por caixa compartilhada: o aviso que a equipe recebe informa apenas o protocolo, a categoria e se o relato é anônimo, e a leitura acontece no painel administrativo, com acesso restrito e registro de quem abriu cada registro.',
+        'O conteúdo de um relato não circula por e-mail nem por caixa compartilhada: o aviso por e-mail diz apenas que chegou um registro novo, sem protocolo, categoria, nome ou qualquer trecho do relato, e a leitura acontece no painel administrativo, com acesso restrito às pessoas designadas para tratar relatos de integridade e registro de quem abriu cada relato.',
         'Os direitos do art. 18 valem também para quem é citado em um relato. O exercício desses direitos, porém, é ponderado caso a caso com a proteção de quem relatou e com a integridade da apuração: atender um pedido de acesso não pode servir para identificar o denunciante nem para inviabilizar a investigação. Pedidos desse tipo devem ser dirigidos ao Encarregado, que responde no prazo legal explicando a decisão.'
       ]
     },

@@ -38,7 +38,7 @@ existência do arquivo `.env` não o carrega: não há `dotenv` na aplicação.
 | `ADMIN_NOME` | Nome inicial, padrão `Administrador` |
 | `RESEND_API_KEY` | Chave só de envio do Resend (segredo). Com `EMAIL_FROM`, liga os avisos; sem uma das duas o envio fica desligado e os avisos ficam na fila do banco |
 | `EMAIL_FROM` | Único remetente de todo e-mail (`src/email.ts`), sem padrão no código; domínio verificado no Resend. No ecossistema: `SAE <sae@afirmaevias.com.br>` |
-| `EMAIL_CONTATO`, `EMAIL_RH`, `EMAIL_COMPLIANCE` | Destinos, padrão `comercial@afirmaevias.com.br` |
+| `EMAIL_CONTATO`, `EMAIL_RH`, `EMAIL_COMPLIANCE` | Destinos, padrão `comercial@afirmaevias.com.br`; o de integridade (`EMAIL_COMPLIANCE`, comitê) cai em `privacidade@afirmaevias.com.br` enquanto não for definido (17/12/2026) |
 | `EMAIL_ENCARREGADO` | Destino dos avisos de titular, padrão `privacidade@afirmaevias.com.br` |
 | `WALLPAPER_STATS_TOKEN` | Bearer de `GET /api/wallpaper/usuarios` (Painel Infra), o mesmo valor em todos os sistemas; ausente ou com menos de 32 caracteres, a rota responde sempre 401 |
 

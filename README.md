@@ -45,6 +45,8 @@ Comercial carregam deste site: público, cache longo e liberado para outra orige
 `/admin/dados/relatos`, `/admin/dados/lgpd`, `/admin/dados/consentimentos`, cada uma com tela de
 detalhe, mais `/admin/usuarios` e `/admin/auditoria`.
 
+Papéis do painel (17/12/2026): `editor` vê contatos, currículos, LGPD e consentimentos, nunca relatos; `integridade` (comitê) vê só os relatos de integridade; `admin` vê o mesmo que o editor e os relatos só enquanto não houver perfil `integridade` ativo (`acessosDoPainel` em `src/routes/admin.ts`). Abrir um relato ou pedido LGPD fica na trilha (`registro.aberto`). O aviso de relato vai a `EMAIL_COMPLIANCE` ou, sem ela, a `privacidade@afirmaevias.com.br`.
+
 As listas, detalhes e exportações do painel são geradas a partir do objeto `colecoes`
 em `src/routes/admin.ts`. Para expor uma tabela nova no painel, adicione uma entrada lá —
 não precisa escrever rota nem view.

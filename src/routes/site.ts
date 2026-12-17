@@ -140,6 +140,24 @@ export async function rotasSite(app: FastifyInstance, opcoes: { vagasNoAr?: () =
     })
   );
 
+  // Consulta de protocolo sem código (17/12/2026): o "Acompanhe o andamento" do portal do titular apontava para /protocolo/LGPD-,
+  // que dava "não encontrado". Aqui só o formulário; com ?codigo= (navegador sem JavaScript) vai direto à consulta do protocolo.
+  app.get('/protocolo', async (request, reply) => {
+    const bruto = (request.query as Record<string, unknown> | undefined)?.codigo;
+    const codigo = typeof bruto === 'string' ? bruto.trim().slice(0, 40) : '';
+    if (codigo) return reply.redirect(`/protocolo/${encodeURIComponent(codigo)}`);
+    reply.header('X-Robots-Tag', 'noindex');
+    return reply.view('pages/protocolo', {
+      titulo: 'Consultar protocolo | Afirma Evias',
+      descricao: 'Acompanhe o andamento do seu protocolo.',
+      rotaAtual: '',
+      codigo: '',
+      registro: null,
+      tipo: '',
+      consulta: true
+    });
+  });
+
   app.get('/acessibilidade', async (_req, reply) =>
     reply.view('pages/acessibilidade', {
       titulo: 'Declaração de acessibilidade | Afirma Evias',

@@ -6,3 +6,8 @@ Coloque aqui os PDFs linkados pelo site:
 Os arquivos atuais estao no WordPress antigo em:
   /wp-content/uploads/2025/07/Certificado-ISO-9001.pdf
   /wp-content/uploads/2025/10/Codigo-de-Etica-e-Conduta-AE.pdf
+
+17/12/2026: codigo-de-etica-e-conduta.pdf foi reduzido de 18,7 MB para 1,9 MB (fotos de fundo
+recomprimidas em JPEG e imagens repetidas unificadas; texto e vetores intactos, 40 paginas).
+O original fica fora do repositorio em C:\Users\2007g\aevias\varredura-1712\originais\
+(e no historico do Git). Os enderecos antigos do WordPress redirecionam (src/redirecionamentos.ts).

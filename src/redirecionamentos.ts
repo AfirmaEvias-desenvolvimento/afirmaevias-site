@@ -19,6 +19,17 @@ export const MAPA_LEGADO: Record<string, { para: string; query: boolean }> = {
   '/sitemap_index.xml': { para: '/sitemap.xml', query: false }
 };
 
+/**
+ * Documentos publicados no WordPress (17/12/2026): o Google e links externos ainda pedem estes PDFs, que davam 410 "Gone". Vão
+ * para o documento atual; o comunicado da 17025 não tem PDF aqui e vai para o trecho do comunicado na página de acreditação.
+ * Chave em minúsculas, comparada sem diferença de maiúscula; só GET/HEAD (vem antes do 410 de /wp-content/).
+ */
+export const DOCUMENTOS_LEGADOS: Record<string, string> = {
+  '/wp-content/uploads/2025/07/certificado-iso-9001.pdf': '/documentos/certificado-iso-9001.pdf',
+  '/wp-content/uploads/2025/07/certificado-iso_iec-17025.pdf': '/acreditacao-e-certificacao#comunicado-17025',
+  '/wp-content/uploads/2025/10/codigo-de-etica-e-conduta-ae.pdf': '/documentos/codigo-de-etica-e-conduta.pdf'
+};
+
 /** Rotas do WordPress que não existem aqui: 410 Gone (alvo de robô; não vai para a home). */
 const GONE = [/^\/wp-admin(\/|$)/, /^\/wp-login\.php$/, /^\/xmlrpc\.php$/, /^\/wp-content\//, /^\/wp-includes\//];
 
@@ -46,6 +57,8 @@ export function resolverLegado(
 ): { status: 301; location: string } | { status: 410 } | null {
   const { caminho, query } = partes(url);
   const minusculo = caminho.toLowerCase();
+  const documento = DOCUMENTOS_LEGADOS[minusculo];
+  if (documento && (metodo === 'GET' || metodo === 'HEAD')) return { status: 301, location: documento };
   if (GONE.some((re) => re.test(minusculo))) return { status: 410 };
   if (metodo !== 'GET' && metodo !== 'HEAD') return null;
 

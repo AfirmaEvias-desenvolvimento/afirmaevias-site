@@ -5,14 +5,16 @@
   <div class="conteiner">
     <p class="sobrancelha">Acompanhamento</p>
     <h1 class="titulo-display titulo-display--medio"><%- linhas('Protocolo') %></h1>
-    <p class="documento__meta"><%= codigo %></p>
+    <% if (codigo) { %><p class="documento__meta"><%= codigo %></p><% } %>
   </div>
 </section>
 
 <section class="secao">
   <div class="conteiner documento documento--simples">
     <div class="documento__corpo">
-      <% if (registro) { %>
+      <% if (typeof consulta !== 'undefined' && consulta) { %>
+        <p>Digite o protocolo que você recebeu ao enviar a solicitação (LGPD-) ou o relato de integridade (INT-), com o prefixo.</p>
+      <% } else if (registro) { %>
         <div class="painel-sucesso painel-sucesso--claro">
           <p class="painel-sucesso__etiqueta">Situação atual</p>
           <p class="painel-sucesso__protocolo painel-sucesso__protocolo--escuro"><%= registro.status %></p>
@@ -28,9 +30,9 @@
         </div>
       <% } %>
 
-      <form class="formulario formulario--linha" method="get" action="/protocolo/" data-consulta-protocolo>
+      <form class="formulario formulario--linha" method="get" action="/protocolo" data-consulta-protocolo>
         <label class="campo">
-          <span class="campo__rotulo">Consultar outro protocolo</span>
+          <span class="campo__rotulo"><%= (typeof consulta !== 'undefined' && consulta) ? 'Protocolo' : 'Consultar outro protocolo' %></span>
           <input type="text" name="codigo" placeholder="LGPD-2026-A1B2C3" maxlength="40">
         </label>
         <button type="submit" class="botao botao--escuro">Consultar</button>

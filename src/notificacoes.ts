@@ -12,10 +12,17 @@ const modelos: Record<Tipo, { assunto: string; caminho: string; destino: string 
   relato: { assunto: 'Novo relato de integridade recebido', caminho: '/admin/dados/relatos', destino: 'EMAIL_COMPLIANCE' },
   lgpd: { assunto: 'Novo pedido LGPD recebido', caminho: '/admin/dados/lgpd', destino: 'EMAIL_ENCARREGADO' }
 };
+// Relato de integridade (17/12/2026): destino próprio em EMAIL_COMPLIANCE (o endereço do comitê vem do dono). Enquanto a variável
+// não existir, o aviso vai para a caixa de privacidade, NUNCA para a do Comercial (antes ia para comercial@, que não é o comitê).
 const destinosPadrao: Record<Tipo, string> = {
   contato: 'comercial@afirmaevias.com.br', candidatura: 'comercial@afirmaevias.com.br',
-  relato: 'comercial@afirmaevias.com.br', lgpd: 'privacidade@afirmaevias.com.br'
+  relato: 'privacidade@afirmaevias.com.br', lgpd: 'privacidade@afirmaevias.com.br'
 };
+
+/** Destino do aviso: a variável do tipo (vazia conta como ausente) ou o padrão acima. */
+export function destinoDoAviso(tipo: Tipo, ambiente: NodeJS.ProcessEnv = process.env): string {
+  return ambiente[modelos[tipo].destino]?.trim() || destinosPadrao[tipo];
+}
 type Linha = { id: string; tipo: Tipo; tentativas: number; reserva: string };
 type Banco = { query: (sql: string, params?: any[]) => Promise<{ rows: any[] }> };
 let rodando = false;
@@ -39,7 +46,7 @@ export async function processarFilaAvisos(banco: Banco = pool, enviar: EnviarEma
       let motivo = 'excecao_no_envio';
       try {
         const resultado = await enviar({
-          para: [process.env[modelo.destino] ?? destinosPadrao[aviso.tipo]],
+          para: [destinoDoAviso(aviso.tipo)],
           assunto: producao ? modelo.assunto : `[teste] ${modelo.assunto}`,
           html: `<p>Há um novo registro. Consulte o painel com acesso controlado.</p><p><a href="${config.siteUrl.replace(/\/$/, '')}${modelo.caminho}">Abrir no painel</a></p>`
         }, { idempotencia: `site-aviso/${aviso.id}`, ref: `aviso:${aviso.id}` });
