@@ -35,11 +35,13 @@
       <p class="metrica__valor"><%= metricas.curriculosNovos %></p>
       <p class="metrica__nota"><%= metricas.curriculosTotal %> no total</p>
     </a>
+    <% if (usuario.verRelatos) { %>
     <a class="metrica" href="/admin/dados/relatos">
       <p class="metrica__rotulo">Relatos em aberto</p>
       <p class="metrica__valor"><%= metricas.relatosAbertos %></p>
       <p class="metrica__nota">recebidos ou em apuração</p>
     </a>
+    <% } %>
     <a class="metrica <%= metricas.lgpdVencendo > 0 ? 'metrica--atencao' : '' %>" href="/admin/dados/lgpd">
       <p class="metrica__rotulo">LGPD em aberto</p>
       <p class="metrica__valor"><%= metricas.lgpdAbertas %></p>

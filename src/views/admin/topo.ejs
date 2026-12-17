@@ -19,21 +19,32 @@
   </a>
 
   <nav class="lateral__nav" aria-label="Seções do painel">
+    <% const verDados = !usuario || usuario.verDados !== false; const verRelatos = !!(usuario && usuario.verRelatos); %>
+    <% if (verDados) { %>
     <a href="/admin" class="lateral__link <%= rotaAtual === '/admin' ? 'is-atual' : '' %>">Visão geral</a>
+    <% } %>
 
     <p class="lateral__grupo">Dados recebidos</p>
+    <% if (verDados) { %>
     <a href="/admin/dados/contatos" class="lateral__link <%= rotaAtual === '/admin/dados/contatos' ? 'is-atual' : '' %>">Contatos comerciais</a>
     <a href="/admin/dados/candidaturas" class="lateral__link <%= rotaAtual === '/admin/dados/candidaturas' ? 'is-atual' : '' %>">Currículos</a>
+    <% } %>
+    <% if (verRelatos) { %>
     <a href="/admin/dados/relatos" class="lateral__link <%= rotaAtual === '/admin/dados/relatos' ? 'is-atual' : '' %>">Relatos de integridade</a>
+    <% } %>
 
+    <% if (verDados) { %>
     <p class="lateral__grupo">Privacidade</p>
     <a href="/admin/dados/lgpd" class="lateral__link <%= rotaAtual === '/admin/dados/lgpd' ? 'is-atual' : '' %>">Solicitações LGPD</a>
     <a href="/admin/dados/consentimentos" class="lateral__link <%= rotaAtual === '/admin/dados/consentimentos' ? 'is-atual' : '' %>">Consentimentos</a>
     <a href="/admin/eliminacoes-comercial" class="lateral__link <%= rotaAtual === '/admin/eliminacoes-comercial' ? 'is-atual' : '' %>">Eliminações no Comercial</a>
+    <% } %>
 
     <p class="lateral__grupo">Administração</p>
     <a href="/admin/usuarios" class="lateral__link <%= rotaAtual === '/admin/usuarios' ? 'is-atual' : '' %>">Usuários</a>
+    <% if (verDados) { %>
     <a href="/admin/auditoria" class="lateral__link <%= rotaAtual === '/admin/auditoria' ? 'is-atual' : '' %>">Trilha de auditoria</a>
+    <% } %>
     <a href="/" class="lateral__link" target="_blank" rel="noopener">Ver o site ↗</a>
   </nav>
 

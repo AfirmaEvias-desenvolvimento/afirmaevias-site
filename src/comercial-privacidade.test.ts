@@ -43,9 +43,9 @@ test('a política lista o CNPJ entre os dados coletados e manda o pedido para o 
 });
 
 test('versão do aviso: subiu para 1.4 (Trabalhe conosco) e a versão enviada ao Comercial (privacy_version) é a mesma data', () => {
-  assert.equal(privacidade.versao, '1.4');
+  assert.equal(privacidade.versao, '1.5');
   assert.equal(config.versaoPolitica, iso(privacidade.atualizadoEm), 'config.versaoPolitica e content.privacidade.atualizadoEm divergem');
-  for (const anterior of ['2026-10-20', '2026-11-06', '2026-11-27']) assert.notEqual(config.versaoPolitica, anterior, 'a versão anterior não pode continuar valendo para o texto novo');
+  for (const anterior of ['2026-10-20', '2026-11-06', '2026-11-27', '2026-12-01']) assert.notEqual(config.versaoPolitica, anterior, 'a versão anterior não pode continuar valendo para o texto novo');
   assert.doesNotMatch(textoPolitica, /E-vias/i, 'a política ainda cita a grafia antiga da marca');
   const corpo = montarCorpoLead({ nome: 'Maria', email: 'm@exemplo.test', mensagem: 'x' }, config.versaoPolitica);
   assert.equal(corpo.privacy_version, config.versaoPolitica);

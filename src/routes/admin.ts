@@ -52,6 +52,24 @@ export function origemPermitida(cabecalhos: Record<string, string | string[] | u
 
 const TAMANHO_PAGINA = 25;
 
+/**
+ * Papéis do painel e quem vê o quê (17/12/2026: separar quem vê relatos de integridade de quem vê contatos).
+ *  - editor: contatos, currículos, LGPD, consentimentos e eliminações; NUNCA relatos.
+ *  - integridade (comitê): só relatos de integridade (e a própria conta em Usuários).
+ *  - admin: tudo o que o editor vê; relatos SÓ enquanto não existir nenhum perfil "integridade" ativo (para os relatos não
+ *    ficarem sem ninguém até o comitê ser cadastrado). Cadastrado o comitê, os relatos passam a ser só dele.
+ */
+export const PAPEIS = ['editor', 'admin', 'integridade'] as const;
+export function acessosDoPainel(papel: string, haComiteAtivo: boolean) {
+  return {
+    verDados: papel === 'admin' || papel === 'editor',
+    verRelatos: papel === 'integridade' || (papel === 'admin' && !haComiteAtivo)
+  };
+}
+const SEM_ACESSO = 'Seu papel no painel não dá acesso a estes registros.';
+const podeColecao = (usuario: UsuarioAdmin | null | undefined, chave: string) =>
+  chave === 'relatos' ? !!usuario?.verRelatos : !!usuario?.verDados;
+
 // Cada coleção do admin descrita uma vez. As telas de lista, detalhe e CSV
 // são geradas a partir daqui — não existe rota escrita à mão por tabela.
 type Colecao = {
@@ -298,7 +316,8 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
       if (auth.cookiePresente(request)) auth.limparCookies(reply);
       return reply.redirect(`/admin/login?destino=${encodeURIComponent(request.url)}`);
     }
-    request.usuario = sessao.usuario;
+    const comite = await consultarUm(`SELECT 1 AS ok FROM admin_usuarios WHERE papel = 'integridade' AND ativo LIMIT 1`);
+    request.usuario = { ...sessao.usuario, ...acessosDoPainel(sessao.usuario.papel, !!comite) };
     request.sessaoAdmin = sessao;
   }
 
@@ -370,6 +389,8 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
 
   // ------------------------------------------------------------- dashboard
   app.get('/', { preHandler: exigirLogin }, async (request, reply) => {
+    // o comitê de integridade não vê contatos nem currículos: a página inicial dele é a lista de relatos
+    if (!request.usuario?.verDados) return reply.redirect(request.usuario?.verRelatos ? '/admin/dados/relatos' : '/admin/usuarios');
     const [contatosNovos, contatosTotal, curriculosNovos, curriculosTotal, relatosAbertos, lgpdAbertas, lgpdVencendo, consentimentos, eliminacoesComercial] =
       await Promise.all([
         contar(`SELECT count(*) AS total FROM contatos WHERE status = 'novo'`),
@@ -428,6 +449,7 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
     const chave = (request.params as any).colecao;
     const colecao = colecoes[chave];
     if (!colecao) return reply.callNotFound();
+    if (!podeColecao(request.usuario, chave)) return reply.code(403).send(SEM_ACESSO);
 
     const query = request.query as Record<string, string>;
     const busca = limpar(query.q, 120);
@@ -477,12 +499,17 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
     const { colecao: chave, id } = request.params as any;
     const colecao = colecoes[chave];
     if (!colecao) return reply.callNotFound();
+    if (!podeColecao(request.usuario, chave)) return reply.code(403).send(SEM_ACESSO);
 
     const registro = await consultarUm(
       `SELECT ${await colunasSemBinario(colecao.tabela)} FROM ${colecao.tabela} WHERE id = $1`,
       [id]
     );
     if (!registro) return reply.callNotFound();
+    // a política de privacidade promete registro de quem abriu cada relato (e cada pedido LGPD)
+    if (chave === 'relatos' || chave === 'lgpd') {
+      await registrarAuditoria({ usuario: request.usuario, acao: 'registro.aberto', entidade: colecao.tabela, entidadeId: id, ip: ipDe(request) });
+    }
 
     return reply.view('admin/detalhe', {
       titulo: `${colecao.singular} · ${String(registro.protocolo ?? registro.nome ?? id).slice(0, 40)}`,
@@ -498,6 +525,7 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
     const { colecao: chave, id } = request.params as any;
     const colecao = colecoes[chave];
     if (!colecao) return reply.callNotFound();
+    if (!podeColecao(request.usuario, chave)) return reply.code(403).send(SEM_ACESSO);
 
     const corpo = request.body as Record<string, string>;
     const novoStatus = limpar(corpo.status, 60);
@@ -547,6 +575,7 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
     const colecao = colecoes[chave];
     if (!colecao) return reply.callNotFound();
     if (request.usuario?.papel !== 'admin') return reply.code(403).send('Só administradores podem excluir.');
+    if (!podeColecao(request.usuario, chave)) return reply.code(403).send(SEM_ACESSO);
 
     // Contato: a exclusão passa por transação que informa quem pediu; se o lead já foi entregue ao Comercial, o banco
     // registra a pendência para confirmação pelo Comercial. Ver eliminacao-comercial.ts.
@@ -570,6 +599,7 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
 
   // download do currículo
   app.get('/dados/candidaturas/:id/arquivo', { preHandler: exigirLogin }, async (request, reply) => {
+    if (!request.usuario?.verDados) return reply.code(403).send(SEM_ACESSO);
     const { id } = request.params as any;
     const registro = await consultarUm<{ arquivo_nome: string; arquivo_tipo: string; arquivo_dados: Buffer }>(
       'SELECT arquivo_nome, arquivo_tipo, arquivo_dados FROM candidaturas WHERE id = $1',
@@ -595,6 +625,7 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
     const chave = (request.params as any).colecao;
     const colecao = colecoes[chave];
     if (!colecao) return reply.callNotFound();
+    if (!podeColecao(request.usuario, chave)) return reply.code(403).send(SEM_ACESSO);
 
     const linhas = await consultar(
       `SELECT ${colecao.colunasCsv.join(', ')} FROM ${colecao.tabela} ORDER BY criado_em DESC LIMIT 5000`
@@ -615,6 +646,7 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
   // ------------------------------------------------ eliminação no Comercial
   // Leads já entregues ao Comercial de contatos que o site apagou (LGPD/retenção).
   app.get('/eliminacoes-comercial', { preHandler: exigirLogin }, async (request, reply) => {
+    if (!request.usuario?.verDados) return reply.code(403).send(SEM_ACESSO);
     const { novo, resultado } = request.query as { novo?: string; resultado?: string };
     return reply.view('admin/eliminacoes-comercial', {
       titulo: 'Eliminações no Comercial',
@@ -638,6 +670,7 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
 
   // ------------------------------------------------------------- auditoria
   app.get('/auditoria', { preHandler: exigirLogin }, async (request, reply) => {
+    if (!request.usuario?.verDados) return reply.code(403).send(SEM_ACESSO);
     const pagina = Math.max(1, Number((request.query as any).p ?? 1) || 1);
     const total = await contar('SELECT count(*) AS total FROM auditoria');
     const registros = await consultar(
@@ -723,7 +756,7 @@ export async function rotasAdmin(app: FastifyInstance, opcoes: OpcoesAdmin = {})
     const corpo = (request.body ?? {}) as Record<string, string>;
     const nome = limpar(corpo.nome, 120);
     const email = limpar(corpo.email, 200).toLowerCase();
-    const papel = corpo.papel === 'admin' ? 'admin' : 'editor';
+    const papel = (PAPEIS as readonly string[]).includes(corpo.papel) ? corpo.papel : 'editor';
 
     let erro: string | null = null;
     if (!nome) erro = 'Escreva o nome.';

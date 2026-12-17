@@ -687,6 +687,47 @@ describe.skipIf(!temPg)('login do painel pelo sistema central (Postgres embutido
     expect((await consulta('SELECT senha_hash FROM admin_usuarios WHERE email = $1', [ADMIN]))[0].senha_hash).toBe('legado-nao-usar'); // intocado
     await a.close();
   });
+
+  test('papéis do painel (17/12/2026): editor não vê relatos; admin vê até existir o comitê; o comitê só vê relatos, e abrir um relato fica na trilha', async () => {
+    const COMITE = 'comite@afirmaevias.com.br';
+    falso.conta(COMITE, { senha: SENHA, acesso: true });
+    await dono.query(`INSERT INTO relatos_integridade (protocolo, titulo, relato) VALUES ('INT-TESTE-1', 'Título', 'Conteúdo do relato')`);
+    const [{ id: relato }] = await consulta(`SELECT id FROM relatos_integridade WHERE protocolo = 'INT-TESTE-1'`);
+    const a = await montar();
+    try {
+      const adm = await entrar(a);
+      const ed = await entrar(a, EDITOR);
+      // editor: dados sim, relatos nunca (lista, detalhe, CSV e menu)
+      expect((await get(a, '/admin/dados/contatos', ed.cabecalho)).statusCode).toBe(200);
+      for (const url of ['/admin/dados/relatos', `/admin/dados/relatos/${relato}`, '/admin/dados/relatos/exportar.csv'])
+        expect((await get(a, url, ed.cabecalho)).statusCode, url).toBe(403);
+      expect((await get(a, '/admin/dados/contatos', ed.cabecalho)).body).not.toContain('/admin/dados/relatos');
+      // admin, sem comitê cadastrado: vê os relatos (para não ficarem sem ninguém)
+      expect((await get(a, '/admin/dados/relatos', adm.cabecalho)).statusCode).toBe(200);
+      expect((await get(a, `/admin/dados/relatos/${relato}`, adm.cabecalho)).statusCode).toBe(200);
+      expect((await consulta(`SELECT count(*)::int n FROM auditoria WHERE acao = 'registro.aberto' AND entidade_id = $1`, [String(relato)]))[0].n).toBe(1);
+      // admin cadastra o comitê: a partir daí os relatos são só dele
+      expect((await post(a, '/admin/usuarios', { nome: 'Comitê', email: COMITE, papel: 'integridade' }, adm.cabecalho)).statusCode).toBe(302);
+      expect((await consulta(`SELECT papel FROM admin_usuarios WHERE email = $1`, [COMITE]))[0].papel).toBe('integridade');
+      expect((await get(a, '/admin/dados/relatos', adm.cabecalho)).statusCode).toBe(403);
+      expect((await get(a, '/admin/dados/contatos', adm.cabecalho)).statusCode).toBe(200);
+      const cm = await entrar(a, COMITE);
+      const inicio = await get(a, '/admin', cm.cabecalho);
+      expect(inicio.statusCode).toBe(302);
+      expect(inicio.headers.location).toBe('/admin/dados/relatos');
+      const lista = await get(a, '/admin/dados/relatos', cm.cabecalho);
+      expect(lista.statusCode).toBe(200);
+      expect(lista.body).not.toContain('/admin/dados/contatos');
+      for (const url of ['/admin/dados/contatos', '/admin/dados/candidaturas', '/admin/dados/lgpd', '/admin/auditoria', '/admin/eliminacoes-comercial', `/admin/dados/candidaturas/${randomUUID()}/arquivo`])
+        expect((await get(a, url, cm.cabecalho)).statusCode, url).toBe(403);
+      expect((await get(a, '/admin/usuarios', cm.cabecalho)).statusCode).toBe(200);
+      // comitê inativo: os relatos voltam ao admin
+      await dono.query(`UPDATE admin_usuarios SET ativo = false WHERE email = $1`, [COMITE]);
+      expect((await get(a, '/admin/dados/relatos', adm.cabecalho)).statusCode).toBe(200);
+    } finally {
+      await a.close();
+    }
+  });
 });
 
 /** variante do beforeEach para o teste que monta vários sistemas centrais em sequência */
