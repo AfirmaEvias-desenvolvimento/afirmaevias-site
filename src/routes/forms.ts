@@ -7,6 +7,7 @@ import { registrarAuditoria } from '../audit.js';
 import { chaveDoContato, comercialLigado, processarFilaComercial } from '../comercial-fila.js';
 import { ESCOPO_FICHA_CONTATO, avaliarContato, conferirFicha, cotaContato } from '../antispam.js';
 import { ipDe } from '../ip-cliente.js';
+import { cnpjNoFormato, normalizarCnpj } from '../cnpj.js';
 
 
 const limite = { config: { rateLimit: { max: 6, timeWindow: '10 minutes' } } };
@@ -59,8 +60,9 @@ export async function rotasFormularios(app: FastifyInstance) {
     if (!valores.nome) erros.push('Escreva seu nome.');
     if (!emailValido(valores.email)) erros.push('Confira o e-mail digitado.');
     if (valores.mensagem.length < 10) erros.push('Conte um pouco mais sobre o que você precisa.');
-    // CNPJ é opcional; se preenchido, precisa ter os 14 dígitos (a conferência dos dígitos verificadores é do Comercial)
-    if (valores.cnpj && valores.cnpj.replace(/\D/g, '').length !== 14) erros.push('Confira o CNPJ: são 14 números.');
+    // CNPJ é opcional; se preenchido, 14 caracteres (12 letras ou números + 2 dígitos, regra da Receita desde 07/2026). A
+    // conferência dos dígitos verificadores é do Comercial.
+    if (valores.cnpj && !cnpjNoFormato(valores.cnpj)) erros.push('Confira o CNPJ: são 14 caracteres, letras e números.');
     if (!consentimento) erros.push('Marque o aceite da Política de Privacidade para enviarmos sua mensagem.');
     if (veredito.acao === 'recusar') erros.push(veredito.erro);
     // ficha assinada do formulário: ausente, adulterada, velha ou preenchida mais rápido que uma pessoa
@@ -118,7 +120,7 @@ export async function rotasFormularios(app: FastifyInstance) {
         valores.email,
         valores.telefone,
         valores.empresa,
-        valores.cnpj.replace(/\D/g, '') || null,
+        normalizarCnpj(valores.cnpj) || null,
         valores.assunto,
         valores.mensagem,
         origem,

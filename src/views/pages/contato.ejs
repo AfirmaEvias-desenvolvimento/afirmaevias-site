@@ -77,7 +77,7 @@
           </label>
           <label class="campo">
             <span class="campo__rotulo">CNPJ <span class="campo__opcional">(opcional)</span></span>
-            <input type="text" name="cnpj" inputmode="numeric" maxlength="24" value="<%= valores.cnpj || '' %>">
+            <input type="text" name="cnpj" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="24" value="<%= valores.cnpj || '' %>">
           </label>
         </div>
 

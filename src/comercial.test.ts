@@ -66,11 +66,18 @@ test('sem empresa, o nome da pessoa ocupa o campo obrigatório', () => {
   assert.equal('cnpj' in corpo, false);
 });
 
-test('CNPJ: só 14 dígitos viram CNPJ; o resto é omitido em vez de mandar lixo', () => {
+test('CNPJ: só 14 caracteres (numérico ou com letras) viram CNPJ; o resto é omitido em vez de mandar lixo', () => {
   assert.equal(formatarCnpj('11.222.333/0001-81'), '11.222.333/0001-81');
   assert.equal(formatarCnpj('11222333000181'), '11.222.333/0001-81');
+  assert.equal(formatarCnpj('12abc34501de35'), '12.ABC.345/01DE-35');
+  assert.equal(formatarCnpj('12.ABC.345/01DE-35'), '12.ABC.345/01DE-35');
+  assert.equal(formatarCnpj('12.ABC.345/01DE-3X'), undefined);
   assert.equal(formatarCnpj('123'), undefined);
   assert.equal(formatarCnpj(null), undefined);
+});
+
+test('lead com CNPJ alfanumérico leva as letras ao Comercial', () => {
+  assert.equal(montarCorpoLead({ ...contato, cnpj: '12ABC34501DE35' }, 'v1').cnpj, '12.ABC.345/01DE-35');
 });
 
 test('mensagem acima do limite do Comercial (4000) é cortada, e campos longos respeitam os limites do contrato', () => {

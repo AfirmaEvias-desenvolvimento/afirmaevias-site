@@ -11,6 +11,7 @@ import https from 'node:https';
 import { readFileSync } from 'node:fs';
 import { conferirIdentidade } from './pki.js';
 import { TLS_INTERNO } from './tls-pqc.js';
+import { cnpjNoFormato, formatarCnpj as formatarCnpjRegra } from './cnpj.js';
 
 export const LEAD_PATH = '/api/integracao/v1/comercial/leads';
 export const IDEMPOTENCY_KEY = /^[A-Za-z0-9_.:-]{1,128}$/;
@@ -40,10 +41,12 @@ export type ContatoParaLead = {
 /** Idempotency-Key estável: o mesmo contato gera sempre a mesma chave, em qualquer retentativa. */
 export const chaveDoContato = (contatoId: string) => `site-contato:${contatoId}`;
 
-/** "12345678000195" -> "12.345.678/0001-95". Só aceita 14 dígitos; qualquer outra coisa vira "sem CNPJ". */
+/**
+ * "12345678000195" -> "12.345.678/0001-95"; "12abc34501de35" -> "12.ABC.345/01DE-35" (CNPJ com letras, Receita 07/2026).
+ * Só aceita o formato de 14 caracteres; qualquer outra coisa vira "sem CNPJ". Os dígitos verificadores são do Comercial.
+ */
 export function formatarCnpj(valor: string | null | undefined) {
-  const d = String(valor ?? '').replace(/\D/g, '');
-  return d.length === 14 ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5') : undefined;
+  return cnpjNoFormato(valor) ? formatarCnpjRegra(String(valor)) : undefined;
 }
 
 const aparar = (v: string | null | undefined, max: number) => String(v ?? '').trim().slice(0, max);
