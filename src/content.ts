@@ -601,11 +601,11 @@ export const carreiras = {
 // Versão 1.4 (01/12/2026, Trabalhe conosco, pedido do dono): a candidatura e o currículo deixam de ser gravados neste site e
 // vão do navegador direto ao sistema de RH da própria Afirma Evias (AEVIAS RH), com o aviso de privacidade próprio dos
 // candidatos; os currículos já recebidos aqui seguem até o descarte de 12 meses.
-// Correção de 17/12/2026, sem nova versão (nenhuma regra de tratamento mudou): a frase sobre o aviso de relato de integridade
-// passa a dizer o que o e-mail realmente leva (só que há registro novo, sem protocolo nem categoria) e quem lê no painel.
+// Versão 1.5 (17/12/2026): a frase sobre o aviso de relato de integridade passa a dizer o que o e-mail realmente leva (só que há
+// registro novo, sem protocolo nem categoria) e quem lê no painel (as pessoas designadas para relatos). Nenhuma regra nova.
 export const privacidade = {
-  atualizadoEm: '1 de dezembro de 2026',
-  versao: '1.4',
+  atualizadoEm: '17 de dezembro de 2026',
+  versao: '1.5',
   secoes: [
     {
       titulo: 'Quem somos e a quem esta política se aplica',
